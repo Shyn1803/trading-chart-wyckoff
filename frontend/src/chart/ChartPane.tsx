@@ -21,6 +21,7 @@ export interface ChartHandle {
   getChart: () => Chart | null;
 }
 interface Props {
+  source: string;
   symbol: SymbolCode;
   timeframe: string;
   bars: Candle[];
@@ -112,7 +113,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
     useEffect(() => {
       const w = createWidget(host.current!, {
         symbol: props.symbol,
-        exchange: props.symbol === "BTCUSDT" ? "BINANCE" : "DERIV",
+        exchange: props.source.toUpperCase(),
         interval: props.timeframe,
         theme: darkTheme,
         topbar: false,
@@ -121,7 +122,9 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         panels: false,
         typingNavigation: false,
         branding: false,
-        persist: `wyckoff:${props.symbol}:${props.timeframe}:${props.compact ? "secondary" : "primary"}`,
+        persist: props.replay
+          ? false
+          : `wyckoff:${props.source}:${props.symbol}:${props.timeframe}:${props.compact ? "secondary" : "primary"}`,
         storage: localStorage,
         timezone: "Asia/Ho_Chi_Minh",
         priceFormatter: price,
@@ -184,7 +187,13 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         lines.current = [];
         linePlanId.current = null;
       };
-    }, [props.symbol, props.timeframe, props.compact]);
+    }, [
+      props.symbol,
+      props.timeframe,
+      props.compact,
+      props.source,
+      props.replay,
+    ]);
     useEffect(() => {
       const w = widget.current;
       if (!w) return;
@@ -207,7 +216,13 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
     }, [props.theme, props.symbol, props.timeframe]);
     useEffect(() => {
       const w = widget.current;
-      if (!w || !props.bars.length) return;
+      if (!w) return;
+      if (!props.bars.length) {
+        w.series.setData([]);
+        previousBars.current = [];
+        initialized.current = false;
+        return;
+      }
       const previous = previousBars.current,
         now = props.bars;
       if (
@@ -264,6 +279,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       props.compact,
       props.symbol,
       props.timeframe,
+      props.source,
     ]);
     useEffect(() => {
       const w = widget.current;
@@ -328,6 +344,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       props.selectedEvent,
       props.symbol,
       props.timeframe,
+      props.source,
     ]);
     return (
       <div

@@ -3,7 +3,7 @@
 from statistics import median
 from app.models import Candle, INTERVALS
 
-VERSION = "wyckoff-rules/1.0.0"
+VERSION = "wyckoff-rules/1.1.0"
 
 
 def atr_at(bars: list[Candle], end: int, length: int = 14) -> float:
@@ -187,6 +187,15 @@ def analyze(
             if not prior or not 2 <= i - prior[0] <= 18:
                 continue
             e = prior[1]
+            if origin not in ("SC", "BC"):
+                interval = bars[prior[0] + 1 : i + 1]
+                broken = (
+                    any(x.low < e["extreme"] for x in interval)
+                    if direction == "bullish"
+                    else any(x.high > e["extreme"] for x in interval)
+                )
+                if broken:
+                    continue
             level = (
                 e["range_low"]
                 if direction == "bullish" and origin != "SOS" or origin == "SOW"
@@ -227,7 +236,13 @@ def analyze(
                         ],
                     )
                 )
+        emitted = set()
         for kind, direction, score, evidence in found:
+            # One deterministic parent per event kind/direction/bar. Origin loop
+            # order gives UTAD priority over UT when both would describe a Test.
+            if (kind, direction) in emitted:
+                continue
+            emitted.add((kind, direction))
             parent = next((x[7:] for x in evidence if x.startswith("parent:")), None)
             evidence = [x for x in evidence if not x.startswith("parent:")]
             if rvol is not None:
@@ -243,7 +258,7 @@ def analyze(
             if kind in ("Spring", "UT", "UTAD"):
                 evidence.append("Cần theo dõi Test; giả thuyết có thể thất bại")
             e = {
-                "id": f"{source}:{symbol}:{timeframe}:{kind}:{b.time}",
+                "id": f"{source}:{symbol}:{timeframe}:{kind}:{direction}:{b.time}",
                 "kind": kind,
                 "direction": direction,
                 "time": b.time,
@@ -326,6 +341,7 @@ def analyze(
             "sl": "invalidated",
             "cancelled": "cancelled",
             "ambiguous": "ambiguous",
+            "ambiguous_entry": "ambiguous_entry",
         }[outcome["outcome"]]
         p["reference_outcome"] = outcome
     last_events = events[-8:]

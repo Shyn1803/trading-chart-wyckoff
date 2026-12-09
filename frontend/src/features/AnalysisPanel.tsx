@@ -197,6 +197,14 @@ export function AnalysisPanel({
               </div>
             </div>
             <p className="plan-reason">{plan.reason}</p>
+            {plan.direction === "SHORT" && snapshot?.symbol === "BTCUSDT" && (
+              <p className="muted tiny">
+                Kịch bản giảm tham chiếu; BTC Spot không hỗ trợ mở vị thế short.
+              </p>
+            )}
+            <p className="muted tiny">
+              {plan.version} · {sourceLabel[plan.source] ?? plan.source}
+            </p>
             <div className="plan-meta">
               <span>Xác nhận</span>
               <span className="mono">{date(plan.confirmed_at)}</span>

@@ -24,8 +24,15 @@ User authorizes implementation, Docker execution, Playwright verification and pu
 - Ruling: use local port 4180 because Windows refused binding port 8080. No unrelated service stopped.
 - Ruling: backtest targets TP1 with conservative OHLC assumptions and explicit sample limits. Partial-profit/bid-ask execution is not simulated; avoids presenting unsupported fill precision.
 
-## Remaining acceptance
+## Final acceptance before publication
 
-- Final browser suite and Docker health/persistence confirmation.
-- Independent whole-branch review and material fixes.
-- Update verification receipt, final commit, GitHub push and remote SHA confirmation.
+- Independent baseline review completed; material findings and regression-driven fixes recorded in `docs/review.md`.
+- Final backend suite: 31 passed; fatal/undefined-name Ruff checks passed. XML receipt saved.
+- Final Playwright suite: 17 passed, 0 skipped, 0 flaky, 0 unexpected. Every test guards against uncaught browser errors. JSON report and reviewed screenshots saved.
+- Production frontend build passed; runtime npm audit found 0 vulnerabilities. Large-bundle advisory documented.
+- Docker Compose config/build/up passed. Both services healthy at http://localhost:4180.
+- Persistent alert survived backend restart and was removed after verification.
+- Live Binance kline and Deriv OHLC transport reconfirmed after restart; receipt `docs/verification/deployment.json`.
+- Two minor findings deferred: expiry uses elapsed UTC durations through Gold session breaks; background alert discovery is limited to the newest 200 records. See review notes.
+- GitHub SSH access and `Shyn1803` authentication verified. Remote still empty immediately before final publication.
+- Publication: next action is final commit and push main, followed by remote SHA and workflow verification.

@@ -6,6 +6,7 @@ import type { PriceAlert } from "../lib/types";
 export function useAlertNotifications(
   onToast: (text: string) => void,
   onCount: (count: number) => void,
+  paused = false,
 ) {
   const seen = useRef<Set<string>>(
     new Set(
@@ -15,6 +16,7 @@ export function useAlertNotifications(
     ),
   );
   useEffect(() => {
+    if (paused) return;
     let disposed = false;
     const update = async () => {
       try {
@@ -40,5 +42,5 @@ export function useAlertNotifications(
       disposed = true;
       clearInterval(id);
     };
-  }, [onToast, onCount]);
+  }, [onToast, onCount, paused]);
 }

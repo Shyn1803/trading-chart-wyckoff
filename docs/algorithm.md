@@ -1,6 +1,6 @@
 # Quy tắc phân tích có thể tái lập
 
-Phiên bản ban đầu: `wyckoff-rules/1.0.0`. Đây là bộ heuristic để nghiên cứu cấu trúc giá/volume, không mô phỏng toàn bộ phán đoán chủ quan của một chuyên gia Wyckoff.
+Phiên bản hiện tại: `wyckoff-rules/1.1.0`. Đây là bộ heuristic để nghiên cứu cấu trúc giá/volume, không mô phỏng toàn bộ phán đoán chủ quan của một chuyên gia Wyckoff.
 
 ## Thời gian và tính nhân quả
 
@@ -43,7 +43,7 @@ Pha A/B/C/D và bias đa khung là diễn giải quy tắc từ các sự kiện
 - TP1: biên đối diện của range. Với breakout đã vượt biên cũ và không còn biên đối diện thuận hướng, dùng dự phóng 2R, ghi nhận đây là mục tiêu theo R.
 - TP2/TP3 là dự phóng theo R/khoảng cách TP1, luôn xếp thứ tự nghiêm ngặt theo hướng lệnh; không được coi là ba mức cản thị trường đã xác minh.
 - Kế hoạch đủ điều kiện khi R:R tới TP1 ≥ 1.5, risk không quá 5 ATR và điểm ≥ 60. Kế hoạch chưa đạt được giữ ở trạng thái theo dõi với lý do.
-- Chờ vào tối đa 12 nến sau xác nhận. Nếu cấu trúc vỡ trước khi Entry giao dịch thì hủy. Dữ liệu stale/delayed/unavailable chặn trạng thái tín hiệu mới.
+- Chờ vào tối đa 12 độ dài timeframe theo thời gian UTC sau xác nhận, kể cả giờ nghỉ thị trường; UI hiển thị timestamp hết hạn. Nếu cấu trúc vỡ trước khi Entry giao dịch thì hủy. Dữ liệu stale/delayed/unavailable chặn trạng thái tín hiệu mới.
 - Kéo đường giá chỉ tạo bản chỉnh tay trong browser; không sửa kết quả nghiên cứu hoặc kế hoạch gốc.
 - BTC Spot không cung cấp short: các nhãn SHORT là kịch bản phân tích giảm, không tuyên bố có thể thực thi trên tài khoản Spot.
 
@@ -51,8 +51,8 @@ Pha A/B/C/D và bias đa khung là diễn giải quy tắc từ các sự kiện
 
 - Backtest dùng cùng các kế hoạch nhân quả của engine, toàn bộ cửa sổ 1.000 nến, chỉ mô phỏng TP1.
 - Chỉ xem xét entry từ nến kế tiếp sau xác nhận; giá phải thật sự giao mức Entry tham chiếu.
-- Một vị thế tại một thời điểm. Lệnh mở được giữ đến SL/TP hoặc hết cửa sổ; lệnh mở không được tính là thắng/thua đã đóng.
-- SL và TP trong cùng nến: đánh dấu ambiguous và dùng SL. Nến entry đã chạm SL/TP vẫn có thứ tự không rõ; dùng giả định thận trọng, không khẳng định tick path.
+- Một kế hoạch chờ/đang mở tại một thời điểm, giữ chỗ từ lúc xác nhận và bỏ qua kế hoạch khác cho tới khi hủy/hết hạn/thoát. Quy tắc này tránh chọn giao dịch quá khứ bằng cách nhìn việc khớp ở tương lai. Kế hoạch đồng thời ưu tiên thứ tự ID ổn định. Lệnh mở được giữ đến SL/TP hoặc hết cửa sổ; lệnh mở không được tính là thắng/thua đã đóng.
+- Sau khi đã vào: SL và TP trong cùng nến được đánh dấu ambiguous và dùng SL. Nếu ngay nến Entry có open khác Entry và chạm SL/TP, thứ tự không xác định: đánh dấu `ambiguous_entry`, loại khỏi closed metrics, không nhận TP hoặc dùng giá open trước Entry để tính SL. Nến mở đúng Entry mới có thể mô phỏng diễn biến sau open.
 - Gap vượt SL sau entry dùng giá mở cửa xấu hơn mức SL, có thể mất quá 1R.
 - Phí và trượt giá là bps của notional, tính cả vào/ra. Không mô phỏng bid/ask, funding, margin hay thanh lý.
 - Holdout: 70% nến đầu là train, 30% cuối là test; ngưỡng do người dùng chọn không được tối ưu bằng test.

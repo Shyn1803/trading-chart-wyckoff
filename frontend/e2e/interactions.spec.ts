@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures";
 
 test("corrupted persisted preferences recover to supported defaults", async ({
   page,
@@ -131,7 +131,7 @@ test("native drawing can be placed and survives workspace reload", async ({
     .poll(() =>
       page.evaluate(() => {
         const keys = Object.keys(localStorage).filter((k) =>
-          k.includes("wyckoff:BTCUSDT:15m:primary"),
+          k.includes("wyckoff:binance:BTCUSDT:15m:primary"),
         );
         return keys.map((k) => localStorage.getItem(k)).join(" ");
       }),
@@ -141,7 +141,7 @@ test("native drawing can be placed and survives workspace reload", async ({
   await expect(page.getByTestId("last-price")).not.toHaveText("—");
   const data = await page.evaluate(() =>
     Object.keys(localStorage)
-      .filter((k) => k.includes("wyckoff:BTCUSDT:15m:primary"))
+      .filter((k) => k.includes("wyckoff:binance:BTCUSDT:15m:primary"))
       .map((k) => localStorage.getItem(k))
       .join(" "),
   );

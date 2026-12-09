@@ -27,6 +27,16 @@ class Storage:
             CREATE TABLE IF NOT EXISTS observations(symbol TEXT PRIMARY KEY,price REAL,updated INTEGER);
         """)
         self.db.commit()
+        if "source" not in {
+            r["name"] for r in self.db.execute("PRAGMA table_info(alerts)")
+        }:
+            self.db.execute(
+                "ALTER TABLE alerts ADD COLUMN source TEXT NOT NULL DEFAULT ''"
+            )
+            self.db.execute(
+                "UPDATE alerts SET source=CASE WHEN symbol='BTCUSDT' THEN 'binance' ELSE 'deriv' END"
+            )
+            self.db.commit()
 
     def save_bars(self, source: str, symbol: str, timeframe: str, bars: list[Candle]):
         with self.lock, self.db:
@@ -39,19 +49,25 @@ class Storage:
             )
 
     def load_bars(
-        self, symbol: str, timeframe: str, limit: int = 1000
+        self,
+        symbol: str,
+        timeframe: str,
+        limit: int = 1000,
+        source: str | None = None,
+        end: int | None = None,
     ) -> tuple[str, list[Candle]]:
         with self.lock:
-            row = self.db.execute(
-                "SELECT source FROM candles WHERE symbol=? AND timeframe=? ORDER BY time DESC LIMIT 1",
-                (symbol, timeframe),
-            ).fetchone()
-            if not row:
-                return "", []
-            source = row["source"]
+            if source is None:
+                row = self.db.execute(
+                    "SELECT source FROM candles WHERE symbol=? AND timeframe=? ORDER BY time DESC LIMIT 1",
+                    (symbol, timeframe),
+                ).fetchone()
+                if not row:
+                    return "", []
+                source = row["source"]
             rows = self.db.execute(
-                "SELECT payload FROM candles WHERE symbol=? AND timeframe=? AND source=? ORDER BY time DESC LIMIT ?",
-                (symbol, timeframe, source, limit),
+                "SELECT payload FROM candles WHERE symbol=? AND timeframe=? AND source=? AND time < ? ORDER BY time DESC LIMIT ?",
+                (symbol, timeframe, source, end or 2**62, limit),
             ).fetchall()
         return source, [
             Candle.model_validate_json(r["payload"]) for r in reversed(rows)
@@ -106,10 +122,12 @@ class Storage:
             "id": uuid.uuid4().hex,
             "created": int(time.time()),
             "triggered": None,
+            "source": data.get("source")
+            or ("binance" if data["symbol"] == "BTCUSDT" else "deriv"),
         }
         with self.lock, self.db:
             self.db.execute(
-                "INSERT INTO alerts VALUES(:id,:symbol,:price,:condition,:note,:created,:triggered)",
+                "INSERT INTO alerts(id,symbol,price,condition,note,created,triggered,source) VALUES(:id,:symbol,:price,:condition,:note,:created,:triggered,:source)",
                 row,
             )
         return row
@@ -127,16 +145,17 @@ class Storage:
         with self.lock, self.db:
             self.db.execute("DELETE FROM alerts WHERE id=?", (alert_id,))
 
-    def observe(self, symbol: str, price: float):
+    def observe(self, symbol: str, price: float, source: str | None = None):
         now = int(time.time())
+        source = source or ("binance" if symbol == "BTCUSDT" else "deriv")
         with self.lock, self.db:
             self.db.execute(
                 "INSERT OR REPLACE INTO observations VALUES(?,?,?)",
                 (symbol, price, now),
             )
             self.db.execute(
-                'UPDATE alerts SET triggered=? WHERE symbol=? AND triggered IS NULL AND ((condition="above" AND price<=?) OR (condition="below" AND price>=?))',
-                (now, symbol, price, price),
+                'UPDATE alerts SET triggered=? WHERE symbol=? AND source=? AND triggered IS NULL AND ((condition="above" AND price<=?) OR (condition="below" AND price>=?))',
+                (now, symbol, source, price, price),
             )
 
     def close(self):

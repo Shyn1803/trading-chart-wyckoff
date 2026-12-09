@@ -9,6 +9,29 @@ from app.market.streams import stream_candles
 
 
 class MarketService:
+    @staticmethod
+    def source_for(symbol: str) -> str:
+        return (
+            "binance"
+            if symbol == "BTCUSDT"
+            else "twelve-data"
+            if os.getenv("TWELVE_DATA_API_KEY")
+            else "deriv"
+        )
+
+    @staticmethod
+    def stream_status(
+        candle: Candle, event_ms: int, seconds: int, now: int
+    ) -> tuple[str, int]:
+        age = max(0, now - (candle.time + seconds))
+        event_age = max(0, now - event_ms // 1000)
+        return (
+            "delayed"
+            if age > 180 or event_age > 90 or event_ms // 1000 > now + 30
+            else "live",
+            max(age, event_age),
+        )
+
     def __init__(self, storage: Storage):
         self.storage = storage
         self.client = httpx.AsyncClient(
@@ -45,13 +68,7 @@ class MarketService:
             if cached and not force and now - cached["received_at"] < ttl:
                 return cached
             started = time.monotonic()
-            source = (
-                "binance"
-                if symbol == "BTCUSDT"
-                else "twelve-data"
-                if os.getenv("TWELVE_DATA_API_KEY")
-                else "deriv"
-            )
+            source = self.source_for(symbol)
             try:
                 if source == "binance":
                     bars = await binance_bars(self.client, timeframe, end=end)
@@ -63,17 +80,11 @@ class MarketService:
                 if not bars:
                     raise RuntimeError("Provider returned no candles")
                 self.storage.save_bars(source, symbol, timeframe, bars)
-                if not end:
-                    self.storage.observe(symbol, bars[-1].close)
                 age = max(0, now - (bars[-1].time + INTERVALS[timeframe]))
                 # Gold has exchange/broker session gaps; distinguish a current feed from its last bar.
-                status = (
-                    "historical"
-                    if end
-                    else "delayed"
-                    if age > max(180, INTERVALS[timeframe])
-                    else "live"
-                )
+                status = "historical" if end else "delayed" if age > 180 else "live"
+                if not end and status == "live" and timeframe == "1m":
+                    self.storage.observe(symbol, bars[-1].close, source)
                 step = INTERVALS[timeframe]
                 gaps = sum(b.time - a.time > step for a, b in zip(bars, bars[1:]))
                 result = {
@@ -98,9 +109,9 @@ class MarketService:
                     else "REST / 60s",
                 }
             except Exception as e:
-                stored_source, bars = self.storage.load_bars(symbol, timeframe)
-                if end:
-                    bars = [b for b in bars if b.time < end]
+                stored_source, bars = self.storage.load_bars(
+                    symbol, timeframe, source=source, end=end
+                )
                 result = {
                     "symbol": symbol,
                     "timeframe": timeframe,
@@ -163,20 +174,24 @@ class MarketService:
                             candle,
                         ]
                     now = int(time.time())
+                    status, age = self.stream_status(
+                        candle, event_ms, INTERVALS[key[1]], now
+                    )
                     self.cache[key] = {
                         **current,
                         "bars": updated[-1000:],
                         "received_at": now,
-                        "status": "live",
+                        "status": status,
                         "error": None,
                         "latency_ms": max(0, int(time.time() * 1000) - event_ms),
-                        "last_bar_age": 0,
+                        "last_bar_age": age,
                         "transport": "WebSocket · Binance kline"
                         if source == "binance"
                         else "WebSocket · Deriv OHLC",
                     }
                     self.storage.save_bars(source, key[0], key[1], updated[-2:])
-                    self.storage.observe(key[0], candle.close)
+                    if status == "live":
+                        self.storage.observe(key[0], candle.close, source)
                     delay = 1
             except asyncio.CancelledError:
                 raise

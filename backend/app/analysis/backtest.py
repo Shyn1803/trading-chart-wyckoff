@@ -15,13 +15,15 @@ def simulate_plan(
     if risk <= 0:
         return {"outcome": "unfilled", "r": 0, "entry_time": None, "exit_time": None}
     for b in eligible:
+        newly_filled = False
         if not filled:
             if b.time >= plan["expires_at"]:
                 break
             if b.low <= entry <= b.high:
                 filled, entry_time = True, b.time
+                newly_filled = True
             else:
-                if b.high < stop if buy else b.low > stop:
+                if b.low <= stop if buy else b.high >= stop:
                     return {
                         "outcome": "cancelled",
                         "r": 0,
@@ -31,6 +33,17 @@ def simulate_plan(
                 continue
         sl = b.low <= stop if buy else b.high >= stop
         tp = b.high >= target if buy else b.low <= target
+        if newly_filled and b.open != entry and (sl or tp):
+            # OHLC cannot tell whether the extreme preceded the first entry touch.
+            # Exclude this unknowable fill path from performance metrics.
+            return {
+                "outcome": "ambiguous_entry",
+                "r": 0,
+                "entry_time": entry_time,
+                "exit_time": b.time,
+                "entry_price": entry,
+                "exit_price": None,
+            }
         if sl or tp:
             outcome = "ambiguous" if sl and tp else "sl" if sl else "tp"
             exit_price = (
@@ -64,7 +77,7 @@ def run_backtest(
     trades, equity = [], [{"index": 0, "r": 0}]
     total = peak = drawdown = 0
     busy_until = 0
-    for p in plans:
+    for p in sorted(plans, key=lambda p: (p["confirmed_at"], p["id"])):
         if (
             not p["eligible"]
             or p["score"] < min_score
@@ -83,8 +96,14 @@ def run_backtest(
             **result,
         }
         trades.append(trade)
-        if result["entry_time"]:
-            busy_until = result["exit_time"] + 1 if result["exit_time"] else 2**62
+        # A pending plan reserves the slot from confirmation, regardless of whether
+        # future data eventually fills it. This makes past selection prefix invariant.
+        if result["exit_time"] is not None:
+            busy_until = result["exit_time"] + 1
+        elif result["entry_time"] is not None:
+            busy_until = 2**62
+        else:
+            busy_until = p["expires_at"]
         if result["outcome"] in ("tp", "sl", "ambiguous"):
             total += result["r"]
             peak = max(peak, total)
@@ -108,9 +127,12 @@ def run_backtest(
             if loss_sum
             else None,
             "ambiguous": sum(t["outcome"] == "ambiguous" for t in closed),
+            "ambiguous_entry": sum(t["outcome"] == "ambiguous_entry" for t in trades),
         },
         "assumptions": [
             "Chỉ mô phỏng TP1, một vị thế tham chiếu tại một thời điểm",
+            "Một kế hoạch chờ hoặc đang mở từ lúc xác nhận; kế hoạch khác bị bỏ qua trong thời gian đó",
+            "Entry và SL/TP cùng nến với open khác Entry: không xác định thứ tự, loại khỏi chỉ số hiệu quả",
             "Không vào trước nến kế tiếp; giá phải giao mức Entry tham chiếu, hết hạn sau 12 nến",
             "Gap xuyên SL sau khi vào: dùng giá mở cửa xấu hơn; cấu trúc vỡ trước Entry: hủy kế hoạch",
             "SL và TP cùng nến: không rõ thứ tự, tính SL trước",

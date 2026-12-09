@@ -51,6 +51,7 @@ class AlertRequest(BaseModel):
     price: float = Field(gt=0, allow_inf_nan=False)
     condition: str = "above"
     note: str = Field(default="", max_length=160)
+    source: str | None = Field(default=None, max_length=40)
 
 
 class ReplayRequest(BaseModel):

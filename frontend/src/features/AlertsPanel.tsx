@@ -9,11 +9,13 @@ export function AlertsPanel({
   lastPrice,
   onToast,
   onCount,
+  source,
 }: {
   symbol: SymbolCode;
   lastPrice: number;
   onToast: (s: string) => void;
   onCount: (n: number) => void;
+  source: string;
 }) {
   const [alerts, setAlerts] = useState<PriceAlert[]>([]),
     [level, setLevel] = useState(""),
@@ -46,6 +48,7 @@ export function AlertsPanel({
         method: "POST",
         body: JSON.stringify({
           symbol,
+          source,
           price: Number(level),
           condition,
           note: "",
@@ -108,7 +111,10 @@ export function AlertsPanel({
               ) : (
                 <Bell size={16} />
               )}
-              <b>{a.symbol}</b>
+              <b>
+                {a.symbol}
+                <small className="muted"> · {a.source}</small>
+              </b>
               <span>
                 {a.condition === "above" ? "≥" : "≤"}{" "}
                 <span className="mono">{price(a.price)}</span>

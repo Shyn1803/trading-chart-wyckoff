@@ -100,6 +100,7 @@ export interface Context extends Summary {
   status: string;
 }
 export interface PriceAlert {
+  source: string;
   id: string;
   symbol: SymbolCode;
   price: number;

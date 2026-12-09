@@ -31,6 +31,7 @@ export const SecondaryChart = forwardRef<
       <ChartPane
         ref={ref}
         symbol={symbol}
+        source={snapshot?.source ?? "pending"}
         timeframe={timeframe}
         bars={snapshot?.bars ?? []}
         analysis={snapshot?.analysis ?? null}

@@ -1,0 +1,5 @@
+{
+    "check":  "SQLite Docker volume survives restart",
+    "passed":  true,
+    "source":  "binance"
+}

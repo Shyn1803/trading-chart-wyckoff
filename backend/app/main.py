@@ -92,9 +92,7 @@ async def chart_payload(
     snap = await app.state.market.snapshot(symbol, timeframe, end)
     bars = snap["bars"]
     if replay_index is not None:
-        bars = bars[:replay_index]
-        # The replay clock is after this bar's close; it is a simulated closed prefix.
-        bars = [b.model_copy(update={"closed": True}) for b in bars]
+        bars = [b for b in bars if b.closed][:replay_index]
     analysis = await asyncio.to_thread(analyze, bars, symbol, timeframe, snap["source"])
     if snap["status"] in ("stale", "unavailable", "delayed"):
         analysis["summary"]["trade_gate"] = "blocked"
@@ -175,7 +173,7 @@ async def backtest(req: BacktestRequest):
 @app.post("/api/replay")
 async def replay(req: ReplayRequest):
     validate(req.symbol, req.timeframe)
-    bars = [b.model_copy(update={"closed": True}) for b in req.bars[: req.index]]
+    bars = [b for b in req.bars if b.closed][: req.index]
     if any(a.time >= b.time for a, b in zip(bars, bars[1:])):
         raise HTTPException(422, "Replay bars must be strictly chronological")
     return await asyncio.to_thread(analyze, bars, req.symbol, req.timeframe, req.source)
@@ -197,7 +195,10 @@ def alerts():
 def create_alert(req: AlertRequest):
     if req.symbol not in SYMBOLS or req.condition not in ("above", "below"):
         raise HTTPException(422, "Invalid symbol or condition")
-    return app.state.storage.add_alert(req.model_dump())
+    source = req.source or MarketService.source_for(req.symbol)
+    if source != MarketService.source_for(req.symbol):
+        raise HTTPException(409, "Nguồn cảnh báo không khớp nhà cung cấp hiện tại")
+    return app.state.storage.add_alert(req.model_dump() | {"source": source})
 
 
 @app.delete("/api/alerts/{alert_id}", status_code=204)

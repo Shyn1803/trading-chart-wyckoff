@@ -43,28 +43,28 @@
 ## Tasks
 
 ### Task 1: Market/backend foundation
-- [ ] Initialize Git without overwriting remote work, establish dependencies and contracts.
-- [ ] Add source-aware candles, SQLite storage, real Binance and Gold adapters with explicit degraded states.
-- [ ] Test validation, caching and API failure behavior; verify real BTC/Gold connectivity.
+- [x] Initialize Git without overwriting remote work, establish dependencies and contracts.
+- [x] Add source-aware candles, SQLite storage, real Binance and Gold adapters with explicit degraded states.
+- [x] Test validation, caching and API failure behavior; verify real BTC/Gold connectivity.
 
 ### Task 2: Causal analysis and research
-- [ ] Add tests first for confirmed-event timing, missing-volume evidence, risk plans and ambiguous fills.
-- [ ] Implement past-only range/swing/event analysis, multi-timeframe context, scored plans with SL/TP and invalidation.
-- [ ] Add replay-prefix analysis, shared-engine backtest, signal history and alerts.
-- [ ] Run backend suite and commit tested backend.
+- [x] Add tests first for confirmed-event timing, missing-volume evidence, risk plans and ambiguous fills.
+- [x] Implement past-only range/swing/event analysis, multi-timeframe context, scored plans with SL/TP and invalidation.
+- [x] Add replay-prefix analysis, shared-engine backtest, signal history and alerts.
+- [x] Run backend suite and commit tested backend.
 
 ### Task 3: Interactive terminal
-- [ ] Build OpenAlgo widget adapter and original dark terminal shell with symbol/timeframe/drawings/indicator controls.
-- [ ] Add automatic Wyckoff/range/entry/SL/TP overlays with selectable explanation and layer controls.
-- [ ] Add persisted workspace, synchronized multi-chart, replay, history, alerts and backtest views.
-- [ ] Verify production TypeScript build and real API integration.
+- [x] Build OpenAlgo widget adapter and original dark terminal shell with symbol/timeframe/drawings/indicator controls.
+- [x] Add automatic Wyckoff/range/entry/SL/TP overlays with selectable explanation and layer controls.
+- [x] Add persisted workspace, synchronized multi-chart, replay, history, alerts and backtest views.
+- [x] Verify production TypeScript build and real API integration.
 
 ### Task 4: Docker and browser acceptance
-- [ ] Build and run Compose with healthchecks, proxy and persistent database.
-- [ ] Playwright: chart rendering, BTC/Gold switch, timeframe, layer/plan selection, replay, backtest, alerts and reload persistence.
-- [ ] Inspect desktop/mobile screenshots, browser errors and API failures; repair material findings.
+- [x] Build and run Compose with healthchecks, proxy and persistent database.
+- [x] Playwright: chart rendering, BTC/Gold switch, timeframe, layer/plan selection, replay, backtest, alerts and reload persistence.
+- [x] Inspect desktop/mobile screenshots, browser errors and API failures; repair material findings.
 
 ### Task 5: Review, documentation and push
-- [ ] Independent whole-branch review; fix correctness/security issues and rerun affected checks.
-- [ ] Document architecture, startup, data credentials, algorithm rules, limitations and test evidence.
+- [x] Independent whole-branch review; fix correctness/security issues and rerun affected checks.
+- [x] Document architecture, startup, data credentials, algorithm rules, limitations and test evidence.
 - [ ] Commit and push to git@github.com:Shyn1803/trading-chart-wyckoff.git; verify remote commit and running URL.

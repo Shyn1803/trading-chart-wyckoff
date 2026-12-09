@@ -190,6 +190,7 @@ export function ResearchPanel({
                               open: "Đang mở",
                               unfilled: "Chưa vào",
                               cancelled: "Vô hiệu trước Entry",
+                              ambiguous_entry: "Không rõ Entry/thoát",
                             } as Record<string, string>
                           )[t.outcome]
                         }

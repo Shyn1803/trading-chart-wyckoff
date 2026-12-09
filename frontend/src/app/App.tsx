@@ -63,6 +63,10 @@ export default function App() {
     [bottomOpen, setBottomOpen] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null),
     [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+  const [pinnedPlan, setPinnedPlan] = useState<Plan | null>(null);
+  const [computedReplayIndex, setComputedReplayIndex] = useState<number | null>(
+    null,
+  );
   const [drafts, setDrafts] = useState<Record<string, Plan>>(() =>
     readStorage("wyckoff:drafts", {}),
   );
@@ -76,6 +80,7 @@ export default function App() {
     [chartRevision, setChartRevision] = useState(0);
   const chart = useRef<ChartHandle>(null),
     second = useRef<ChartHandle>(null);
+  const focusedSelection = useRef("");
   const older = useRef<CandlePage>({
     key: "",
     bars: [],
@@ -92,7 +97,7 @@ export default function App() {
   const replay = !!frozen;
   const showToast = useCallback((s: string) => setToast(s), []);
   const onCount = useCallback((n: number) => setAlertCount(n), []);
-  useAlertNotifications(showToast, onCount);
+  useAlertNotifications(showToast, onCount, replay);
   useEffect(() => {
     writeStorage("wyckoff:preferences", prefs);
     document.documentElement.dataset.theme = theme;
@@ -108,8 +113,15 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
   useEffect(() => {
-    setSelectedId(null);
-    setSelectedEvent(null);
+    if (
+      !pinnedPlan ||
+      pinnedPlan.symbol !== symbol ||
+      pinnedPlan.timeframe !== timeframe
+    ) {
+      setSelectedId(null);
+      setSelectedEvent(null);
+      setPinnedPlan(null);
+    }
     setFrozen(null);
     setReplaySnapshot(null);
     setPlaying(false);
@@ -169,15 +181,15 @@ export default function App() {
       }),
     })
       .then((analysis) => {
+        if (abort.signal.aborted) return;
         setReplaySnapshot({
           ...frozen,
-          bars: frozen.bars
-            .slice(0, replayIndex)
-            .map((b) => ({ ...b, closed: true })),
+          bars: frozen.bars.slice(0, replayIndex),
           analysis,
           replay: true,
           status: "historical",
         });
+        setComputedReplayIndex(replayIndex);
         setReplayBusy(false);
       })
       .catch((e) => {
@@ -204,27 +216,55 @@ export default function App() {
     );
     return () => clearTimeout(id);
   }, [playing, frozen, replayIndex, speed, replayBusy]);
-  const snapshot = replay ? replaySnapshot : live.snapshot;
+  const snapshot = replay
+    ? computedReplayIndex === replayIndex
+      ? replaySnapshot
+      : null
+    : live.snapshot;
   const analysis = snapshot?.analysis ?? null;
   const plans = (analysis?.plans ?? []).filter(
     (p) => p.score >= prefs.minScore,
   );
-  const original =
-    plans.find((p) => p.id === selectedId) ??
-    [...plans]
-      .reverse()
-      .find((p) => ["confirmed", "tracking"].includes(p.status)) ??
-    plans.at(-1) ??
-    null;
+  const original = selectedId
+    ? (analysis?.plans.find((p) => p.id === selectedId) ??
+      (!replay &&
+      pinnedPlan?.id === selectedId &&
+      pinnedPlan.symbol === symbol &&
+      pinnedPlan.timeframe === timeframe &&
+      pinnedPlan.source === snapshot?.source
+        ? pinnedPlan
+        : null))
+    : ([...plans]
+        .reverse()
+        .find((p) => ["confirmed", "tracking"].includes(p.status)) ??
+      plans.at(-1) ??
+      null);
   const selectedPlan = original
-    ? drafts[original.id]
-      ? { ...drafts[original.id], status: original.status }
+    ? !replay && drafts[original.id]
+      ? {
+          ...drafts[original.id],
+          status: "manual",
+          reason:
+            "Kịch bản chỉnh tay · chưa đánh giá lại kết quả theo giá tham chiếu",
+          eligible: false,
+        }
       : original
     : null;
   const event =
     analysis?.events.find((e) => e.id === selectedEvent) ??
     analysis?.events.find((e) => e.id === selectedPlan?.event_id) ??
     null;
+  useEffect(() => {
+    if (!selectedId || !original || !snapshot) return;
+    const key = `${snapshot.source}:${snapshot.symbol}:${snapshot.timeframe}:${selectedId}`;
+    if (focusedSelection.current === key) return;
+    focusedSelection.current = key;
+    if (snapshot.bars.length && original.time < snapshot.bars[0].time) {
+      showToast(
+        "Kế hoạch lịch sử đang chọn nằm trước cửa sổ nến đã tải; mức giá vẫn hiển thị, nhãn sự kiện chưa có trong cửa sổ này",
+      );
+    } else chart.current?.focus(original.time);
+  }, [selectedId, original, snapshot, showToast]);
   const last = snapshot?.bars.at(-1),
     previous = snapshot?.bars.at(-2);
   const change =
@@ -234,12 +274,20 @@ export default function App() {
   const liveStatus =
     live.connected && live.snapshot?.status === "live" && !replay;
   const selectPlan = (p: Plan) => {
+    if (snapshot && p.source !== snapshot.source) {
+      showToast(
+        "Kế hoạch thuộc nguồn khác; hãy chọn cùng nhà cung cấp để xem trên chart",
+      );
+      return;
+    }
+    setPinnedPlan(p);
     if (p.timeframe !== timeframe) setPref("timeframe", p.timeframe);
     setSelectedId(p.id);
     setSelectedEvent(p.event_id);
     chart.current?.focus(p.time);
   };
   const selectEvent = (id: string) => {
+    setPinnedPlan(null);
     setSelectedEvent(id);
     const p = plans.find((p) => p.event_id === id);
     if (p) setSelectedId(p.id);
@@ -293,8 +341,19 @@ export default function App() {
       showToast("Cần dữ liệu lịch sử để mở replay");
       return;
     }
-    setFrozen(structuredClone(live.snapshot));
-    setReplayIndex(Math.max(25, live.snapshot.bars.length - 120));
+    const closed = live.snapshot.bars.filter((b) => b.closed);
+    if (closed.length < 25) {
+      showToast("Cần ít nhất 25 nến đã đóng để replay");
+      return;
+    }
+    setFrozen({ ...structuredClone(live.snapshot), bars: closed });
+    setReplaySnapshot(null);
+    setComputedReplayIndex(null);
+    setPinnedPlan(null);
+    setTab("signals");
+    setToast("");
+    setSourceOpen(false);
+    setReplayIndex(Math.max(25, closed.length - 120));
     setSelectedId(null);
     setSelectedEvent(null);
     setPlaying(false);
@@ -376,6 +435,7 @@ export default function App() {
     ];
   })();
   const primaryProps = {
+    source: snapshot?.source ?? frozen?.source ?? "pending",
     symbol,
     timeframe,
     bars: combinedBars,
@@ -645,6 +705,7 @@ export default function App() {
                 Tín hiệu<span className="count-badge">{plans.length}</span>
               </button>
               <button
+                disabled={replay}
                 className={tab === "research" ? "active" : ""}
                 onClick={() => {
                   setTab("research");
@@ -655,6 +716,7 @@ export default function App() {
                 Strategy Lab
               </button>
               <button
+                disabled={replay}
                 className={tab === "history" ? "active" : ""}
                 onClick={() => {
                   setTab("history");
@@ -665,6 +727,7 @@ export default function App() {
                 Nhật ký
               </button>
               <button
+                disabled={replay}
                 className={tab === "alerts" ? "active" : ""}
                 onClick={() => {
                   setTab("alerts");
@@ -735,6 +798,10 @@ export default function App() {
               )}
               {tab === "alerts" && (
                 <AlertsPanel
+                  source={
+                    snapshot?.source ??
+                    (symbol === "BTCUSDT" ? "binance" : "deriv")
+                  }
                   symbol={symbol}
                   lastPrice={last?.close ?? 0}
                   onToast={showToast}
@@ -812,7 +879,7 @@ export default function App() {
         setSourceOpen={setSourceOpen}
         showToast={showToast}
         symbol={symbol}
-        live={live}
+        live={replay ? { ...live, snapshot } : live}
       />
     </div>
   );

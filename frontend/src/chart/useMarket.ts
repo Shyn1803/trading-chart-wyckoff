@@ -66,8 +66,14 @@ export function useMarket(symbol: SymbolCode, timeframe: string) {
     };
   }, [symbol, timeframe, revision]);
   return {
-    snapshot,
-    loading,
+    snapshot:
+      snapshot?.symbol === symbol && snapshot.timeframe === timeframe
+        ? snapshot
+        : null,
+    loading:
+      loading ||
+      (!!snapshot &&
+        (snapshot.symbol !== symbol || snapshot.timeframe !== timeframe)),
     error,
     connected,
     retry: () => setRevision((r) => r + 1),
