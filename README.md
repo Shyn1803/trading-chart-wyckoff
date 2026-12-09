@@ -4,6 +4,8 @@ Trạm phân tích **Gold (XAU/USD) và Bitcoin (BTCUSDT Spot)**, dùng **OpenAl
 
 ![Wyckoff Desk](docs/screenshots/desktop-btc.png)
 
+**Kết quả kiểm định đa dữ liệu:** chưa có cấu hình nào đủ điều kiện công nhận lợi thế giao dịch. Bản mặc định trên tập cuối BTC/Gold ×15m/1h/4h có116 giao dịch tham chiếu, tổng−26.34R sau phí (các khung tương quan). Giữ trạng thái thử nghiệm; xem [báo cáo đầy đủ](docs/verification/multi-data-study.md). Strategy Lab hiển thị kết quả này ngay trong UI.
+
 ## Chạy bằng Docker
 
 Yêu cầu Docker Engine/Desktop và Docker Compose, kết nối Internet tới Binance và Deriv.
@@ -39,6 +41,7 @@ Tùy chọn: sao chép `.env.example` thành `.env` để đổi `PORT`, endpoin
 - **Trạng thái hiện tại:** số kịch bản đang mở/chờ vào trong cửa sổ đã đánh giá, độc lập với bộ lọc điểm của bảng. Đây là các kịch bản được đánh giá riêng, không phải danh mục nhiều vị thế. Quy tắc tham chiếu là thoát toàn bộ tại TP1, SL hoặc xác nhận cấu trúc ngược; TP2/TP3 chỉ là phương án mở rộng. Setup chỉ theo dõi và bản chỉnh tay không được gán kết quả giao dịch.
 - **Replay:** đóng băng bộ nến, bước từng nến, chạy 1×/2×/4×, kéo vị trí. Phân tích chỉ nhìn prefix đã phát. Bối cảnh live bị ẩn để tránh lộ tương lai.
 - **Strategy Lab:** phí/trượt giá hai chiều, đường vốn theo R, TP1, drawdown, expectancy, profit factor; holdout 70/30 theo thời gian, ba cửa sổ walk-forward và so sánh ngưỡng điểm.
+- **Kiểm định nhiều dữ liệu:** bộ nghiên cứu riêng với20.105 nến lõi thật và13.413 nến khởi động, chung mốc UTC cho6 chuỗi,4 cấu hình khai báo trước, validation và tập cuối riêng, kiểm tra phí bất lợi. Cấu hình được chọn chỉ từ train; chưa có phương án được nâng thành mặc định đã kiểm chứng. Chính sách chuẩn hóa tại `backend/app/analysis/policy.py`; `/api/algorithm` trả chính sách và receipt.
 - **Nhật ký:** lưu kế hoạch và các revision trạng thái theo source/symbol/timeframe/version; xuất CSV.
 - **Cảnh báo giá:** backend theo dõi kể cả khi đóng trình duyệt; khi mở app, toast thông báo và danh sách lưu bền vững. Không có email/Telegram tự gửi.
 - **Chất lượng feed:** hiển thị nhà cung cấp, transport, thời gian nhận, tình trạng stale/unavailable và volume; không có dữ liệu giả dự phòng.

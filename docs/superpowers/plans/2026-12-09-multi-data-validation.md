@@ -16,7 +16,7 @@
 - Low sample counts cannot be reported as evidence of optimality.
 - Portfolio costs and ambiguous OHLC semantics match production.
 
-- [ ] Collect actual bounded historical datasets and report coverage/hashes.
-- [ ] Implement shared policy, complete aggregation, common splits and train-only selection with regressions.
-- [ ] Run declared candidates and cost stress over multiple chronological datasets; write measured report and promotion decision.
-- [ ] Independent review, fix material findings, backend/build/Docker/Playwright verification, push and CI.
+- [x] Collect actual bounded historical datasets and report coverage/hashes.
+- [x] Implement shared policy, complete aggregation, common splits and train-only selection with regressions.
+- [x] Run declared candidates and cost stress over multiple chronological datasets; write measured report and promotion decision.
+- [x] Independent review, fix material findings, backend/build/Docker/Playwright verification, push and CI.

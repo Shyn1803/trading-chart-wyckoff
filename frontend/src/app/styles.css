@@ -2333,6 +2333,33 @@ tbody tr.selected-row td:first-child {
   font-size: 11px;
   line-height: 1.7;
 }
+.algorithm-validation {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.algorithm-validation summary {
+  cursor: pointer;
+  color: var(--amber);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.algorithm-validation summary span {
+  color: var(--muted);
+  margin-left: auto;
+}
+.algorithm-validation p {
+  margin-top: 8px;
+}
+.algorithm-validation a {
+  display: inline-block;
+  color: var(--blue);
+  margin-top: 6px;
+  text-decoration: underline;
+}
 .structure-warning span,
 .structure-warning small {
   color: var(--text);

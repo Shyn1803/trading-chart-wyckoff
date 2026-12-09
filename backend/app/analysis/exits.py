@@ -1,4 +1,5 @@
 """Experimental structure-exit candidates; decisions retain causal event times."""
+from app.analysis.policy import POLICY
 
 
 def build_exit_signals(plan: dict, events: list[dict], seconds: int) -> list[dict]:
@@ -10,13 +11,13 @@ def build_exit_signals(plan: dict, events: list[dict], seconds: int) -> list[dic
     known, signals = [], []
     for e in sorted(events, key=lambda e: (e["confirmed_at"], e["id"])):
         if (e["direction"] != opposite or e["kind"] not in kinds
-                or e.get("structure_score", e["score"]) < 65 or e["time"] < plan["confirmed_at"]):
+                or e.get("structure_score", e["score"]) < POLICY.exit_structure_min_score or e["time"] < plan["confirmed_at"]):
             continue
         support = None
         if e["kind"] == breakout:
             support = next((x for x in reversed(known) if x["kind"] in rejection
                             and x["confirmed_at"] <= e["time"]
-                            and 0 < e["time"] - x["time"] <= 12 * seconds), None)
+                            and 0 < e["time"] - x["time"] <= POLICY.exit_pair_intervals * seconds), None)
         elif e["kind"] == retest:
             support = next((x for x in reversed(known) if x["id"] == e.get("parent_id")
                             and x["kind"] == breakout and x["confirmed_at"] <= e["time"]), None)

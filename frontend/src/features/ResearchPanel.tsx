@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import type { BacktestReport, SymbolCode } from "../lib/types";
 import { date, price } from "../lib/format";
 import { ResearchValidation } from "./ResearchValidation";
+import { AlgorithmValidation } from "./AlgorithmValidation";
 
 export function ResearchPanel({
   symbol,
@@ -53,12 +54,13 @@ export function ResearchPanel({
     .join(" ");
   return (
     <div className="research-panel" data-testid="research-panel">
+      <AlgorithmValidation />
       <div className="research-toolbar">
         <div>
           <FlaskConical size={16} />
           <b>Strategy Lab</b>
           <span className="muted small">
-            Cùng engine với chart · TP1 · một vị thế tham chiếu
+            Cùng engine với chart · TP/SL + thoát cấu trúc · một vị thế
           </span>
         </div>
         <div>

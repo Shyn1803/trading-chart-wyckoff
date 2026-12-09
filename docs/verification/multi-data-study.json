@@ -1,0 +1,3817 @@
+{
+  "generated_at": "2026-12-09T08:10:25.523241+00:00",
+  "engine": "wyckoff-rules/1.2.1",
+  "policy": {
+    "id": "wyckoff-price-structure-v1.1",
+    "entry_min_score": 60,
+    "entry_min_rr": 1.5,
+    "entry_max_risk_atr": 5,
+    "entry_expiry_intervals": 12,
+    "exit_structure_min_score": 65,
+    "exit_pair_intervals": 12,
+    "exit_mode": "structure",
+    "experimental": true,
+    "execution": false,
+    "entry_timing": "next-bar reference touch",
+    "structure_exit_timing": "next available closed-bar open after confirmation",
+    "volume_basis": "separate price structure and volume evidence",
+    "portfolio_slots": 1
+  },
+  "candidates": [
+    {
+      "id": "structure60",
+      "exit_mode": "structure",
+      "min_score": 60
+    },
+    {
+      "id": "structure70",
+      "exit_mode": "structure",
+      "min_score": 70
+    },
+    {
+      "id": "fixed60",
+      "exit_mode": "fixed",
+      "min_score": 60
+    },
+    {
+      "id": "fixed70",
+      "exit_mode": "fixed",
+      "min_score": 70
+    }
+  ],
+  "calendar_splits": {
+    "training": [
+      1785283200,
+      1791763200
+    ],
+    "validation": [
+      1791763200,
+      1793923200
+    ],
+    "final": [
+      1793923200,
+      1796083200
+    ]
+  },
+  "datasets": {
+    "BTCUSDT-15m": {
+      "symbol": "BTCUSDT",
+      "timeframe": "15m",
+      "bars": 12200,
+      "raw_nonaligned_removed": 0,
+      "aggregated_complete_bars": 20000,
+      "warmup_bars": 200,
+      "wyckoff_events": {
+        "training": {
+          "AR": 216,
+          "BC": 155,
+          "LPS": 81,
+          "LPSY": 71,
+          "SC": 135,
+          "SOS": 251,
+          "SOW": 189,
+          "Spring": 237,
+          "Test": 203,
+          "UT": 48,
+          "UTAD": 260
+        },
+        "validation": {
+          "AR": 82,
+          "BC": 48,
+          "LPS": 37,
+          "LPSY": 39,
+          "SC": 48,
+          "SOS": 73,
+          "SOW": 97,
+          "Spring": 105,
+          "Test": 62,
+          "UT": 6,
+          "UTAD": 93
+        },
+        "final": {
+          "AR": 80,
+          "BC": 30,
+          "LPS": 21,
+          "LPSY": 33,
+          "SC": 74,
+          "SOS": 63,
+          "SOW": 95,
+          "Spring": 110,
+          "Test": 67,
+          "UT": 15,
+          "UTAD": 56
+        }
+      },
+      "plans": 2349
+    },
+    "BTCUSDT-1h": {
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "bars": 3200,
+      "raw_nonaligned_removed": 0,
+      "aggregated_complete_bars": 5000,
+      "warmup_bars": 200,
+      "wyckoff_events": {
+        "training": {
+          "AR": 63,
+          "BC": 42,
+          "LPS": 23,
+          "LPSY": 20,
+          "SC": 41,
+          "SOS": 57,
+          "SOW": 42,
+          "Spring": 50,
+          "Test": 48,
+          "UT": 14,
+          "UTAD": 72
+        },
+        "validation": {
+          "AR": 22,
+          "BC": 14,
+          "LPS": 8,
+          "LPSY": 14,
+          "SC": 13,
+          "SOS": 22,
+          "SOW": 35,
+          "Spring": 36,
+          "Test": 19,
+          "UT": 5,
+          "UTAD": 20
+        },
+        "final": {
+          "AR": 24,
+          "BC": 6,
+          "LPS": 1,
+          "LPSY": 19,
+          "SC": 29,
+          "SOS": 8,
+          "SOW": 31,
+          "Spring": 35,
+          "Test": 25,
+          "UT": 6,
+          "UTAD": 8
+        }
+      },
+      "plans": 642
+    },
+    "BTCUSDT-4h": {
+      "symbol": "BTCUSDT",
+      "timeframe": "4h",
+      "bars": 950,
+      "raw_nonaligned_removed": 0,
+      "aggregated_complete_bars": 1250,
+      "warmup_bars": 200,
+      "wyckoff_events": {
+        "training": {
+          "AR": 23,
+          "BC": 19,
+          "LPS": 5,
+          "LPSY": 5,
+          "SC": 8,
+          "SOS": 13,
+          "SOW": 9,
+          "Spring": 15,
+          "Test": 11,
+          "UT": 3,
+          "UTAD": 13
+        },
+        "validation": {
+          "AR": 9,
+          "BC": 0,
+          "LPS": 0,
+          "LPSY": 1,
+          "SC": 10,
+          "SOS": 1,
+          "SOW": 7,
+          "Spring": 19,
+          "Test": 5,
+          "UT": 1,
+          "UTAD": 0
+        },
+        "final": {
+          "AR": 8,
+          "BC": 0,
+          "LPS": 0,
+          "LPSY": 5,
+          "SC": 9,
+          "SOS": 0,
+          "SOW": 8,
+          "Spring": 12,
+          "Test": 3,
+          "UT": 0,
+          "UTAD": 0
+        }
+      },
+      "plans": 179
+    },
+    "XAUUSD-15m": {
+      "symbol": "XAUUSD",
+      "timeframe": "15m",
+      "bars": 8188,
+      "raw_nonaligned_removed": 11,
+      "aggregated_complete_bars": 13481,
+      "warmup_bars": 200,
+      "wyckoff_events": {
+        "training": {
+          "LPS": 66,
+          "LPSY": 58,
+          "SOS": 151,
+          "SOW": 148,
+          "Spring": 180,
+          "Test": 114,
+          "UT": 25,
+          "UTAD": 146
+        },
+        "validation": {
+          "LPS": 17,
+          "LPSY": 36,
+          "SOS": 44,
+          "SOW": 88,
+          "Spring": 95,
+          "Test": 48,
+          "UT": 14,
+          "UTAD": 50
+        },
+        "final": {
+          "LPS": 11,
+          "LPSY": 27,
+          "SOS": 31,
+          "SOW": 63,
+          "Spring": 72,
+          "Test": 33,
+          "UT": 8,
+          "UTAD": 19
+        }
+      },
+      "plans": 1567
+    },
+    "XAUUSD-1h": {
+      "symbol": "XAUUSD",
+      "timeframe": "1h",
+      "bars": 2188,
+      "raw_nonaligned_removed": 11,
+      "aggregated_complete_bars": 3354,
+      "warmup_bars": 200,
+      "wyckoff_events": {
+        "training": {
+          "LPS": 14,
+          "LPSY": 16,
+          "SOS": 45,
+          "SOW": 44,
+          "Spring": 49,
+          "Test": 32,
+          "UT": 12,
+          "UTAD": 34
+        },
+        "validation": {
+          "LPS": 1,
+          "LPSY": 8,
+          "SOS": 8,
+          "SOW": 17,
+          "Spring": 16,
+          "Test": 9,
+          "UT": 1,
+          "UTAD": 9
+        },
+        "final": {
+          "LPS": 1,
+          "LPSY": 11,
+          "SOS": 2,
+          "SOW": 15,
+          "Spring": 15,
+          "Test": 7,
+          "UT": 1,
+          "UTAD": 4
+        }
+      },
+      "plans": 395
+    },
+    "XAUUSD-4h": {
+      "symbol": "XAUUSD",
+      "timeframe": "4h",
+      "bars": 633,
+      "raw_nonaligned_removed": 11,
+      "aggregated_complete_bars": 730,
+      "warmup_bars": 200,
+      "wyckoff_events": {
+        "training": {
+          "LPS": 2,
+          "LPSY": 2,
+          "SOS": 7,
+          "SOW": 9,
+          "Spring": 18,
+          "Test": 7,
+          "UT": 0,
+          "UTAD": 4
+        },
+        "validation": {
+          "LPS": 1,
+          "LPSY": 0,
+          "SOS": 1,
+          "SOW": 6,
+          "Spring": 3,
+          "Test": 1,
+          "UT": 0,
+          "UTAD": 0
+        },
+        "final": {
+          "LPS": 1,
+          "LPSY": 3,
+          "SOS": 1,
+          "SOW": 6,
+          "Spring": 6,
+          "Test": 1,
+          "UT": 0,
+          "UTAD": 2
+        }
+      },
+      "plans": 104
+    }
+  },
+  "selection": {
+    "selected": "structure60",
+    "sufficient_training": false,
+    "reason": "Insufficient training trades; preserve baseline"
+  },
+  "promotion": {
+    "promote": false,
+    "reasons": [
+      "insufficient_training",
+      "validation_nonpositive",
+      "final_nonpositive",
+      "stress_nonpositive",
+      "validation_stress_nonpositive",
+      "market_nonpositive",
+      "no_improvement_over_baseline"
+    ],
+    "production": "structure60"
+  },
+  "results": {
+    "structure60": {
+      "training": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 214,
+            "wins": 43,
+            "win_rate": 20.1,
+            "net_r": -129.93,
+            "expectancy": -0.607,
+            "max_drawdown_r": 131.46,
+            "profit_factor": 0.46,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "diagnostics": {
+            "outcomes": {
+              "structure_exit": 34,
+              "sl": 144,
+              "tp": 36,
+              "cancelled": 1,
+              "ambiguous_entry": 3
+            },
+            "bars": 7200,
+            "holding_intervals_mean": 25.73,
+            "directions": {
+              "BUY": 95,
+              "SHORT": 119
+            },
+            "bar_bias": {
+              "up": 3584,
+              "down": 3601
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 8,
+                "net_r": -6.9529
+              },
+              "2026-08": {
+                "trades": 82,
+                "net_r": -25.8898
+              },
+              "2026-09": {
+                "trades": 90,
+                "net_r": -89.232
+              },
+              "2026-10": {
+                "trades": 34,
+                "net_r": -7.8596
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 47,
+            "wins": 10,
+            "win_rate": 21.3,
+            "net_r": -24.03,
+            "expectancy": -0.511,
+            "max_drawdown_r": 24.03,
+            "profit_factor": 0.44,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 35,
+              "structure_exit": 5,
+              "tp": 7,
+              "ambiguous_entry": 1,
+              "open": 1
+            },
+            "bars": 1800,
+            "holding_intervals_mean": 28.85,
+            "directions": {
+              "BUY": 19,
+              "SHORT": 28
+            },
+            "bar_bias": {
+              "up": 918,
+              "down": 881
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 1,
+                "net_r": -1.0604
+              },
+              "2026-08": {
+                "trades": 16,
+                "net_r": -9.1513
+              },
+              "2026-09": {
+                "trades": 24,
+                "net_r": -6.5158
+              },
+              "2026-10": {
+                "trades": 6,
+                "net_r": -7.3048
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 18,
+            "wins": 5,
+            "win_rate": 27.8,
+            "net_r": 1.44,
+            "expectancy": 0.08,
+            "max_drawdown_r": 4.11,
+            "profit_factor": 1.11,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 9,
+              "structure_exit": 4,
+              "tp": 5,
+              "ambiguous_entry": 1,
+              "open": 1
+            },
+            "bars": 450,
+            "holding_intervals_mean": 16.83,
+            "directions": {
+              "BUY": 8,
+              "SHORT": 10
+            },
+            "bar_bias": {
+              "up": 241,
+              "down": 209
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 2,
+                "net_r": -2.1798
+              },
+              "2026-08": {
+                "trades": 6,
+                "net_r": 2.0314
+              },
+              "2026-09": {
+                "trades": 7,
+                "net_r": 1.4705
+              },
+              "2026-10": {
+                "trades": 3,
+                "net_r": 0.1211
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 83,
+            "wins": 15,
+            "win_rate": 18.1,
+            "net_r": -59.06,
+            "expectancy": -0.712,
+            "max_drawdown_r": 59.06,
+            "profit_factor": 0.44,
+            "ambiguous": 0,
+            "ambiguous_entry": 5
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 61,
+              "ambiguous_entry": 5,
+              "tp": 13,
+              "structure_exit": 9,
+              "open": 1
+            },
+            "bars": 4765,
+            "holding_intervals_mean": 36.89,
+            "directions": {
+              "BUY": 38,
+              "SHORT": 45
+            },
+            "bar_bias": {
+              "up": 2379,
+              "down": 2381
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 5,
+                "net_r": -7.3384
+              },
+              "2026-08": {
+                "trades": 33,
+                "net_r": -10.999
+              },
+              "2026-09": {
+                "trades": 35,
+                "net_r": -31.6742
+              },
+              "2026-10": {
+                "trades": 10,
+                "net_r": -9.0507
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 22,
+            "wins": 4,
+            "win_rate": 18.2,
+            "net_r": -1.21,
+            "expectancy": -0.055,
+            "max_drawdown_r": 10.65,
+            "profit_factor": 0.94,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 13,
+              "ambiguous_entry": 1,
+              "structure_exit": 5,
+              "tp": 4
+            },
+            "bars": 1186,
+            "holding_intervals_mean": 43.45,
+            "directions": {
+              "BUY": 13,
+              "SHORT": 9
+            },
+            "bar_bias": {
+              "up": 570,
+              "down": 616
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 1,
+                "net_r": -1.4563
+              },
+              "2026-08": {
+                "trades": 7,
+                "net_r": -4.6495
+              },
+              "2026-09": {
+                "trades": 10,
+                "net_r": -2.3471
+              },
+              "2026-10": {
+                "trades": 4,
+                "net_r": 7.2391
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 2,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.15,
+            "expectancy": -1.076,
+            "max_drawdown_r": 2.15,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 2,
+              "open": 1
+            },
+            "bars": 258,
+            "holding_intervals_mean": 35.5,
+            "directions": {
+              "BUY": 1,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 129,
+              "down": 129
+            },
+            "monthly_closed": {
+              "2026-08": {
+                "trades": 1,
+                "net_r": -1.0976
+              },
+              "2026-09": {
+                "trades": 1,
+                "net_r": -1.0546
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        }
+      },
+      "validation": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 63,
+            "wins": 17,
+            "win_rate": 27.0,
+            "net_r": -4.55,
+            "expectancy": -0.072,
+            "max_drawdown_r": 20.24,
+            "profit_factor": 0.93,
+            "ambiguous": 0,
+            "ambiguous_entry": 5
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 35,
+              "tp": 16,
+              "structure_exit": 12,
+              "cancelled": 2,
+              "ambiguous_entry": 5,
+              "unfilled": 1,
+              "open": 1
+            },
+            "bars": 2400,
+            "holding_intervals_mean": 29.79,
+            "directions": {
+              "BUY": 26,
+              "SHORT": 37
+            },
+            "bar_bias": {
+              "up": 1157,
+              "down": 1243
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 48,
+                "net_r": -1.2777
+              },
+              "2026-11": {
+                "trades": 15,
+                "net_r": -3.2714
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 16,
+            "wins": 1,
+            "win_rate": 6.2,
+            "net_r": -11.49,
+            "expectancy": -0.718,
+            "max_drawdown_r": 11.49,
+            "profit_factor": 0.12,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "structure_exit": 7,
+              "sl": 8,
+              "tp": 1
+            },
+            "bars": 600,
+            "holding_intervals_mean": 33.25,
+            "directions": {
+              "BUY": 10,
+              "SHORT": 6
+            },
+            "bar_bias": {
+              "up": 287,
+              "down": 312
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 12,
+                "net_r": -7.9961
+              },
+              "2026-11": {
+                "trades": 4,
+                "net_r": -3.4908
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 5,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -5.71,
+            "expectancy": -1.143,
+            "max_drawdown_r": 5.71,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 5,
+              "open": 1
+            },
+            "bars": 150,
+            "holding_intervals_mean": 9.2,
+            "directions": {
+              "BUY": 4,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 67,
+              "down": 83
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 5,
+                "net_r": -5.7128
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 33,
+            "wins": 9,
+            "win_rate": 27.3,
+            "net_r": -14.94,
+            "expectancy": -0.453,
+            "max_drawdown_r": 21.41,
+            "profit_factor": 0.61,
+            "ambiguous": 0,
+            "ambiguous_entry": 5
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 20,
+              "structure_exit": 6,
+              "tp": 7,
+              "ambiguous_entry": 5,
+              "open": 1
+            },
+            "bars": 1722,
+            "holding_intervals_mean": 32.06,
+            "directions": {
+              "BUY": 19,
+              "SHORT": 14
+            },
+            "bar_bias": {
+              "up": 810,
+              "down": 911
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 28,
+                "net_r": -19.2936
+              },
+              "2026-11": {
+                "trades": 5,
+                "net_r": 4.3508
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 4,
+            "wins": 2,
+            "win_rate": 50.0,
+            "net_r": 1.88,
+            "expectancy": 0.469,
+            "max_drawdown_r": 1.08,
+            "profit_factor": 2.04,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "structure_exit": 1,
+              "ambiguous_entry": 1,
+              "tp": 2,
+              "sl": 1
+            },
+            "bars": 429,
+            "holding_intervals_mean": 67.25,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 4
+            },
+            "bar_bias": {
+              "up": 189,
+              "down": 240
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 3,
+                "net_r": 2.9531
+              },
+              "2026-11": {
+                "trades": 1,
+                "net_r": -1.078
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.26,
+            "expectancy": -1.261,
+            "max_drawdown_r": 1.26,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 1
+            },
+            "bars": 93,
+            "holding_intervals_mean": 1.0,
+            "directions": {
+              "BUY": 1,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 42,
+              "down": 51
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 1,
+                "net_r": -1.2606
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        }
+      },
+      "final": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 64,
+            "wins": 18,
+            "win_rate": 28.1,
+            "net_r": -25.51,
+            "expectancy": -0.399,
+            "max_drawdown_r": 25.61,
+            "profit_factor": 0.56,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 37,
+              "structure_exit": 12,
+              "tp": 15,
+              "ambiguous_entry": 1
+            },
+            "bars": 2400,
+            "holding_intervals_mean": 30.27,
+            "directions": {
+              "BUY": 38,
+              "SHORT": 26
+            },
+            "bar_bias": {
+              "up": 1145,
+              "down": 1254
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 64,
+                "net_r": -25.5092
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 19,
+            "wins": 7,
+            "win_rate": 36.8,
+            "net_r": 18.32,
+            "expectancy": 0.964,
+            "max_drawdown_r": 4.37,
+            "profit_factor": 2.54,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 10,
+              "tp": 7,
+              "structure_exit": 2,
+              "open": 1
+            },
+            "bars": 600,
+            "holding_intervals_mean": 24.89,
+            "directions": {
+              "BUY": 11,
+              "SHORT": 8
+            },
+            "bar_bias": {
+              "up": 266,
+              "down": 334
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 19,
+                "net_r": 18.3216
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 5,
+            "wins": 1,
+            "win_rate": 20.0,
+            "net_r": -2.33,
+            "expectancy": -0.465,
+            "max_drawdown_r": 4.31,
+            "profit_factor": 0.46,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "tp": 1,
+              "sl": 4,
+              "open": 1
+            },
+            "bars": 150,
+            "holding_intervals_mean": 15.8,
+            "directions": {
+              "BUY": 4,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 67,
+              "down": 83
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 5,
+                "net_r": -2.327
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 24,
+            "wins": 6,
+            "win_rate": 25.0,
+            "net_r": -16.63,
+            "expectancy": -0.693,
+            "max_drawdown_r": 17.12,
+            "profit_factor": 0.39,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 15,
+              "tp": 5,
+              "ambiguous_entry": 3,
+              "structure_exit": 4
+            },
+            "bars": 1501,
+            "holding_intervals_mean": 44.29,
+            "directions": {
+              "BUY": 16,
+              "SHORT": 8
+            },
+            "bar_bias": {
+              "up": 679,
+              "down": 820
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 24,
+                "net_r": -16.6331
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 3,
+            "wins": 1,
+            "win_rate": 33.3,
+            "net_r": 0.9,
+            "expectancy": 0.301,
+            "max_drawdown_r": 2.65,
+            "profit_factor": 1.34,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "tp": 1,
+              "unfilled": 1,
+              "sl": 2,
+              "cancelled": 1,
+              "open": 1
+            },
+            "bars": 373,
+            "holding_intervals_mean": 4.0,
+            "directions": {
+              "BUY": 2,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 168,
+              "down": 205
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 3,
+                "net_r": 0.9017
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.09,
+            "expectancy": -1.093,
+            "max_drawdown_r": 1.09,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 1
+            },
+            "bars": 82,
+            "holding_intervals_mean": 14.0,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 35,
+              "down": 47
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 1,
+                "net_r": -1.0935
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        }
+      }
+    },
+    "structure70": {
+      "training": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 138,
+            "wins": 39,
+            "win_rate": 28.3,
+            "net_r": -49.1,
+            "expectancy": -0.356,
+            "max_drawdown_r": 53.61,
+            "profit_factor": 0.64,
+            "ambiguous": 0,
+            "ambiguous_entry": 5
+          },
+          "diagnostics": {
+            "outcomes": {
+              "tp": 32,
+              "sl": 81,
+              "structure_exit": 25,
+              "ambiguous_entry": 5
+            },
+            "bars": 7200,
+            "holding_intervals_mean": 33.78,
+            "directions": {
+              "BUY": 58,
+              "SHORT": 80
+            },
+            "bar_bias": {
+              "up": 3584,
+              "down": 3601
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 6,
+                "net_r": -1.3265
+              },
+              "2026-08": {
+                "trades": 59,
+                "net_r": -16.8085
+              },
+              "2026-09": {
+                "trades": 53,
+                "net_r": -27.714
+              },
+              "2026-10": {
+                "trades": 20,
+                "net_r": -3.2467
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 31,
+            "wins": 9,
+            "win_rate": 29.0,
+            "net_r": -10.3,
+            "expectancy": -0.332,
+            "max_drawdown_r": 14.11,
+            "profit_factor": 0.6,
+            "ambiguous": 0,
+            "ambiguous_entry": 2
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 20,
+              "structure_exit": 5,
+              "tp": 6,
+              "ambiguous_entry": 2
+            },
+            "bars": 1800,
+            "holding_intervals_mean": 38.68,
+            "directions": {
+              "BUY": 14,
+              "SHORT": 17
+            },
+            "bar_bias": {
+              "up": 918,
+              "down": 881
+            },
+            "monthly_closed": {
+              "2026-08": {
+                "trades": 10,
+                "net_r": 0.7011
+              },
+              "2026-09": {
+                "trades": 17,
+                "net_r": -5.1176
+              },
+              "2026-10": {
+                "trades": 4,
+                "net_r": -5.8836
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 10,
+            "wins": 2,
+            "win_rate": 20.0,
+            "net_r": -4.1,
+            "expectancy": -0.41,
+            "max_drawdown_r": 5.38,
+            "profit_factor": 0.51,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 6,
+              "structure_exit": 2,
+              "tp": 2,
+              "open": 1
+            },
+            "bars": 450,
+            "holding_intervals_mean": 14.3,
+            "directions": {
+              "BUY": 5,
+              "SHORT": 5
+            },
+            "bar_bias": {
+              "up": 241,
+              "down": 209
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 1,
+                "net_r": -1.0783
+              },
+              "2026-08": {
+                "trades": 5,
+                "net_r": -2.0681
+              },
+              "2026-09": {
+                "trades": 3,
+                "net_r": 0.0917
+              },
+              "2026-10": {
+                "trades": 1,
+                "net_r": -1.0422
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 4765,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 2379,
+              "down": 2381
+            },
+            "monthly_closed": {},
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 1186,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 570,
+              "down": 616
+            },
+            "monthly_closed": {},
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 258,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 129,
+              "down": 129
+            },
+            "monthly_closed": {},
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        }
+      },
+      "validation": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 40,
+            "wins": 11,
+            "win_rate": 27.5,
+            "net_r": 2.78,
+            "expectancy": 0.069,
+            "max_drawdown_r": 12.74,
+            "profit_factor": 1.08,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 20,
+              "tp": 11,
+              "structure_exit": 9,
+              "ambiguous_entry": 3
+            },
+            "bars": 2400,
+            "holding_intervals_mean": 39.35,
+            "directions": {
+              "BUY": 18,
+              "SHORT": 22
+            },
+            "bar_bias": {
+              "up": 1157,
+              "down": 1243
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 29,
+                "net_r": 7.7113
+              },
+              "2026-11": {
+                "trades": 11,
+                "net_r": -4.9339
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 13,
+            "wins": 1,
+            "win_rate": 7.7,
+            "net_r": -11.97,
+            "expectancy": -0.921,
+            "max_drawdown_r": 11.97,
+            "profit_factor": 0.01,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 9,
+              "structure_exit": 4
+            },
+            "bars": 600,
+            "holding_intervals_mean": 31.0,
+            "directions": {
+              "BUY": 7,
+              "SHORT": 6
+            },
+            "bar_bias": {
+              "up": 287,
+              "down": 312
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 10,
+                "net_r": -10.0747
+              },
+              "2026-11": {
+                "trades": 3,
+                "net_r": -1.8991
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -3.47,
+            "expectancy": -1.155,
+            "max_drawdown_r": 3.47,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 3,
+              "open": 1
+            },
+            "bars": 150,
+            "holding_intervals_mean": 14.33,
+            "directions": {
+              "BUY": 2,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 67,
+              "down": 83
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 3,
+                "net_r": -3.4662
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 1722,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 810,
+              "down": 911
+            },
+            "monthly_closed": {},
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 429,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 189,
+              "down": 240
+            },
+            "monthly_closed": {},
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 93,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 42,
+              "down": 51
+            },
+            "monthly_closed": {},
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        }
+      },
+      "final": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 42,
+            "wins": 10,
+            "win_rate": 23.8,
+            "net_r": -18.72,
+            "expectancy": -0.446,
+            "max_drawdown_r": 18.72,
+            "profit_factor": 0.49,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 23,
+              "structure_exit": 10,
+              "tp": 9,
+              "ambiguous_entry": 1
+            },
+            "bars": 2400,
+            "holding_intervals_mean": 39.14,
+            "directions": {
+              "BUY": 24,
+              "SHORT": 18
+            },
+            "bar_bias": {
+              "up": 1145,
+              "down": 1254
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 42,
+                "net_r": -18.7204
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 14,
+            "wins": 5,
+            "win_rate": 35.7,
+            "net_r": 5.95,
+            "expectancy": 0.425,
+            "max_drawdown_r": 4.17,
+            "profit_factor": 1.6,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 8,
+              "tp": 5,
+              "structure_exit": 1,
+              "open": 1
+            },
+            "bars": 600,
+            "holding_intervals_mean": 28.86,
+            "directions": {
+              "BUY": 10,
+              "SHORT": 4
+            },
+            "bar_bias": {
+              "up": 266,
+              "down": 334
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 14,
+                "net_r": 5.9466
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 1,
+            "wins": 1,
+            "win_rate": 100.0,
+            "net_r": 1.98,
+            "expectancy": 1.981,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "tp": 1,
+              "cancelled": 1,
+              "open": 1
+            },
+            "bars": 150,
+            "holding_intervals_mean": 51.0,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 67,
+              "down": 83
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 1,
+                "net_r": 1.9807
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 1501,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 679,
+              "down": 820
+            },
+            "monthly_closed": {},
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 373,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 168,
+              "down": 205
+            },
+            "monthly_closed": {},
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 82,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 35,
+              "down": 47
+            },
+            "monthly_closed": {},
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        }
+      }
+    },
+    "fixed60": {
+      "training": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 137,
+            "wins": 30,
+            "win_rate": 21.9,
+            "net_r": -53.22,
+            "expectancy": -0.388,
+            "max_drawdown_r": 72.05,
+            "profit_factor": 0.65,
+            "ambiguous": 0,
+            "ambiguous_entry": 2
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 107,
+              "tp": 30,
+              "cancelled": 1,
+              "ambiguous_entry": 2
+            },
+            "bars": 7200,
+            "holding_intervals_mean": 43.15,
+            "directions": {
+              "BUY": 54,
+              "SHORT": 83
+            },
+            "bar_bias": {
+              "up": 3584,
+              "down": 3601
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 7,
+                "net_r": -5.9272
+              },
+              "2026-08": {
+                "trades": 54,
+                "net_r": -27.4368
+              },
+              "2026-09": {
+                "trades": 55,
+                "net_r": -34.9864
+              },
+              "2026-10": {
+                "trades": 21,
+                "net_r": 15.1315
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 32,
+            "wins": 5,
+            "win_rate": 15.6,
+            "net_r": -14.46,
+            "expectancy": -0.452,
+            "max_drawdown_r": 16.32,
+            "profit_factor": 0.55,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 27,
+              "tp": 5,
+              "ambiguous_entry": 1,
+              "open": 1
+            },
+            "bars": 1800,
+            "holding_intervals_mean": 42.53,
+            "directions": {
+              "BUY": 13,
+              "SHORT": 19
+            },
+            "bar_bias": {
+              "up": 918,
+              "down": 881
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 1,
+                "net_r": -1.0604
+              },
+              "2026-08": {
+                "trades": 8,
+                "net_r": -6.1956
+              },
+              "2026-09": {
+                "trades": 18,
+                "net_r": -1.1923
+              },
+              "2026-10": {
+                "trades": 5,
+                "net_r": -6.0082
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 11,
+            "wins": 2,
+            "win_rate": 18.2,
+            "net_r": -3.01,
+            "expectancy": -0.274,
+            "max_drawdown_r": 5.37,
+            "profit_factor": 0.7,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 9,
+              "ambiguous_entry": 1,
+              "tp": 2,
+              "open": 1
+            },
+            "bars": 450,
+            "holding_intervals_mean": 20.36,
+            "directions": {
+              "BUY": 6,
+              "SHORT": 5
+            },
+            "bar_bias": {
+              "up": 241,
+              "down": 209
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 2,
+                "net_r": -2.1798
+              },
+              "2026-08": {
+                "trades": 2,
+                "net_r": -2.1292
+              },
+              "2026-09": {
+                "trades": 7,
+                "net_r": 1.2984
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 78,
+            "wins": 14,
+            "win_rate": 17.9,
+            "net_r": -57.23,
+            "expectancy": -0.734,
+            "max_drawdown_r": 57.23,
+            "profit_factor": 0.44,
+            "ambiguous": 0,
+            "ambiguous_entry": 5
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 64,
+              "ambiguous_entry": 5,
+              "tp": 14,
+              "open": 1
+            },
+            "bars": 4765,
+            "holding_intervals_mean": 39.87,
+            "directions": {
+              "BUY": 35,
+              "SHORT": 43
+            },
+            "bar_bias": {
+              "up": 2379,
+              "down": 2381
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 5,
+                "net_r": -7.3384
+              },
+              "2026-08": {
+                "trades": 29,
+                "net_r": -10.8756
+              },
+              "2026-09": {
+                "trades": 35,
+                "net_r": -32.8103
+              },
+              "2026-10": {
+                "trades": 9,
+                "net_r": -6.2055
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 18,
+            "wins": 4,
+            "win_rate": 22.2,
+            "net_r": 1.74,
+            "expectancy": 0.097,
+            "max_drawdown_r": 8.31,
+            "profit_factor": 1.1,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 14,
+              "ambiguous_entry": 1,
+              "tp": 4
+            },
+            "bars": 1186,
+            "holding_intervals_mean": 55.33,
+            "directions": {
+              "BUY": 10,
+              "SHORT": 8
+            },
+            "bar_bias": {
+              "up": 570,
+              "down": 616
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 1,
+                "net_r": -1.4563
+              },
+              "2026-08": {
+                "trades": 6,
+                "net_r": -4.0393
+              },
+              "2026-09": {
+                "trades": 8,
+                "net_r": -0.1725
+              },
+              "2026-10": {
+                "trades": 3,
+                "net_r": 7.4105
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 2,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.15,
+            "expectancy": -1.076,
+            "max_drawdown_r": 2.15,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 2,
+              "open": 1
+            },
+            "bars": 258,
+            "holding_intervals_mean": 35.5,
+            "directions": {
+              "BUY": 1,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 129,
+              "down": 129
+            },
+            "monthly_closed": {
+              "2026-08": {
+                "trades": 1,
+                "net_r": -1.0976
+              },
+              "2026-09": {
+                "trades": 1,
+                "net_r": -1.0546
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        }
+      },
+      "validation": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 34,
+            "wins": 10,
+            "win_rate": 29.4,
+            "net_r": 23.51,
+            "expectancy": 0.692,
+            "max_drawdown_r": 11.92,
+            "profit_factor": 1.72,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 24,
+              "tp": 10,
+              "ambiguous_entry": 3,
+              "open": 1
+            },
+            "bars": 2400,
+            "holding_intervals_mean": 62.91,
+            "directions": {
+              "BUY": 14,
+              "SHORT": 20
+            },
+            "bar_bias": {
+              "up": 1157,
+              "down": 1243
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 24,
+                "net_r": 23.1457
+              },
+              "2026-11": {
+                "trades": 10,
+                "net_r": 0.3664
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 14,
+            "wins": 2,
+            "win_rate": 14.3,
+            "net_r": -6.72,
+            "expectancy": -0.48,
+            "max_drawdown_r": 8.7,
+            "profit_factor": 0.53,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 12,
+              "tp": 2,
+              "open": 1
+            },
+            "bars": 600,
+            "holding_intervals_mean": 27.86,
+            "directions": {
+              "BUY": 9,
+              "SHORT": 5
+            },
+            "bar_bias": {
+              "up": 287,
+              "down": 312
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 14,
+                "net_r": -6.7153
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 5,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -5.71,
+            "expectancy": -1.143,
+            "max_drawdown_r": 5.71,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 5,
+              "open": 1
+            },
+            "bars": 150,
+            "holding_intervals_mean": 9.2,
+            "directions": {
+              "BUY": 4,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 67,
+              "down": 83
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 5,
+                "net_r": -5.7128
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 24,
+            "wins": 7,
+            "win_rate": 29.2,
+            "net_r": -7.66,
+            "expectancy": -0.319,
+            "max_drawdown_r": 13.89,
+            "profit_factor": 0.74,
+            "ambiguous": 0,
+            "ambiguous_entry": 2
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 17,
+              "tp": 7,
+              "ambiguous_entry": 2,
+              "open": 1
+            },
+            "bars": 1722,
+            "holding_intervals_mean": 60.71,
+            "directions": {
+              "BUY": 14,
+              "SHORT": 10
+            },
+            "bar_bias": {
+              "up": 810,
+              "down": 911
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 19,
+                "net_r": -12.0082
+              },
+              "2026-11": {
+                "trades": 5,
+                "net_r": 4.3508
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 4,
+            "wins": 2,
+            "win_rate": 50.0,
+            "net_r": 1.48,
+            "expectancy": 0.371,
+            "max_drawdown_r": 1.11,
+            "profit_factor": 1.68,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 2,
+              "tp": 2
+            },
+            "bars": 429,
+            "holding_intervals_mean": 69.25,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 4
+            },
+            "bar_bias": {
+              "up": 189,
+              "down": 240
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 3,
+                "net_r": 2.563
+              },
+              "2026-11": {
+                "trades": 1,
+                "net_r": -1.078
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.26,
+            "expectancy": -1.261,
+            "max_drawdown_r": 1.26,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 1
+            },
+            "bars": 93,
+            "holding_intervals_mean": 1.0,
+            "directions": {
+              "BUY": 1,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 42,
+              "down": 51
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 1,
+                "net_r": -1.2606
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        }
+      },
+      "final": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 31,
+            "wins": 8,
+            "win_rate": 25.8,
+            "net_r": -12.38,
+            "expectancy": -0.399,
+            "max_drawdown_r": 15.36,
+            "profit_factor": 0.58,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 23,
+              "tp": 8,
+              "open": 1
+            },
+            "bars": 2400,
+            "holding_intervals_mean": 68.61,
+            "directions": {
+              "BUY": 21,
+              "SHORT": 10
+            },
+            "bar_bias": {
+              "up": 1145,
+              "down": 1254
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 31,
+                "net_r": -12.3834
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 19,
+            "wins": 7,
+            "win_rate": 36.8,
+            "net_r": 17.07,
+            "expectancy": 0.898,
+            "max_drawdown_r": 4.37,
+            "profit_factor": 2.3,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 12,
+              "tp": 7,
+              "open": 1
+            },
+            "bars": 600,
+            "holding_intervals_mean": 25.21,
+            "directions": {
+              "BUY": 12,
+              "SHORT": 7
+            },
+            "bar_bias": {
+              "up": 266,
+              "down": 334
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 19,
+                "net_r": 17.0657
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 5,
+            "wins": 1,
+            "win_rate": 20.0,
+            "net_r": -2.33,
+            "expectancy": -0.465,
+            "max_drawdown_r": 4.31,
+            "profit_factor": 0.46,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "tp": 1,
+              "sl": 4,
+              "open": 1
+            },
+            "bars": 150,
+            "holding_intervals_mean": 15.8,
+            "directions": {
+              "BUY": 4,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 67,
+              "down": 83
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 5,
+                "net_r": -2.327
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 20,
+            "wins": 5,
+            "win_rate": 25.0,
+            "net_r": -13.48,
+            "expectancy": -0.674,
+            "max_drawdown_r": 13.96,
+            "profit_factor": 0.43,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 15,
+              "tp": 5,
+              "ambiguous_entry": 3
+            },
+            "bars": 1501,
+            "holding_intervals_mean": 68.55,
+            "directions": {
+              "BUY": 12,
+              "SHORT": 8
+            },
+            "bar_bias": {
+              "up": 679,
+              "down": 820
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 20,
+                "net_r": -13.4773
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 3,
+            "wins": 1,
+            "win_rate": 33.3,
+            "net_r": 0.9,
+            "expectancy": 0.301,
+            "max_drawdown_r": 2.65,
+            "profit_factor": 1.34,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "tp": 1,
+              "unfilled": 1,
+              "sl": 2,
+              "cancelled": 1,
+              "open": 1
+            },
+            "bars": 373,
+            "holding_intervals_mean": 4.0,
+            "directions": {
+              "BUY": 2,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 168,
+              "down": 205
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 3,
+                "net_r": 0.9017
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.09,
+            "expectancy": -1.093,
+            "max_drawdown_r": 1.09,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 1
+            },
+            "bars": 82,
+            "holding_intervals_mean": 14.0,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 35,
+              "down": 47
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 1,
+                "net_r": -1.0935
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        }
+      }
+    },
+    "fixed70": {
+      "training": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 97,
+            "wins": 26,
+            "win_rate": 26.8,
+            "net_r": -24.55,
+            "expectancy": -0.253,
+            "max_drawdown_r": 33.01,
+            "profit_factor": 0.75,
+            "ambiguous": 0,
+            "ambiguous_entry": 5
+          },
+          "diagnostics": {
+            "outcomes": {
+              "tp": 26,
+              "sl": 71,
+              "ambiguous_entry": 5
+            },
+            "bars": 7200,
+            "holding_intervals_mean": 51.71,
+            "directions": {
+              "BUY": 41,
+              "SHORT": 56
+            },
+            "bar_bias": {
+              "up": 3584,
+              "down": 3601
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 6,
+                "net_r": -1.6335
+              },
+              "2026-08": {
+                "trades": 43,
+                "net_r": -13.4668
+              },
+              "2026-09": {
+                "trades": 34,
+                "net_r": -13.4948
+              },
+              "2026-10": {
+                "trades": 14,
+                "net_r": 4.0477
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 24,
+            "wins": 6,
+            "win_rate": 25.0,
+            "net_r": -3.04,
+            "expectancy": -0.127,
+            "max_drawdown_r": 13.37,
+            "profit_factor": 0.86,
+            "ambiguous": 0,
+            "ambiguous_entry": 2
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 18,
+              "tp": 6,
+              "ambiguous_entry": 2
+            },
+            "bars": 1800,
+            "holding_intervals_mean": 53.33,
+            "directions": {
+              "BUY": 12,
+              "SHORT": 12
+            },
+            "bar_bias": {
+              "up": 918,
+              "down": 881
+            },
+            "monthly_closed": {
+              "2026-08": {
+                "trades": 5,
+                "net_r": 2.1866
+              },
+              "2026-09": {
+                "trades": 15,
+                "net_r": 0.6583
+              },
+              "2026-10": {
+                "trades": 4,
+                "net_r": -5.8836
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 6,
+            "wins": 1,
+            "win_rate": 16.7,
+            "net_r": -3.06,
+            "expectancy": -0.51,
+            "max_drawdown_r": 4.34,
+            "profit_factor": 0.43,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 5,
+              "tp": 1,
+              "open": 1
+            },
+            "bars": 450,
+            "holding_intervals_mean": 28.17,
+            "directions": {
+              "BUY": 4,
+              "SHORT": 2
+            },
+            "bar_bias": {
+              "up": 241,
+              "down": 209
+            },
+            "monthly_closed": {
+              "2026-07": {
+                "trades": 1,
+                "net_r": -1.0783
+              },
+              "2026-08": {
+                "trades": 1,
+                "net_r": -1.0306
+              },
+              "2026-09": {
+                "trades": 3,
+                "net_r": 0.0917
+              },
+              "2026-10": {
+                "trades": 1,
+                "net_r": -1.0422
+              }
+            },
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 4765,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 2379,
+              "down": 2381
+            },
+            "monthly_closed": {},
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 1186,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 570,
+              "down": 616
+            },
+            "monthly_closed": {},
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 258,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 129,
+              "down": 129
+            },
+            "monthly_closed": {},
+            "from": 1785283200,
+            "to_exclusive": 1791763200
+          }
+        }
+      },
+      "validation": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 36,
+            "wins": 11,
+            "win_rate": 30.6,
+            "net_r": 0.9,
+            "expectancy": 0.025,
+            "max_drawdown_r": 13.76,
+            "profit_factor": 1.03,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 25,
+              "tp": 11,
+              "ambiguous_entry": 3
+            },
+            "bars": 2400,
+            "holding_intervals_mean": 48.86,
+            "directions": {
+              "BUY": 17,
+              "SHORT": 19
+            },
+            "bar_bias": {
+              "up": 1157,
+              "down": 1243
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 28,
+                "net_r": 0.8841
+              },
+              "2026-11": {
+                "trades": 8,
+                "net_r": 0.0143
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 11,
+            "wins": 1,
+            "win_rate": 9.1,
+            "net_r": -10.16,
+            "expectancy": -0.924,
+            "max_drawdown_r": 10.16,
+            "profit_factor": 0.16,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 10,
+              "tp": 1
+            },
+            "bars": 600,
+            "holding_intervals_mean": 42.45,
+            "directions": {
+              "BUY": 7,
+              "SHORT": 4
+            },
+            "bar_bias": {
+              "up": 287,
+              "down": 312
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 8,
+                "net_r": -6.657
+              },
+              "2026-11": {
+                "trades": 3,
+                "net_r": -3.5067
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -3.47,
+            "expectancy": -1.155,
+            "max_drawdown_r": 3.47,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 3,
+              "open": 1
+            },
+            "bars": 150,
+            "holding_intervals_mean": 14.33,
+            "directions": {
+              "BUY": 2,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 67,
+              "down": 83
+            },
+            "monthly_closed": {
+              "2026-10": {
+                "trades": 3,
+                "net_r": -3.4662
+              }
+            },
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 1722,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 810,
+              "down": 911
+            },
+            "monthly_closed": {},
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 429,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 189,
+              "down": 240
+            },
+            "monthly_closed": {},
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 93,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 42,
+              "down": 51
+            },
+            "monthly_closed": {},
+            "from": 1791763200,
+            "to_exclusive": 1793923200
+          }
+        }
+      },
+      "final": {
+        "BTCUSDT-15m": {
+          "metrics": {
+            "trades": 34,
+            "wins": 12,
+            "win_rate": 35.3,
+            "net_r": -0.86,
+            "expectancy": -0.025,
+            "max_drawdown_r": 7.59,
+            "profit_factor": 0.97,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 22,
+              "tp": 12,
+              "ambiguous_entry": 1
+            },
+            "bars": 2400,
+            "holding_intervals_mean": 48.56,
+            "directions": {
+              "BUY": 15,
+              "SHORT": 19
+            },
+            "bar_bias": {
+              "up": 1145,
+              "down": 1254
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 34,
+                "net_r": -0.8585
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "BTCUSDT-1h": {
+          "metrics": {
+            "trades": 12,
+            "wins": 5,
+            "win_rate": 41.7,
+            "net_r": 8.04,
+            "expectancy": 0.67,
+            "max_drawdown_r": 2.38,
+            "profit_factor": 2.02,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "sl": 7,
+              "tp": 5,
+              "open": 1
+            },
+            "bars": 600,
+            "holding_intervals_mean": 35.75,
+            "directions": {
+              "BUY": 8,
+              "SHORT": 4
+            },
+            "bar_bias": {
+              "up": 266,
+              "down": 334
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 12,
+                "net_r": 8.0414
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "BTCUSDT-4h": {
+          "metrics": {
+            "trades": 1,
+            "wins": 1,
+            "win_rate": 100.0,
+            "net_r": 1.98,
+            "expectancy": 1.981,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {
+              "tp": 1,
+              "cancelled": 1,
+              "open": 1
+            },
+            "bars": 150,
+            "holding_intervals_mean": 51.0,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 1
+            },
+            "bar_bias": {
+              "up": 67,
+              "down": 83
+            },
+            "monthly_closed": {
+              "2026-11": {
+                "trades": 1,
+                "net_r": 1.9807
+              }
+            },
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-15m": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 1501,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 679,
+              "down": 820
+            },
+            "monthly_closed": {},
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-1h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 373,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 168,
+              "down": 205
+            },
+            "monthly_closed": {},
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        },
+        "XAUUSD-4h": {
+          "metrics": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "diagnostics": {
+            "outcomes": {},
+            "bars": 82,
+            "holding_intervals_mean": null,
+            "directions": {
+              "BUY": 0,
+              "SHORT": 0
+            },
+            "bar_bias": {
+              "up": 35,
+              "down": 47
+            },
+            "monthly_closed": {},
+            "from": 1793923200,
+            "to_exclusive": 1796083200
+          }
+        }
+      }
+    }
+  },
+  "cost_stress_selected_final": {
+    "BTCUSDT-15m": {
+      "metrics": {
+        "trades": 64,
+        "wins": 18,
+        "win_rate": 28.1,
+        "net_r": -50.74,
+        "expectancy": -0.793,
+        "max_drawdown_r": 50.74,
+        "profit_factor": 0.35,
+        "ambiguous": 0,
+        "ambiguous_entry": 1
+      },
+      "diagnostics": {
+        "outcomes": {
+          "sl": 37,
+          "structure_exit": 12,
+          "tp": 15,
+          "ambiguous_entry": 1
+        },
+        "bars": 2400,
+        "holding_intervals_mean": 30.27,
+        "directions": {
+          "BUY": 38,
+          "SHORT": 26
+        },
+        "bar_bias": {
+          "up": 1145,
+          "down": 1254
+        },
+        "monthly_closed": {
+          "2026-11": {
+            "trades": 64,
+            "net_r": -50.7426
+          }
+        },
+        "from": 1793923200,
+        "to_exclusive": 1796083200
+      }
+    },
+    "BTCUSDT-1h": {
+      "metrics": {
+        "trades": 19,
+        "wins": 7,
+        "win_rate": 36.8,
+        "net_r": 15.96,
+        "expectancy": 0.84,
+        "max_drawdown_r": 4.79,
+        "profit_factor": 2.2,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "diagnostics": {
+        "outcomes": {
+          "sl": 10,
+          "tp": 7,
+          "structure_exit": 2,
+          "open": 1
+        },
+        "bars": 600,
+        "holding_intervals_mean": 24.89,
+        "directions": {
+          "BUY": 11,
+          "SHORT": 8
+        },
+        "bar_bias": {
+          "up": 266,
+          "down": 334
+        },
+        "monthly_closed": {
+          "2026-11": {
+            "trades": 19,
+            "net_r": 15.9581
+          }
+        },
+        "from": 1793923200,
+        "to_exclusive": 1796083200
+      }
+    },
+    "BTCUSDT-4h": {
+      "metrics": {
+        "trades": 5,
+        "wins": 1,
+        "win_rate": 20.0,
+        "net_r": -2.7,
+        "expectancy": -0.54,
+        "max_drawdown_r": 4.66,
+        "profit_factor": 0.42,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "diagnostics": {
+        "outcomes": {
+          "tp": 1,
+          "sl": 4,
+          "open": 1
+        },
+        "bars": 150,
+        "holding_intervals_mean": 15.8,
+        "directions": {
+          "BUY": 4,
+          "SHORT": 1
+        },
+        "bar_bias": {
+          "up": 67,
+          "down": 83
+        },
+        "monthly_closed": {
+          "2026-11": {
+            "trades": 5,
+            "net_r": -2.7003
+          }
+        },
+        "from": 1793923200,
+        "to_exclusive": 1796083200
+      }
+    },
+    "XAUUSD-15m": {
+      "metrics": {
+        "trades": 24,
+        "wins": 6,
+        "win_rate": 25.0,
+        "net_r": -29.24,
+        "expectancy": -1.218,
+        "max_drawdown_r": 29.24,
+        "profit_factor": 0.24,
+        "ambiguous": 0,
+        "ambiguous_entry": 3
+      },
+      "diagnostics": {
+        "outcomes": {
+          "sl": 15,
+          "tp": 5,
+          "ambiguous_entry": 3,
+          "structure_exit": 4
+        },
+        "bars": 1501,
+        "holding_intervals_mean": 44.29,
+        "directions": {
+          "BUY": 16,
+          "SHORT": 8
+        },
+        "bar_bias": {
+          "up": 679,
+          "down": 820
+        },
+        "monthly_closed": {
+          "2026-11": {
+            "trades": 24,
+            "net_r": -29.2361
+          }
+        },
+        "from": 1793923200,
+        "to_exclusive": 1796083200
+      }
+    },
+    "XAUUSD-1h": {
+      "metrics": {
+        "trades": 3,
+        "wins": 1,
+        "win_rate": 33.3,
+        "net_r": -0.15,
+        "expectancy": -0.051,
+        "max_drawdown_r": 3.4,
+        "profit_factor": 0.95,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "diagnostics": {
+        "outcomes": {
+          "tp": 1,
+          "unfilled": 1,
+          "sl": 2,
+          "cancelled": 1,
+          "open": 1
+        },
+        "bars": 373,
+        "holding_intervals_mean": 4.0,
+        "directions": {
+          "BUY": 2,
+          "SHORT": 1
+        },
+        "bar_bias": {
+          "up": 168,
+          "down": 205
+        },
+        "monthly_closed": {
+          "2026-11": {
+            "trades": 3,
+            "net_r": -0.1535
+          }
+        },
+        "from": 1793923200,
+        "to_exclusive": 1796083200
+      }
+    },
+    "XAUUSD-4h": {
+      "metrics": {
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "net_r": -1.2,
+        "expectancy": -1.2,
+        "max_drawdown_r": 1.2,
+        "profit_factor": 0.0,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "diagnostics": {
+        "outcomes": {
+          "sl": 1
+        },
+        "bars": 82,
+        "holding_intervals_mean": 14.0,
+        "directions": {
+          "BUY": 0,
+          "SHORT": 1
+        },
+        "bar_bias": {
+          "up": 35,
+          "down": 47
+        },
+        "monthly_closed": {
+          "2026-11": {
+            "trades": 1,
+            "net_r": -1.2004
+          }
+        },
+        "from": 1793923200,
+        "to_exclusive": 1796083200
+      }
+    }
+  },
+  "cost_stress_selected_validation": {
+    "BTCUSDT-15m": {
+      "metrics": {
+        "trades": 63,
+        "wins": 17,
+        "win_rate": 27.0,
+        "net_r": -40.73,
+        "expectancy": -0.647,
+        "max_drawdown_r": 47.25,
+        "profit_factor": 0.55,
+        "ambiguous": 0,
+        "ambiguous_entry": 5
+      },
+      "diagnostics": {
+        "outcomes": {
+          "sl": 35,
+          "tp": 16,
+          "structure_exit": 12,
+          "cancelled": 2,
+          "ambiguous_entry": 5,
+          "unfilled": 1,
+          "open": 1
+        },
+        "bars": 2400,
+        "holding_intervals_mean": 29.79,
+        "directions": {
+          "BUY": 26,
+          "SHORT": 37
+        },
+        "bar_bias": {
+          "up": 1157,
+          "down": 1243
+        },
+        "monthly_closed": {
+          "2026-10": {
+            "trades": 48,
+            "net_r": -30.418
+          },
+          "2026-11": {
+            "trades": 15,
+            "net_r": -10.3126
+          }
+        },
+        "from": 1791763200,
+        "to_exclusive": 1793923200
+      }
+    },
+    "BTCUSDT-1h": {
+      "metrics": {
+        "trades": 16,
+        "wins": 1,
+        "win_rate": 6.2,
+        "net_r": -13.92,
+        "expectancy": -0.87,
+        "max_drawdown_r": 13.92,
+        "profit_factor": 0.09,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "diagnostics": {
+        "outcomes": {
+          "structure_exit": 7,
+          "sl": 8,
+          "tp": 1
+        },
+        "bars": 600,
+        "holding_intervals_mean": 33.25,
+        "directions": {
+          "BUY": 10,
+          "SHORT": 6
+        },
+        "bar_bias": {
+          "up": 287,
+          "down": 312
+        },
+        "monthly_closed": {
+          "2026-10": {
+            "trades": 12,
+            "net_r": -10.0313
+          },
+          "2026-11": {
+            "trades": 4,
+            "net_r": -3.8929
+          }
+        },
+        "from": 1791763200,
+        "to_exclusive": 1793923200
+      }
+    },
+    "BTCUSDT-4h": {
+      "metrics": {
+        "trades": 5,
+        "wins": 0,
+        "win_rate": 0.0,
+        "net_r": -6.53,
+        "expectancy": -1.306,
+        "max_drawdown_r": 6.53,
+        "profit_factor": 0.0,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "diagnostics": {
+        "outcomes": {
+          "sl": 5,
+          "open": 1
+        },
+        "bars": 150,
+        "holding_intervals_mean": 9.2,
+        "directions": {
+          "BUY": 4,
+          "SHORT": 1
+        },
+        "bar_bias": {
+          "up": 67,
+          "down": 83
+        },
+        "monthly_closed": {
+          "2026-10": {
+            "trades": 5,
+            "net_r": -6.5275
+          }
+        },
+        "from": 1791763200,
+        "to_exclusive": 1793923200
+      }
+    },
+    "XAUUSD-15m": {
+      "metrics": {
+        "trades": 33,
+        "wins": 8,
+        "win_rate": 24.2,
+        "net_r": -37.1,
+        "expectancy": -1.124,
+        "max_drawdown_r": 39.51,
+        "profit_factor": 0.34,
+        "ambiguous": 0,
+        "ambiguous_entry": 5
+      },
+      "diagnostics": {
+        "outcomes": {
+          "sl": 20,
+          "structure_exit": 6,
+          "tp": 7,
+          "ambiguous_entry": 5,
+          "open": 1
+        },
+        "bars": 1722,
+        "holding_intervals_mean": 32.06,
+        "directions": {
+          "BUY": 19,
+          "SHORT": 14
+        },
+        "bar_bias": {
+          "up": 810,
+          "down": 911
+        },
+        "monthly_closed": {
+          "2026-10": {
+            "trades": 28,
+            "net_r": -37.9325
+          },
+          "2026-11": {
+            "trades": 5,
+            "net_r": 0.8306
+          }
+        },
+        "from": 1791763200,
+        "to_exclusive": 1793923200
+      }
+    },
+    "XAUUSD-1h": {
+      "metrics": {
+        "trades": 4,
+        "wins": 2,
+        "win_rate": 50.0,
+        "net_r": 1.25,
+        "expectancy": 0.312,
+        "max_drawdown_r": 1.17,
+        "profit_factor": 1.62,
+        "ambiguous": 0,
+        "ambiguous_entry": 1
+      },
+      "diagnostics": {
+        "outcomes": {
+          "structure_exit": 1,
+          "ambiguous_entry": 1,
+          "tp": 2,
+          "sl": 1
+        },
+        "bars": 429,
+        "holding_intervals_mean": 67.25,
+        "directions": {
+          "BUY": 0,
+          "SHORT": 4
+        },
+        "bar_bias": {
+          "up": 189,
+          "down": 240
+        },
+        "monthly_closed": {
+          "2026-10": {
+            "trades": 3,
+            "net_r": 2.4149
+          },
+          "2026-11": {
+            "trades": 1,
+            "net_r": -1.1672
+          }
+        },
+        "from": 1791763200,
+        "to_exclusive": 1793923200
+      }
+    },
+    "XAUUSD-4h": {
+      "metrics": {
+        "trades": 1,
+        "wins": 0,
+        "win_rate": 0.0,
+        "net_r": -1.56,
+        "expectancy": -1.558,
+        "max_drawdown_r": 1.56,
+        "profit_factor": 0.0,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "diagnostics": {
+        "outcomes": {
+          "sl": 1
+        },
+        "bars": 93,
+        "holding_intervals_mean": 1.0,
+        "directions": {
+          "BUY": 1,
+          "SHORT": 0
+        },
+        "bar_bias": {
+          "up": 42,
+          "down": 51
+        },
+        "monthly_closed": {
+          "2026-10": {
+            "trades": 1,
+            "net_r": -1.5584
+          }
+        },
+        "from": 1791763200,
+        "to_exclusive": 1793923200
+      }
+    }
+  },
+  "aggregate": {
+    "structure60": {
+      "training": {
+        "trades": 386,
+        "net_r": -214.94,
+        "expectancy": -0.55684,
+        "wins": 77,
+        "worst_dataset_drawdown_r": 131.46,
+        "datasets": 6,
+        "positive_datasets": 1
+      },
+      "validation": {
+        "trades": 122,
+        "net_r": -36.07,
+        "expectancy": -0.29566,
+        "wins": 29,
+        "worst_dataset_drawdown_r": 21.41,
+        "datasets": 6,
+        "positive_datasets": 1
+      },
+      "final": {
+        "trades": 116,
+        "net_r": -26.34,
+        "expectancy": -0.22707,
+        "wins": 33,
+        "worst_dataset_drawdown_r": 25.61,
+        "datasets": 6,
+        "positive_datasets": 2
+      }
+    },
+    "structure70": {
+      "training": {
+        "trades": 179,
+        "net_r": -63.5,
+        "expectancy": -0.35475,
+        "wins": 50,
+        "worst_dataset_drawdown_r": 53.61,
+        "datasets": 6,
+        "positive_datasets": 0
+      },
+      "validation": {
+        "trades": 56,
+        "net_r": -12.66,
+        "expectancy": -0.22607,
+        "wins": 12,
+        "worst_dataset_drawdown_r": 12.74,
+        "datasets": 6,
+        "positive_datasets": 1
+      },
+      "final": {
+        "trades": 57,
+        "net_r": -10.79,
+        "expectancy": -0.1893,
+        "wins": 16,
+        "worst_dataset_drawdown_r": 18.72,
+        "datasets": 6,
+        "positive_datasets": 2
+      }
+    },
+    "fixed60": {
+      "training": {
+        "trades": 278,
+        "net_r": -128.33,
+        "expectancy": -0.46162,
+        "wins": 55,
+        "worst_dataset_drawdown_r": 72.05,
+        "datasets": 6,
+        "positive_datasets": 1
+      },
+      "validation": {
+        "trades": 82,
+        "net_r": 3.64,
+        "expectancy": 0.04439,
+        "wins": 21,
+        "worst_dataset_drawdown_r": 13.89,
+        "datasets": 6,
+        "positive_datasets": 2
+      },
+      "final": {
+        "trades": 79,
+        "net_r": -11.31,
+        "expectancy": -0.14316,
+        "wins": 22,
+        "worst_dataset_drawdown_r": 15.36,
+        "datasets": 6,
+        "positive_datasets": 2
+      }
+    },
+    "fixed70": {
+      "training": {
+        "trades": 127,
+        "net_r": -30.65,
+        "expectancy": -0.24134,
+        "wins": 33,
+        "worst_dataset_drawdown_r": 33.01,
+        "datasets": 6,
+        "positive_datasets": 0
+      },
+      "validation": {
+        "trades": 50,
+        "net_r": -12.73,
+        "expectancy": -0.2546,
+        "wins": 12,
+        "worst_dataset_drawdown_r": 13.76,
+        "datasets": 6,
+        "positive_datasets": 1
+      },
+      "final": {
+        "trades": 47,
+        "net_r": 9.16,
+        "expectancy": 0.19489,
+        "wins": 18,
+        "worst_dataset_drawdown_r": 7.59,
+        "datasets": 6,
+        "positive_datasets": 2
+      }
+    }
+  },
+  "cautions": [
+    "Timeframes share underlying candles: pooled trades are correlated, not independent samples.",
+    "Final alternatives are exploratory; selected candidate is frozen by training only.",
+    "BTC SHORT is a hypothetical reference scenario, not Binance Spot execution.",
+    "Missing Gold session bars and incomplete higher-timeframe buckets are never filled.",
+    "Fixed vs structure removes only exit_signals; entries and eligibility identical.",
+    "Historical provider quotes are reference OHLC, not broker bid/ask fills.",
+    "Four predeclared candidates do not establish a global optimum."
+  ]
+}

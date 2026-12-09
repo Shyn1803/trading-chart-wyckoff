@@ -1,0 +1,85 @@
+{
+  "engine": "wyckoff-rules/1.2.1",
+  "policy": {
+    "id": "wyckoff-price-structure-v1.1",
+    "entry_min_score": 60,
+    "entry_min_rr": 1.5,
+    "entry_max_risk_atr": 5,
+    "entry_expiry_intervals": 12,
+    "exit_structure_min_score": 65,
+    "exit_pair_intervals": 12,
+    "exit_mode": "structure",
+    "experimental": true,
+    "execution": false,
+    "entry_timing": "next-bar reference touch",
+    "structure_exit_timing": "next available closed-bar open after confirmation",
+    "volume_basis": "separate price structure and volume evidence",
+    "portfolio_slots": 1
+  },
+  "generated_at": "2026-12-09T08:10:25.523241+00:00",
+  "report_sha256": "f194bc62a9bb944f986074ca429fdd8332e1d8142d98266ed04d7ceeab226484",
+  "calendar_splits": {
+    "training": [
+      1785283200,
+      1791763200
+    ],
+    "validation": [
+      1791763200,
+      1793923200
+    ],
+    "final": [
+      1793923200,
+      1796083200
+    ]
+  },
+  "raw_bars": 20105,
+  "datasets": 6,
+  "candidates": 4,
+  "selection": {
+    "selected": "structure60",
+    "sufficient_training": false,
+    "reason": "Insufficient training trades; preserve baseline"
+  },
+  "promotion": {
+    "promote": false,
+    "reasons": [
+      "insufficient_training",
+      "validation_nonpositive",
+      "final_nonpositive",
+      "stress_nonpositive",
+      "validation_stress_nonpositive",
+      "market_nonpositive",
+      "no_improvement_over_baseline"
+    ],
+    "production": "structure60"
+  },
+  "baseline_final": {
+    "trades": 116,
+    "net_r": -26.34,
+    "expectancy": -0.22707,
+    "wins": 33,
+    "worst_dataset_drawdown_r": 25.61,
+    "datasets": 6,
+    "positive_datasets": 2
+  },
+  "selected_stress_final": {
+    "trades": 116,
+    "net_r": -68.07,
+    "expectancy": -0.58681,
+    "wins": 33,
+    "worst_dataset_drawdown_r": 50.74,
+    "datasets": 6,
+    "positive_datasets": 1
+  },
+  "selected_stress_validation": {
+    "trades": 122,
+    "net_r": -98.59,
+    "expectancy": -0.80811,
+    "wins": 28,
+    "worst_dataset_drawdown_r": 47.25,
+    "datasets": 6,
+    "positive_datasets": 1
+  },
+  "status": "experimental_no_validated_edge",
+  "note": "Shared candles across timeframes are correlated; pooled R is not a deployable portfolio return."
+}

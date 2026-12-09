@@ -1,11 +1,14 @@
 import asyncio
 import time
+import json
+from pathlib import Path
 from urllib.parse import urlsplit
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.analysis.engine import analyze, VERSION
 from app.analysis.research import evaluate
+from app.analysis.policy import policy_manifest
 from app.market.service import MarketService
 from app.models import SYMBOLS, INTERVALS, AlertRequest, BacktestRequest, ReplayRequest
 from app.storage import Storage
@@ -119,6 +122,13 @@ async def chart(
     replay_index: int | None = Query(None, ge=1, le=1000),
 ):
     return await chart_payload(symbol, timeframe, end, replay_index)
+
+
+@app.get("/api/algorithm")
+async def algorithm():
+    receipt=Path(__file__).parent/"analysis/study_receipt.json"
+    return {"engine":VERSION,"policy":policy_manifest(),
+            "validation":json.loads(receipt.read_text(encoding="utf-8")) if receipt.exists() else None}
 
 
 @app.get("/api/context")

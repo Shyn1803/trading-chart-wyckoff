@@ -2,6 +2,7 @@
 
 from statistics import median
 from app.models import Candle, INTERVALS
+from app.analysis.policy import POLICY
 
 VERSION = "wyckoff-rules/1.2.1"
 
@@ -302,7 +303,8 @@ def analyze(
                 distance2 = max(distance1 * 1.25, risk * 2.5)
                 distance3 = max(distance1 * 1.6, risk * 3.5, distance2 + risk * 0.5)
                 targets = [target1, entry + sign * distance2, entry + sign * distance3]
-                eligible = rr >= 1.5 and risk <= atr * 5 and score >= 60
+                eligible = (rr >= POLICY.entry_min_rr and risk <= atr * POLICY.entry_max_risk_atr
+                            and score >= POLICY.entry_min_score)
                 plans.append(
                     {
                         "id": f"plan:{e['id']}",
@@ -321,7 +323,7 @@ def analyze(
                         "score": e["score"],
                         "time": b.time,
                         "confirmed_at": b.time + seconds,
-                        "expires_at": b.time + seconds * 13,
+                        "expires_at": b.time + seconds * (POLICY.entry_expiry_intervals + 1),
                         "eligible": eligible,
                         "status": "confirmed" if eligible else "watching",
                         "reason": "Đủ điều kiện cấu trúc và R:R ≥ 1.5"

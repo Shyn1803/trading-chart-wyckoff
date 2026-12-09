@@ -34,6 +34,11 @@ def test_storage_signal_revisions_and_alerts(tmp_path):
 def test_api_validation_alerts_and_replay(monkeypatch, tmp_path):
     monkeypatch.setenv("DATABASE_PATH", str(tmp_path / "api.db"))
     with TestClient(app) as client:
+        algorithm=client.get("/api/algorithm").json()
+        assert algorithm["policy"]["entry_min_score"]==60
+        assert algorithm["policy"]["execution"] is False
+        assert algorithm["validation"]["promotion"]["promote"] is False
+        assert algorithm["validation"]["baseline_final"]["net_r"] < 0
         assert client.get("/api/health").json()["execution_enabled"] is False
         assert client.get("/api/chart?symbol=INVALID").status_code == 422
         assert (

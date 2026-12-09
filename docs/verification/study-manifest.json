@@ -1,0 +1,381 @@
+{
+  "collected_at": "2026-12-09T08:04:49.875479+00:00",
+  "end_exclusive": 1796083200,
+  "note": "Public historical reference candles; gaps retained, Gold closures not filled; pre-Dec1 excludes inspected Dec9 example.",
+  "datasets": [
+    {
+      "symbol": "BTCUSDT",
+      "source": "binance",
+      "file": "data/study/BTCUSDT-15m.json",
+      "sha256": "66519ea5d58d9847d6c22e49fd874dc8d8596da9bda5a5e98225ff30de1d7530",
+      "bars": 12000,
+      "from_time": 1785283200,
+      "to_time": 1796082300,
+      "pages": [
+        {
+          "page": 0,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1795183200,
+          "to": 1796082300
+        },
+        {
+          "page": 1,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1794283200,
+          "to": 1795182300
+        },
+        {
+          "page": 2,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1793383200,
+          "to": 1794282300
+        },
+        {
+          "page": 3,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1792483200,
+          "to": 1793382300
+        },
+        {
+          "page": 4,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1791583200,
+          "to": 1792482300
+        },
+        {
+          "page": 5,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1790683200,
+          "to": 1791582300
+        },
+        {
+          "page": 6,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1789783200,
+          "to": 1790682300
+        },
+        {
+          "page": 7,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1788883200,
+          "to": 1789782300
+        },
+        {
+          "page": 8,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1787983200,
+          "to": 1788882300
+        },
+        {
+          "page": 9,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1787083200,
+          "to": 1787982300
+        },
+        {
+          "page": 10,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1786183200,
+          "to": 1787082300
+        },
+        {
+          "page": 11,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1785283200,
+          "to": 1786182300
+        }
+      ],
+      "gap_intervals": 0,
+      "volume": "exchange"
+    },
+    {
+      "symbol": "XAUUSD",
+      "source": "deriv",
+      "file": "data/study/XAUUSD-15m.json",
+      "sha256": "6e5d44e623bf9744f4ae9b042443e5104fb65832150c23721b31cf44d2f3d36f",
+      "bars": 8105,
+      "from_time": 1785192894,
+      "to_time": 1796082300,
+      "pages": [
+        {
+          "page": 0,
+          "returned": 544,
+          "accepted": 544,
+          "new": 544,
+          "from": 1795183199,
+          "to": 1796082300
+        },
+        {
+          "page": 1,
+          "returned": 769,
+          "accepted": 769,
+          "new": 769,
+          "from": 1794283198,
+          "to": 1795182300
+        },
+        {
+          "page": 2,
+          "returned": 573,
+          "accepted": 573,
+          "new": 573,
+          "from": 1793383197,
+          "to": 1794282300
+        },
+        {
+          "page": 3,
+          "returned": 769,
+          "accepted": 769,
+          "new": 769,
+          "from": 1792483196,
+          "to": 1793382300
+        },
+        {
+          "page": 4,
+          "returned": 576,
+          "accepted": 576,
+          "new": 576,
+          "from": 1791763200,
+          "to": 1792482300
+        },
+        {
+          "page": 5,
+          "returned": 769,
+          "accepted": 769,
+          "new": 769,
+          "from": 1790679300,
+          "to": 1791578700
+        },
+        {
+          "page": 6,
+          "returned": 669,
+          "accepted": 669,
+          "new": 669,
+          "from": 1789692899,
+          "to": 1790678700
+        },
+        {
+          "page": 7,
+          "returned": 748,
+          "accepted": 748,
+          "new": 748,
+          "from": 1788792898,
+          "to": 1789692300
+        },
+        {
+          "page": 8,
+          "returned": 577,
+          "accepted": 577,
+          "new": 577,
+          "from": 1787892897,
+          "to": 1788792300
+        },
+        {
+          "page": 9,
+          "returned": 765,
+          "accepted": 765,
+          "new": 765,
+          "from": 1786992896,
+          "to": 1787892300
+        },
+        {
+          "page": 10,
+          "returned": 577,
+          "accepted": 577,
+          "new": 577,
+          "from": 1786092895,
+          "to": 1786992300
+        },
+        {
+          "page": 11,
+          "returned": 769,
+          "accepted": 769,
+          "new": 769,
+          "from": 1785192894,
+          "to": 1786092300
+        }
+      ],
+      "gap_intervals": 90,
+      "volume": "unavailable"
+    }
+  ],
+  "warmup": [
+    {
+      "symbol": "BTCUSDT",
+      "source": "binance",
+      "file": "data/study/BTCUSDT-15m-warmup.json",
+      "sha256": "5618362d762afbdb9c3819970a98ba7d0a240b7899ce78af889b26bddbbf0b5d",
+      "bars": 8000,
+      "from_time": 1778083200,
+      "to_time": 1785282300,
+      "pages": [
+        {
+          "page": 0,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1784383200,
+          "to": 1785282300
+        },
+        {
+          "page": 1,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1783483200,
+          "to": 1784382300
+        },
+        {
+          "page": 2,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1782583200,
+          "to": 1783482300
+        },
+        {
+          "page": 3,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1781683200,
+          "to": 1782582300
+        },
+        {
+          "page": 4,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1780783200,
+          "to": 1781682300
+        },
+        {
+          "page": 5,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1779883200,
+          "to": 1780782300
+        },
+        {
+          "page": 6,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1778983200,
+          "to": 1779882300
+        },
+        {
+          "page": 7,
+          "returned": 1000,
+          "accepted": 1000,
+          "new": 1000,
+          "from": 1778083200,
+          "to": 1778982300
+        }
+      ],
+      "gap_intervals": 0,
+      "volume": "exchange"
+    },
+    {
+      "symbol": "XAUUSD",
+      "source": "deriv",
+      "file": "data/study/XAUUSD-15m-warmup.json",
+      "sha256": "1f02d17400c8188d94d25012c35e969a29393ec93eaa34cc094cc100c6c4e93a",
+      "bars": 5413,
+      "from_time": 1777906486,
+      "to_time": 1785192300,
+      "pages": [
+        {
+          "page": 0,
+          "returned": 573,
+          "accepted": 573,
+          "new": 573,
+          "from": 1784292893,
+          "to": 1785192300
+        },
+        {
+          "page": 1,
+          "returned": 769,
+          "accepted": 769,
+          "new": 769,
+          "from": 1783392892,
+          "to": 1784292300
+        },
+        {
+          "page": 2,
+          "returned": 558,
+          "accepted": 558,
+          "new": 558,
+          "from": 1782492891,
+          "to": 1783392300
+        },
+        {
+          "page": 3,
+          "returned": 754,
+          "accepted": 754,
+          "new": 754,
+          "from": 1781592890,
+          "to": 1782492300
+        },
+        {
+          "page": 4,
+          "returned": 573,
+          "accepted": 573,
+          "new": 573,
+          "from": 1780692889,
+          "to": 1781592300
+        },
+        {
+          "page": 5,
+          "returned": 769,
+          "accepted": 769,
+          "new": 769,
+          "from": 1779792888,
+          "to": 1780692300
+        },
+        {
+          "page": 6,
+          "returned": 652,
+          "accepted": 652,
+          "new": 652,
+          "from": 1778806487,
+          "to": 1779792300
+        },
+        {
+          "page": 7,
+          "returned": 765,
+          "accepted": 765,
+          "new": 765,
+          "from": 1777906486,
+          "to": 1778805900
+        }
+      ],
+      "gap_intervals": 61,
+      "volume": "unavailable"
+    }
+  ]
+}
