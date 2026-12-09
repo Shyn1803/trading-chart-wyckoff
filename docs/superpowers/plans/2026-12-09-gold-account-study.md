@@ -16,7 +16,7 @@
 - Historical coverage must include May and adequate200bar warmup, without silently replacing prior captures.
 - Unknown swaps, broker execution precision and unresolved OHLC paths must remain explicit.
 
-- [ ] Capture/verify additional older and current data; enforce coverage and warmup.
-- [ ] Implement sizing/session/account simulation with meaningful regression tests.
-- [ ] Run timeframe/hour/risk scenarios and carry stress; export ledgers and equity plot.
-- [ ] Independent review/fixes, verify actual report arithmetic, publish and respond with measured balances.
+- [x] Capture/verify additional older and current data; enforce coverage and warmup.
+- [x] Implement sizing/session/account simulation with meaningful regression tests.
+- [x] Run timeframe/hour/risk scenarios and carry stress; export ledgers and equity plot.
+- [x] Independent review/fixes, verify actual report arithmetic, publish and respond with measured balances.

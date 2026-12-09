@@ -1,0 +1,96 @@
+{
+  "captured_at": 1796804740,
+  "end_exclusive": 1796804100,
+  "datasets": [
+    {
+      "symbol": "XAUUSD",
+      "source": "deriv",
+      "file": "data/study/XAUUSD-15m-account-older.json",
+      "sha256": "dc40b9d150961b8acf13db7e593bb14622fa7383aeef2b39782b003e6dd73cad",
+      "bars": 3981,
+      "from_time": 1772463298,
+      "to_time": 1777905900,
+      "pages": [
+        {
+          "page": 0,
+          "returned": 577,
+          "accepted": 577,
+          "new": 577,
+          "from": 1777006485,
+          "to": 1777905900
+        },
+        {
+          "page": 1,
+          "returned": 765,
+          "accepted": 765,
+          "new": 765,
+          "from": 1776106484,
+          "to": 1777005900
+        },
+        {
+          "page": 2,
+          "returned": 528,
+          "accepted": 528,
+          "new": 528,
+          "from": 1775433600,
+          "to": 1776105900
+        },
+        {
+          "page": 3,
+          "returned": 677,
+          "accepted": 677,
+          "new": 677,
+          "from": 1774349700,
+          "to": 1775162700
+        },
+        {
+          "page": 4,
+          "returned": 669,
+          "accepted": 669,
+          "new": 669,
+          "from": 1773363299,
+          "to": 1774349100
+        },
+        {
+          "page": 5,
+          "returned": 765,
+          "accepted": 765,
+          "new": 765,
+          "from": 1772463298,
+          "to": 1773362700
+        }
+      ],
+      "gap_intervals": 44,
+      "volume": "unavailable"
+    },
+    {
+      "symbol": "XAUUSD",
+      "source": "deriv",
+      "file": "data/study/XAUUSD-15m-account-recent.json",
+      "sha256": "83554148177eb248417ef11de16ddef31eb9a897715b21cbe6c9c3a06060242f",
+      "bars": 1413,
+      "from_time": 1794908700,
+      "to_time": 1796803200,
+      "pages": [
+        {
+          "page": 0,
+          "returned": 669,
+          "accepted": 669,
+          "new": 669,
+          "from": 1795996800,
+          "to": 1796803200
+        },
+        {
+          "page": 1,
+          "returned": 744,
+          "accepted": 744,
+          "new": 744,
+          "from": 1794908700,
+          "to": 1795808700
+        }
+      ],
+      "gap_intervals": 16,
+      "volume": "unavailable"
+    }
+  ]
+}

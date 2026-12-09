@@ -1,0 +1,7103 @@
+{
+  "engine": "wyckoff-rules/1.2.1",
+  "policy": {
+    "id": "wyckoff-price-structure-v1.1",
+    "entry_min_score": 60,
+    "entry_min_rr": 1.5,
+    "entry_max_risk_atr": 5,
+    "entry_expiry_intervals": 12,
+    "exit_structure_min_score": 65,
+    "exit_pair_intervals": 12,
+    "exit_mode": "structure",
+    "experimental": true,
+    "execution": false,
+    "entry_timing": "next-bar reference touch",
+    "structure_exit_timing": "next available closed-bar open after confirmation",
+    "volume_basis": "separate price structure and volume evidence",
+    "portfolio_slots": 1
+  },
+  "generated_at": "2026-12-09T08:32:10.001102+00:00",
+  "coverage": {
+    "source": "deriv",
+    "symbol": "XAUUSD",
+    "requested_from": 1777568400,
+    "captured_end_exclusive": 1796804100,
+    "aligned_bars": 18052,
+    "removed_partial_rows": 24,
+    "duplicate_identical": 0,
+    "gaps": 201,
+    "overlap_frozen_identical": 835,
+    "overlap_frozen_revised": [
+      {
+        "time": 1795182300,
+        "frozen": {
+          "close": 3572.56,
+          "closed": true,
+          "high": 3573.19,
+          "low": 3555.88,
+          "open": 3556.29,
+          "time": 1795182300,
+          "volume": null
+        },
+        "recollected": {
+          "close": 3572.44,
+          "closed": true,
+          "high": 3573.19,
+          "low": 3555.88,
+          "open": 3556.29,
+          "time": 1795182300,
+          "volume": null
+        }
+      }
+    ],
+    "captures": [
+      {
+        "file": "data/study/XAUUSD-15m.json",
+        "sha256": "6e5d44e623bf9744f4ae9b042443e5104fb65832150c23721b31cf44d2f3d36f",
+        "bars": 8105
+      },
+      {
+        "file": "data/study/XAUUSD-15m-warmup.json",
+        "sha256": "1f02d17400c8188d94d25012c35e969a29393ec93eaa34cc094cc100c6c4e93a",
+        "bars": 5413
+      },
+      {
+        "file": "data/study/XAUUSD-15m-account-older.json",
+        "sha256": "dc40b9d150961b8acf13db7e593bb14622fa7383aeef2b39782b003e6dd73cad",
+        "bars": 3981
+      },
+      {
+        "file": "data/study/XAUUSD-15m-account-recent.json",
+        "sha256": "83554148177eb248417ef11de16ddef31eb9a897715b21cbe6c9c3a06060242f",
+        "bars": 1413
+      }
+    ]
+  },
+  "initial": 1000,
+  "timezone": "UTC+7",
+  "primary_risk_fraction": 0.01,
+  "assumptions": {
+    "oz_per_lot": 100,
+    "minimum_lots": 0.01,
+    "lot_step": 0.01,
+    "leverage": 100,
+    "max_entry_margin_fraction": 0.3,
+    "fee_bps_each_side": 5,
+    "slippage_bps_each_side": 2,
+    "baseline_swap": 0,
+    "carry_stress_annual_notional_rate": 0.1,
+    "drawdown_basis": "closed candle close liquidation equity, not intrabar margin stopout",
+    "sessions": "fixed local six-hour ENTRY windows, exits always active; bins not DST-adjusted exchange sessions",
+    "independence": "each row is a fresh $1000 account; four $250 pockets are a separate $1000 total case",
+    "selection": "retrospective exploratory, no hour/risk optimization or production changes",
+    "ambiguous": "ambiguous entry paths excluded; simultaneous post-entry SL/TP uses SL",
+    "overnight": "positions may remain open across sessions/weekends; baseline excludes unknown swap",
+    "sizing": "floor oz after including estimated SL roundtrip fee/slippage and margin cap; no rounding up"
+  },
+  "primary": {
+    "15m_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 986.14,
+      "liquidation_equity": 986.14,
+      "return_percent": -1.39,
+      "closed_trades": 5,
+      "open_positions": 0,
+      "wins": 1,
+      "win_rate": 20.0,
+      "max_drawdown_usd": 27.85,
+      "max_drawdown_percent": 2.75,
+      "skipped_size": 391,
+      "excluded_ambiguous": 7,
+      "unfilled": 2,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 28.95,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1013.99,
+          "equity": 1013.99
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1013.99,
+          "equity": 1013.99
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1013.99,
+          "equity": 1013.99
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 994.92,
+          "equity": 994.92
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 986.14,
+          "equity": 986.14
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 986.14,
+          "equity": 986.14
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 981.31,
+      "liquidation_equity": 981.31,
+      "return_percent": -1.87,
+      "closed_trades": 2,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 18.69,
+      "max_drawdown_percent": 1.87,
+      "skipped_size": 79,
+      "excluded_ambiguous": 1,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 11.41,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 981.31,
+          "equity": 981.31
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 981.31,
+          "equity": 981.31
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1023.9,
+      "liquidation_equity": 1023.9,
+      "return_percent": 2.39,
+      "closed_trades": 1,
+      "open_positions": 0,
+      "wins": 1,
+      "win_rate": 100.0,
+      "max_drawdown_usd": 4.4,
+      "max_drawdown_percent": 0.44,
+      "skipped_size": 96,
+      "excluded_ambiguous": 1,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 5.81,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1023.9,
+          "equity": 1023.9
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 991.02,
+      "liquidation_equity": 991.02,
+      "return_percent": -0.9,
+      "closed_trades": 1,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 8.98,
+      "max_drawdown_percent": 0.9,
+      "skipped_size": 108,
+      "excluded_ambiguous": 4,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 5.86,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 991.02,
+          "equity": 991.02
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 991.02,
+          "equity": 991.02
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 991.02,
+          "equity": 991.02
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 109,
+      "excluded_ambiguous": 1,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "1h_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 106,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 27,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 23,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 26,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 30,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "4h_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 22,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 2,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 5,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 3,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 12,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    }
+  },
+  "scenarios": {
+    "15m_0.005_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 405,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.005_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 83,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.005_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 99,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.005_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 113,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.005_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 110,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.01_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 986.14,
+      "liquidation_equity": 986.14,
+      "return_percent": -1.39,
+      "closed_trades": 5,
+      "open_positions": 0,
+      "wins": 1,
+      "win_rate": 20.0,
+      "max_drawdown_usd": 27.85,
+      "max_drawdown_percent": 2.75,
+      "skipped_size": 391,
+      "excluded_ambiguous": 7,
+      "unfilled": 2,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 28.95,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1013.99,
+          "equity": 1013.99
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1013.99,
+          "equity": 1013.99
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1013.99,
+          "equity": 1013.99
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 994.92,
+          "equity": 994.92
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 986.14,
+          "equity": 986.14
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 986.14,
+          "equity": 986.14
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.01_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 981.31,
+      "liquidation_equity": 981.31,
+      "return_percent": -1.87,
+      "closed_trades": 2,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 18.69,
+      "max_drawdown_percent": 1.87,
+      "skipped_size": 79,
+      "excluded_ambiguous": 1,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 11.41,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 981.31,
+          "equity": 981.31
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 981.31,
+          "equity": 981.31
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.01_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1023.9,
+      "liquidation_equity": 1023.9,
+      "return_percent": 2.39,
+      "closed_trades": 1,
+      "open_positions": 0,
+      "wins": 1,
+      "win_rate": 100.0,
+      "max_drawdown_usd": 4.4,
+      "max_drawdown_percent": 0.44,
+      "skipped_size": 96,
+      "excluded_ambiguous": 1,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 5.81,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1023.9,
+          "equity": 1023.9
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.01_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 991.02,
+      "liquidation_equity": 991.02,
+      "return_percent": -0.9,
+      "closed_trades": 1,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 8.98,
+      "max_drawdown_percent": 0.9,
+      "skipped_size": 108,
+      "excluded_ambiguous": 4,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 5.86,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 991.02,
+          "equity": 991.02
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 991.02,
+          "equity": 991.02
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 991.02,
+          "equity": 991.02
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.01_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 109,
+      "excluded_ambiguous": 1,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.02_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 533.74,
+      "liquidation_equity": 533.74,
+      "return_percent": -46.63,
+      "closed_trades": 89,
+      "open_positions": 0,
+      "wins": 17,
+      "win_rate": 19.1,
+      "max_drawdown_usd": 532.76,
+      "max_drawdown_percent": 49.95,
+      "skipped_size": 278,
+      "excluded_ambiguous": 20,
+      "unfilled": 2,
+      "cancelled": 1,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 539.72,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 828.08,
+          "equity": 828.08
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 719.9,
+          "equity": 719.9
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 606.91,
+          "equity": 606.91
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 640.71,
+          "equity": 640.71
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 616.54,
+          "equity": 616.54
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 563.72,
+          "equity": 563.72
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 554.94,
+          "equity": 554.94
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 533.74,
+          "equity": 533.74
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.02_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 710.88,
+      "liquidation_equity": 710.88,
+      "return_percent": -28.91,
+      "closed_trades": 37,
+      "open_positions": 0,
+      "wins": 5,
+      "win_rate": 13.51,
+      "max_drawdown_usd": 328.57,
+      "max_drawdown_percent": 32.86,
+      "skipped_size": 39,
+      "excluded_ambiguous": 4,
+      "unfilled": 2,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 221.96,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 939.35,
+          "equity": 939.35
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 810.0,
+          "equity": 810.0
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 775.97,
+          "equity": 775.97
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 777.68,
+          "equity": 777.68
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 750.0,
+          "equity": 750.0
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 675.51,
+          "equity": 675.51
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 710.88,
+          "equity": 710.88
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 710.88,
+          "equity": 710.88
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.02_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 805.16,
+      "liquidation_equity": 805.16,
+      "return_percent": -19.48,
+      "closed_trades": 45,
+      "open_positions": 0,
+      "wins": 11,
+      "win_rate": 24.44,
+      "max_drawdown_usd": 221.92,
+      "max_drawdown_percent": 21.61,
+      "skipped_size": 41,
+      "excluded_ambiguous": 5,
+      "unfilled": 3,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 270.66,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 926.75,
+          "equity": 926.75
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 914.3,
+          "equity": 914.3
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 951.76,
+          "equity": 951.76
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 887.74,
+          "equity": 887.74
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 906.28,
+          "equity": 906.28
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 893.98,
+          "equity": 893.98
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 855.74,
+          "equity": 855.74
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 805.16,
+          "equity": 805.16
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.02_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 634.68,
+      "liquidation_equity": 634.68,
+      "return_percent": -36.53,
+      "closed_trades": 51,
+      "open_positions": 0,
+      "wins": 7,
+      "win_rate": 13.73,
+      "max_drawdown_usd": 387.65,
+      "max_drawdown_percent": 37.92,
+      "skipped_size": 49,
+      "excluded_ambiguous": 8,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 305.77,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 928.7,
+          "equity": 928.7
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 935.85,
+          "equity": 935.85
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 844.47,
+          "equity": 844.47
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 821.44,
+          "equity": 821.44
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 757.3,
+          "equity": 757.3
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 672.25,
+          "equity": 672.25
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 634.68,
+          "equity": 634.68
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 634.68,
+          "equity": 634.68
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_0.02_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 723.42,
+      "liquidation_equity": 723.42,
+      "return_percent": -27.66,
+      "closed_trades": 45,
+      "open_positions": 0,
+      "wins": 9,
+      "win_rate": 20.0,
+      "max_drawdown_usd": 354.12,
+      "max_drawdown_percent": 32.86,
+      "skipped_size": 53,
+      "excluded_ambiguous": 7,
+      "unfilled": 0,
+      "cancelled": 2,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 268.33,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1033.28,
+          "equity": 1033.28
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1022.25,
+          "equity": 1022.25
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 934.65,
+          "equity": 934.65
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 860.97,
+          "equity": 860.97
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 832.51,
+          "equity": 832.51
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 774.1,
+          "equity": 774.1
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 734.63,
+          "equity": 734.63
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 723.42,
+          "equity": 723.42
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_250pockets": {
+      "pockets": {
+        "00-06": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            0,
+            6
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 83,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780088400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782837900,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785516300,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788194700,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790786700,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793394000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796057100,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796804100,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777568400,
+          "to_exclusive": 1796804100
+        },
+        "06-12": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            6,
+            12
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 99,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780088400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782837900,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785516300,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788194700,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790786700,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793394000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796057100,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796804100,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777568400,
+          "to_exclusive": 1796804100
+        },
+        "12-18": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            12,
+            18
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 113,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780088400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782837900,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785516300,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788194700,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790786700,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793394000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796057100,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796804100,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777568400,
+          "to_exclusive": 1796804100
+        },
+        "18-24": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            18,
+            24
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 110,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780088400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782837900,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785516300,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788194700,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790786700,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793394000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796057100,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796804100,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777568400,
+          "to_exclusive": 1796804100
+        }
+      },
+      "total_initial": 1000,
+      "total_equity": 1000
+    },
+    "15m_carry10pct_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 983.37,
+      "liquidation_equity": 983.37,
+      "return_percent": -1.66,
+      "closed_trades": 5,
+      "open_positions": 0,
+      "wins": 1,
+      "win_rate": 20.0,
+      "max_drawdown_usd": 30.43,
+      "max_drawdown_percent": 3.0,
+      "skipped_size": 391,
+      "excluded_ambiguous": 7,
+      "unfilled": 2,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 28.95,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1013.8,
+          "equity": 1013.8
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1013.8,
+          "equity": 1013.8
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1013.8,
+          "equity": 1013.8
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 992.22,
+          "equity": 992.22
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 983.37,
+          "equity": 983.37
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 983.37,
+          "equity": 983.37
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_uncertainSL_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 952.35,
+      "liquidation_equity": 952.35,
+      "return_percent": -4.76,
+      "closed_trades": 9,
+      "open_positions": 0,
+      "wins": 1,
+      "win_rate": 11.11,
+      "max_drawdown_usd": 53.85,
+      "max_drawdown_percent": 5.35,
+      "skipped_size": 394,
+      "excluded_ambiguous": 0,
+      "unfilled": 2,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 5,
+      "entry_exit_costs": 51.95,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 992.21,
+          "equity": 992.21
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1006.2,
+          "equity": 1006.2
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1006.2,
+          "equity": 1006.2
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 996.91,
+          "equity": 996.91
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 961.13,
+          "equity": 961.13
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 952.35,
+          "equity": 952.35
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 952.35,
+          "equity": 952.35
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_carry10pct_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 981.13,
+      "liquidation_equity": 981.13,
+      "return_percent": -1.89,
+      "closed_trades": 2,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 18.87,
+      "max_drawdown_percent": 1.89,
+      "skipped_size": 79,
+      "excluded_ambiguous": 1,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 11.41,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 989.98,
+          "equity": 989.98
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 989.98,
+          "equity": 989.98
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 989.98,
+          "equity": 989.98
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 989.98,
+          "equity": 989.98
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 981.13,
+          "equity": 981.13
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 981.13,
+          "equity": 981.13
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_uncertainSL_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 973.31,
+      "liquidation_equity": 973.31,
+      "return_percent": -2.67,
+      "closed_trades": 3,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 26.69,
+      "max_drawdown_percent": 2.67,
+      "skipped_size": 79,
+      "excluded_ambiguous": 0,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 1,
+      "entry_exit_costs": 17.09,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 990.09,
+          "equity": 990.09
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 982.09,
+          "equity": 982.09
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 973.31,
+          "equity": 973.31
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 973.31,
+          "equity": 973.31
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_carry10pct_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1023.82,
+      "liquidation_equity": 1023.82,
+      "return_percent": 2.38,
+      "closed_trades": 1,
+      "open_positions": 0,
+      "wins": 1,
+      "win_rate": 100.0,
+      "max_drawdown_usd": 4.41,
+      "max_drawdown_percent": 0.44,
+      "skipped_size": 96,
+      "excluded_ambiguous": 1,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 5.81,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1023.82,
+          "equity": 1023.82
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1023.82,
+          "equity": 1023.82
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1023.82,
+          "equity": 1023.82
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1023.82,
+          "equity": 1023.82
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1023.82,
+          "equity": 1023.82
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1023.82,
+          "equity": 1023.82
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_uncertainSL_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1014.73,
+      "liquidation_equity": 1014.73,
+      "return_percent": 1.47,
+      "closed_trades": 2,
+      "open_positions": 0,
+      "wins": 1,
+      "win_rate": 50.0,
+      "max_drawdown_usd": 9.17,
+      "max_drawdown_percent": 0.9,
+      "skipped_size": 96,
+      "excluded_ambiguous": 0,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 1,
+      "entry_exit_costs": 11.58,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1023.9,
+          "equity": 1023.9
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1014.73,
+          "equity": 1014.73
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1014.73,
+          "equity": 1014.73
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1014.73,
+          "equity": 1014.73
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_carry10pct_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 990.99,
+      "liquidation_equity": 990.99,
+      "return_percent": -0.9,
+      "closed_trades": 1,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 9.01,
+      "max_drawdown_percent": 0.9,
+      "skipped_size": 108,
+      "excluded_ambiguous": 4,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 5.86,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 990.99,
+          "equity": 990.99
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 990.99,
+          "equity": 990.99
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 990.99,
+          "equity": 990.99
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_uncertainSL_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 954.75,
+      "liquidation_equity": 954.75,
+      "return_percent": -4.53,
+      "closed_trades": 5,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 45.25,
+      "max_drawdown_percent": 4.52,
+      "skipped_size": 108,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 4,
+      "entry_exit_costs": 28.7,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 992.21,
+          "equity": 992.21
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 992.21,
+          "equity": 992.21
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 992.21,
+          "equity": 992.21
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 982.92,
+          "equity": 982.92
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 964.31,
+          "equity": 964.31
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 954.75,
+          "equity": 954.75
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 954.75,
+          "equity": 954.75
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_carry10pct_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 109,
+      "excluded_ambiguous": 1,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "15m_uncertainSL_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 990.16,
+      "liquidation_equity": 990.16,
+      "return_percent": -0.98,
+      "closed_trades": 1,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 9.84,
+      "max_drawdown_percent": 0.98,
+      "skipped_size": 109,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 1,
+      "entry_exit_costs": 5.63,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782837900,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785516300,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788194700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790786700,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 990.16,
+          "equity": 990.16
+        },
+        "2026-11": {
+          "time": 1796057100,
+          "balance": 990.16,
+          "equity": 990.16
+        },
+        "2026-12": {
+          "time": 1796804100,
+          "balance": 990.16,
+          "equity": 990.16
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796804100
+    },
+    "1h_0.005_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 106,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.005_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 27,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.005_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 23,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.005_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 26,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.005_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 30,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.01_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 106,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.01_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 27,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.01_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 23,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.01_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 26,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.01_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 30,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.02_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 963.55,
+      "liquidation_equity": 963.55,
+      "return_percent": -3.65,
+      "closed_trades": 12,
+      "open_positions": 0,
+      "wins": 3,
+      "win_rate": 25.0,
+      "max_drawdown_usd": 85.41,
+      "max_drawdown_percent": 8.44,
+      "skipped_size": 88,
+      "excluded_ambiguous": 2,
+      "unfilled": 1,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 69.17,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 982.84,
+          "equity": 982.84
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 935.03,
+          "equity": 992.28
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 950.65,
+          "equity": 950.65
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 935.29,
+          "equity": 935.29
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 978.67,
+          "equity": 978.67
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 963.55,
+          "equity": 963.55
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 963.55,
+          "equity": 963.55
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.02_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 963.89,
+      "liquidation_equity": 963.89,
+      "return_percent": -3.61,
+      "closed_trades": 2,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 36.11,
+      "max_drawdown_percent": 3.61,
+      "skipped_size": 23,
+      "excluded_ambiguous": 0,
+      "unfilled": 2,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 11.49,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 980.16,
+          "equity": 980.16
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 980.16,
+          "equity": 980.16
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 963.89,
+          "equity": 963.89
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 963.89,
+          "equity": 963.89
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 963.89,
+          "equity": 963.89
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.02_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1072.4,
+      "liquidation_equity": 1072.4,
+      "return_percent": 7.24,
+      "closed_trades": 5,
+      "open_positions": 0,
+      "wins": 3,
+      "win_rate": 60.0,
+      "max_drawdown_usd": 70.06,
+      "max_drawdown_percent": 6.52,
+      "skipped_size": 18,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 28.85,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 997.13,
+          "equity": 1054.37
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1012.74,
+          "equity": 1012.74
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1012.74,
+          "equity": 1012.74
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1072.4,
+          "equity": 1072.4
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1072.4,
+          "equity": 1072.4
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1072.4,
+          "equity": 1072.4
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.02_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 935.24,
+      "liquidation_equity": 935.24,
+      "return_percent": -6.48,
+      "closed_trades": 4,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 105.11,
+      "max_drawdown_percent": 10.1,
+      "skipped_size": 21,
+      "excluded_ambiguous": 1,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 23.71,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 969.9,
+          "equity": 969.9
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 950.6,
+          "equity": 950.6
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 935.24,
+          "equity": 935.24
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 935.24,
+          "equity": 935.24
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 935.24,
+          "equity": 935.24
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 935.24,
+          "equity": 935.24
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_0.02_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 968.0,
+      "liquidation_equity": 968.0,
+      "return_percent": -3.2,
+      "closed_trades": 2,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": 0.0,
+      "max_drawdown_usd": 32.0,
+      "max_drawdown_percent": 3.2,
+      "skipped_size": 27,
+      "excluded_ambiguous": 1,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 11.62,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 982.84,
+          "equity": 982.84
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 968.0,
+          "equity": 968.0
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 968.0,
+          "equity": 968.0
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 968.0,
+          "equity": 968.0
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 968.0,
+          "equity": 968.0
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 968.0,
+          "equity": 968.0
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 968.0,
+          "equity": 968.0
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_250pockets": {
+      "pockets": {
+        "00-06": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            0,
+            6
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 27,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780088400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782835200,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785513600,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788192000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790784000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793394000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796054400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796803200,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777568400,
+          "to_exclusive": 1796803200
+        },
+        "06-12": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            6,
+            12
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 23,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780088400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782835200,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785513600,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788192000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790784000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793394000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796054400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796803200,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777568400,
+          "to_exclusive": 1796803200
+        },
+        "12-18": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            12,
+            18
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 26,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780088400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782835200,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785513600,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788192000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790784000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793394000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796054400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796803200,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777568400,
+          "to_exclusive": 1796803200
+        },
+        "18-24": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            18,
+            24
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 30,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780088400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782835200,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785513600,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788192000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790784000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793394000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796054400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796803200,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777568400,
+          "to_exclusive": 1796803200
+        }
+      },
+      "total_initial": 1000,
+      "total_equity": 1000
+    },
+    "1h_carry10pct_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 106,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_uncertainSL_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 106,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_carry10pct_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 27,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_uncertainSL_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 27,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_carry10pct_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 23,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_uncertainSL_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 23,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_carry10pct_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 26,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_uncertainSL_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 26,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_carry10pct_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 30,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "1h_uncertainSL_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 30,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780088400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793394000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777568400,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.005_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 22,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.005_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 2,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.005_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 5,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.005_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 3,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.005_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.005,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 12,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.01_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 22,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.01_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 2,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.01_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 5,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.01_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 3,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.01_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 12,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.02_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 22,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.02_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 2,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.02_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 5,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.02_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 3,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_0.02_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.02,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 12,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_250pockets": {
+      "pockets": {
+        "00-06": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            0,
+            6
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 2,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780084800,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782835200,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785513600,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788192000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790784000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793390400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796054400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796803200,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777593600,
+          "to_exclusive": 1796803200
+        },
+        "06-12": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            6,
+            12
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 5,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780084800,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782835200,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785513600,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788192000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790784000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793390400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796054400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796803200,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777593600,
+          "to_exclusive": 1796803200
+        },
+        "12-18": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            12,
+            18
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 3,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780084800,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782835200,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785513600,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788192000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790784000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793390400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796054400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796803200,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777593600,
+          "to_exclusive": 1796803200
+        },
+        "18-24": {
+          "initial": 250,
+          "risk_fraction": 0.01,
+          "session": [
+            18,
+            24
+          ],
+          "carry_annual_rate": 0,
+          "ambiguous_mode": "exclude",
+          "realized_balance": 250,
+          "liquidation_equity": 250,
+          "return_percent": 0.0,
+          "closed_trades": 0,
+          "open_positions": 0,
+          "wins": 0,
+          "win_rate": null,
+          "max_drawdown_usd": 0,
+          "max_drawdown_percent": 0,
+          "skipped_size": 12,
+          "excluded_ambiguous": 0,
+          "unfilled": 0,
+          "cancelled": 0,
+          "assumed_ambiguous_losses": 0,
+          "entry_exit_costs": 0,
+          "monthly": {
+            "2026-05": {
+              "time": 1780084800,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-06": {
+              "time": 1782835200,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-07": {
+              "time": 1785513600,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-08": {
+              "time": 1788192000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-09": {
+              "time": 1790784000,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-10": {
+              "time": 1793390400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-11": {
+              "time": 1796054400,
+              "balance": 250,
+              "equity": 250
+            },
+            "2026-12": {
+              "time": 1796803200,
+              "balance": 250,
+              "equity": 250
+            }
+          },
+          "from_time": 1777593600,
+          "to_exclusive": 1796803200
+        }
+      },
+      "total_initial": 1000,
+      "total_equity": 1000
+    },
+    "4h_carry10pct_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 22,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_uncertainSL_24h": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": null,
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 22,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_carry10pct_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 2,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_uncertainSL_00-06": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        0,
+        6
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 2,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_carry10pct_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 5,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_uncertainSL_06-12": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        6,
+        12
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 5,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_carry10pct_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 3,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_uncertainSL_12-18": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        12,
+        18
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 3,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_carry10pct_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0.1,
+      "ambiguous_mode": "exclude",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 12,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    },
+    "4h_uncertainSL_18-24": {
+      "initial": 1000,
+      "risk_fraction": 0.01,
+      "session": [
+        18,
+        24
+      ],
+      "carry_annual_rate": 0,
+      "ambiguous_mode": "assume_sl",
+      "realized_balance": 1000,
+      "liquidation_equity": 1000,
+      "return_percent": 0.0,
+      "closed_trades": 0,
+      "open_positions": 0,
+      "wins": 0,
+      "win_rate": null,
+      "max_drawdown_usd": 0,
+      "max_drawdown_percent": 0,
+      "skipped_size": 12,
+      "excluded_ambiguous": 0,
+      "unfilled": 0,
+      "cancelled": 0,
+      "assumed_ambiguous_losses": 0,
+      "entry_exit_costs": 0,
+      "monthly": {
+        "2026-05": {
+          "time": 1780084800,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-06": {
+          "time": 1782835200,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-07": {
+          "time": 1785513600,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-08": {
+          "time": 1788192000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-09": {
+          "time": 1790784000,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-10": {
+          "time": 1793390400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-11": {
+          "time": 1796054400,
+          "balance": 1000,
+          "equity": 1000
+        },
+        "2026-12": {
+          "time": 1796803200,
+          "balance": 1000,
+          "equity": 1000
+        }
+      },
+      "from_time": 1777593600,
+      "to_exclusive": 1796803200
+    }
+  }
+}
