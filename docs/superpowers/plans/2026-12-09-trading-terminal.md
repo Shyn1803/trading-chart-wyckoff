@@ -67,4 +67,4 @@
 ### Task 5: Review, documentation and push
 - [x] Independent whole-branch review; fix correctness/security issues and rerun affected checks.
 - [x] Document architecture, startup, data credentials, algorithm rules, limitations and test evidence.
-- [ ] Commit and push to git@github.com:Shyn1803/trading-chart-wyckoff.git; verify remote commit and running URL.
+- [x] Commit and push to git@github.com:Shyn1803/trading-chart-wyckoff.git; verify remote commit and running URL.

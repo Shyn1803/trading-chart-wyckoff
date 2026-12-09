@@ -58,16 +58,16 @@ dist/assets/openalgo-charts.widget.chart-type-settings-DYCCD4Ax-BAgGal7s.js     
 dist/assets/openalgo-charts.widget.keymap-editor-Uozy6qFE-BS72d6c8.js                 9.40 kB │ gzip:   3.33 kB
 dist/assets/openalgo-charts.widget.layouts-menu-B7XYKPAW-DHLGqhqN.js                 16.20 kB │ gzip:   5.17 kB
 dist/assets/index-hdG5J_Pw.js                                                     1,711.53 kB │ gzip: 504.76 kB
-node.exe : 
+node.exe :
 At line:1 char:1
 + & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
- 
+
 (!) Some chunks are larger than 500 kB after minification. Consider:
 - Using dynamic import() to code-split the application
-- Use build.rollupOptions.output.manualChunks to improve chunking: 
+- Use build.rollupOptions.output.manualChunks to improve chunking:
 https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 ✓ built in 4.74s

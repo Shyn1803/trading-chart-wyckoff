@@ -1,6 +1,6 @@
 # Independent review and resolution
 
-Reviewed baseline: `96a162e`. A separate read-only reviewer inspected the complete source, tested deterministic backtest cases and read stored market candles. The fixes below were made by the implementer and verified with regressions; the reviewer did not re-review the changed branch.
+Reviewed baseline: `220a0e7` (original SHA-1 `96a162e`, rehashed to match the remote SHA-256 repository). A separate read-only reviewer inspected the complete source, tested deterministic backtest cases and read stored market candles. The fixes below were made by the implementer and verified with regressions; the reviewer did not re-review the changed branch.
 
 ## Material findings addressed
 

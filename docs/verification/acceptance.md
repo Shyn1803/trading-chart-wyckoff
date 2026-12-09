@@ -26,4 +26,4 @@ Delivery target: personal Gold/BTC analysis terminal on OpenAlgo Charts, package
 
 Screenshots prove the observed render, not the profitability of rules. Engine scores are heuristic evidence scores. Gold's public feed has no exchange volume. Backtest is finite-window, TP1-only reference-price research; entry/exit ordering that OHLC cannot resolve is explicitly excluded or conservatively classified. Two deferred minor operational limits are listed in `docs/review.md`.
 
-The reviewed baseline was `96a162e`; subsequent fixes were verified by the author with tests rather than a second independent review. Local deployment remains running for the user.
+The reviewed baseline was `220a0e7` (original SHA-1 `96a162e`, rehashed to match the remote SHA-256 repository); subsequent fixes were verified by the author with tests rather than a second independent review. Local deployment remains running for the user.

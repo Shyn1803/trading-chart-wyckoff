@@ -35,4 +35,7 @@ User authorizes implementation, Docker execution, Playwright verification and pu
 - Live Binance kline and Deriv OHLC transport reconfirmed after restart; receipt `docs/verification/deployment.json`.
 - Two minor findings deferred: expiry uses elapsed UTC durations through Gold session breaks; background alert discovery is limited to the newest 200 records. See review notes.
 - GitHub SSH access and `Shyn1803` authentication verified. Remote still empty immediately before final publication.
-- Publication: next action is final commit and push main, followed by remote SHA and workflow verification.
+- Publication: main pushed successfully. Delivered code commit `771a26c2020aa5d1039c3df8aaf7cbb6917deffffae7ba01127159348bc50acc` matched `git ls-remote origin refs/heads/main`.
+- Git metadata migration: remote advertised SHA-256 while local started SHA-1. Exported/imported the three-commit graph into SHA-256, preserving files, messages and authors; original metadata backed up under ignored `.superpowers/`. Baseline hashes were updated in review notes. No source files changed during conversion.
+- GitHub default branch confirmed as main; Actions workflow started at https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48240805803.
+- Final documentation-only commit records completion and reviewed limits. Local services remain running on port 4180.
