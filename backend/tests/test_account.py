@@ -85,3 +85,15 @@ def test_four_hour_entry_candle_crossing_session_end_is_not_admitted():
     result=simulate_account([p],[bar(t)],1000,.01,(0,6),0,0)
     assert result["open_positions"]==0
     assert not result["ledger"]
+
+
+def test_count_funnel_reconciles_detected_setups_to_executions():
+    t=1777593600
+    plans=[plan(t,"bad")|{"eligible":False},plan(t,"awide",stop=50),plan(t,"live"),plan(t+900,"blocked")]
+    r=simulate_account(plans,[bar(t),bar(t+900)],1000,.01,None,0,0)
+    f=r["funnel"]
+    assert f["setups"]==f["entry_rule_rejected"]+f["eligible"]
+    assert f["eligible"]==f["blocked_slot"]+f["outside_session"]+f["sizing_checked"]
+    assert f["sizing_checked"]==f["skipped_size"]+f["admitted_pending"]
+    assert f["admitted_pending"]==f["filled_recorded"]+f["excluded_ambiguous"]+f["unfilled"]+f["cancelled"]
+    assert f["skipped_size"]==1 and f["blocked_slot"]==1

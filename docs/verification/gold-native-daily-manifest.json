@@ -1,0 +1,20 @@
+{
+  "file": "data/study/XAUUSD-native-1d-account.json",
+  "sha256": "f0a7760f7b04620a2023464c985d64be20114c91301bb07b547e43e09dd7e903",
+  "returned": 259,
+  "asof_end_exclusive": 1796804100,
+  "first": 1765269641,
+  "last": 1796774400,
+  "closed_asof": 258,
+  "nonaligned": 1,
+  "backfill": {
+    "file": "data/study/XAUUSD-native-1d-account-prior.json",
+    "sha256": "b88fb53e616e0e387a2ba94a9e447dae672efb903445e4ab32d00a52e58cb00e",
+    "returned": 259,
+    "asof_end_exclusive": 1765269641,
+    "first": 1765269668,
+    "last": 1796774400,
+    "closed_asof": 0,
+    "nonaligned": 1
+  }
+}

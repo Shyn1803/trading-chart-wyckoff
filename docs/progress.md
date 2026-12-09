@@ -85,3 +85,11 @@ User authorizes implementation, Docker execution, Playwright verification and pu
 - All-day15m1% ends986.14USD over5closed trades,391minimum-size skips and7ambiguous-entry exclusions. Assumed-SL stress ends952.35; hypothetical10%notionalcarry ends983.37.2%risk ends533.74 over89closed, maxdrawdown49.95%.1h/4h1%noorders, not positive performance.
 - Independent review session-boundary case fixed with observed failing regression; quote-overlap accounting clarified.63backendtests pass,fatalRuff pass; CSV balances/risk/margin reconciled, curve rendered/inspected. Reports JSON/CSV/SVG/PNG in docs/verification and screenshots. No live policy/UI changed; prior29browserchecks not rerun for this offline analysis.
 - Account study code00303b6 pushed and SHA matched remote. CI backend/frontend/Docker green: https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48262205078. Final receipt-only docs use `[skip ci]`.
+
+## User scope correction: five candle timeframes, not clock-hour bins
+
+- User clarified15m/30m/1h/4h/1d all-hours comparison. Corrected report `gold-timeframe-account.md` supersedes old hour-bin interpretation; old evidence retained and marked. No live strategy parameters changed.
+- Added30m full aggregation and nativeDeriv1d. Daily provider returned99valid priorMay candles plus158evaluated; attempted older request returnedlatestdata,0priorvalid; explicitly rejected.200warmup remains enforced for four intraday frames; daily99vs64context sensitivity has identical planIDs/levels/eligibility, not a claim of200bars.
+- Added exact account funnel.15m2697setup ->405eligible ->391size-rejected ->14admitted ->2unfilled+7uncertain+5recorded.30m202eligible/1h106/4h22/1d5 allsize-rejected at1%risk, explaining sparse funded execution independently of signal frequency.
+-1%equities15m986.14,others1000(noexecutions).2%equities15m533.74,30m756.65(with1open;cash747.50),1h963.55,4h1d1000(noexecutions).Referenceportfolio withoutlotgate closed245/122/56/13/2, explicitly not dollar returns.
+- Independent reviewer identified endpoint mismatch; all event/account/reference cohorts now half-open perframe. Dedicated30m/native-daily cutoff/limitation/funnel tests added;69backendtests andfatalRuff pass. Figure rendered/inspected; CSVcash reconciled. No browser UI changes; prior29browserchecks remain prior evidence.

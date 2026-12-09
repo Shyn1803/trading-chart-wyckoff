@@ -1,5 +1,7 @@
 # Gold: what a hypothetical $1,000 account became from May to Dec9
 
+**Scope correction:** the user meant15m/30m/1h/4h/1d candle frames, not clock-hour bins. The corrected primary comparison and explanation of low trade counts are in [gold-timeframe-account.md](gold-timeframe-account.md). This older report is retained as the original exploratory hour-bin study.
+
 ## Direct result
 
 With the app's frozen engine1.2.1 Gold suggestions, a **$1,000 account at1% planned risk**, real minimum lot constraints and the stated cost model ended at **$986.14** trading the15m timeframe all hours. This is **−$13.86 (−1.39%)**, not a profitable result. There were only5 closed admissible trades;391 candidates were skipped for minimum-size/risk limits and7 unresolved entry paths were excluded. Therefore $986.14 is a model result with substantial execution uncertainty, not a claim about a real broker statement.

@@ -67,15 +67,25 @@ def simulate_account(plans,bars,initial=1000,risk_fraction=.01,session=None,fee_
     balance=initial;busy_until=0;ledger=[];skipped_size=0;excluded_ambiguous=0;pending=0;cancelled=0;assumed_ambiguous=0
     times=[b.time for b in bars];seconds=INTERVALS[plans[0].get("timeframe","15m")] if plans else 900
     start,end=times[0],times[-1]+seconds
+    funnel={"setups":0,"entry_rule_rejected":0,"eligible":0,"blocked_slot":0,"outside_session":0,"sizing_checked":0,"admitted_pending":0}
     for original in sorted(plans,key=lambda p:(p["confirmed_at"],p["id"])):
-        if not original["eligible"] or original["score"]<60 or not start<=original["confirmed_at"]<end or original["confirmed_at"]<busy_until:
+        if not start<=original["confirmed_at"]<end:
             continue
+        funnel["setups"]+=1
+        if not original["eligible"] or original["score"]<60:
+            funnel["entry_rule_rejected"]+=1;continue
+        funnel["eligible"]+=1
+        if original["confirmed_at"]<busy_until:
+            funnel["blocked_slot"]+=1;continue
         deadline=session_deadline(original["confirmed_at"],session)
-        if session is not None and deadline is None:continue
+        if session is not None and deadline is None:
+            funnel["outside_session"]+=1;continue
+        funnel["sizing_checked"]+=1
         p=original if session is None else original|{"expires_at":min(original["expires_at"],deadline)}
         size=size_order(balance,risk_fraction,p["entry"],p["stop"],cost_bps)
         if size["quantity_oz"]<1:
             skipped_size+=1;continue
+        funnel["admitted_pending"]+=1
         observed=bars[bisect_left(times,p["confirmed_at"]):]
         # OHLC gives no intrabar touch time. Admit a fill bar only when its
         # entire duration fits inside the allowed session; exits stay unrestricted.
@@ -133,5 +143,7 @@ def simulate_account(plans,bars,initial=1000,risk_fraction=.01,session=None,fee_
                 max_drawdown_usd=round(drawdown,2),max_drawdown_percent=round(ddpct,2),
                 skipped_size=skipped_size,excluded_ambiguous=excluded_ambiguous,unfilled=pending,cancelled=cancelled,
                 assumed_ambiguous_losses=assumed_ambiguous,
+                funnel=funnel|{"skipped_size":skipped_size,"excluded_ambiguous":excluded_ambiguous,
+                               "unfilled":pending,"cancelled":cancelled,"filled_recorded":len(ledger)},
                 entry_exit_costs=round(sum(t["entry_cost_usd"]+t["exit_cost_usd"] for t in ledger),2),
                 monthly=monthly,ledger=ledger,equity=curve,from_time=start,to_exclusive=end)

@@ -8,6 +8,8 @@ Trạm phân tích **Gold (XAU/USD) và Bitcoin (BTCUSDT Spot)**, dùng **OpenAl
 
 **Mô phỏng tài khoản Gold1.000 USD từ tháng5:** bản15m cả ngày, rủi ro1% và tối thiểu0,01lot kết thúc986,14 USD (chỉ5 lệnh, loại7 nến Entry chưa rõ thứ tự); rủi ro2% còn533,74 USD. Đây là kết quả theo giả định phí/khối lượng, chưa gồm swap lịch sử, không phải khuyến nghị chọn giờ giao dịch. [Bảng theo giờ, vốn từng tháng, cách chia lệnh và CSV](docs/verification/gold-account-study.md).
 
+**So sánh đúng theo timeframe15m/30m/1h/4h/1d:** [bảng vốn và phân rã tín hiệu → lệnh](docs/verification/gold-timeframe-account.md).15m có2.697 setup,405 đạt điều kiện; ở rủi ro1%,391 bị bỏ bởi khối lượng tối thiểu, không phải thuật toán chỉ có5 tín hiệu.30m rủi ro2% kết thúc756,65 USD equity (còn1 lệnh mở).1d dùng nến ngày native,99 nến khởi động do giới hạn lịch sử; kết quả được ghi riêng. Phân tích theo giờ trước đó không phải phạm vi người dùng muốn so sánh.
+
 ## Chạy bằng Docker
 
 Yêu cầu Docker Engine/Desktop và Docker Compose, kết nối Internet tới Binance và Deriv.

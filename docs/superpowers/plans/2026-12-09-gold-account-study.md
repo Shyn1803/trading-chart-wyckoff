@@ -20,3 +20,10 @@
 - [x] Implement sizing/session/account simulation with meaningful regression tests.
 - [x] Run timeframe/hour/risk scenarios and carry stress; export ledgers and equity plot.
 - [x] Independent review/fixes, verify actual report arithmetic, publish and respond with measured balances.
+
+## Corrected scope after user clarification
+
+- [x] Replace clock-hour comparison with15m/30m/1h/4h/1d all-hours report; keep old report labeled superseded scope.
+- [x] Add native daily capture, disclose99priorbar limitation and rejected historical backfill; test cutoff and64bar sensitivity.
+- [x] Add reconciled setup/eligibility/slot/quantity/fill funnels and no-lot reference diagnostic.
+- [x] Review half-open cohorts, verify69backendtests/CSV/plot, publish corrected result and CI receipt.
