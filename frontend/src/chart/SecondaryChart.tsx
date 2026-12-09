@@ -8,13 +8,17 @@ export const SecondaryChart = forwardRef<
   ChartHandle,
   {
     symbol: SymbolCode;
+    strategy: "legacy" | "retest-v2";
     timeframe: string;
     theme: "dark" | "light";
     layers: Layers;
     onReady: () => void;
   }
->(function SecondaryChart({ symbol, timeframe, theme, layers, onReady }, ref) {
-  const { snapshot, loading } = useMarket(symbol, timeframe);
+>(function SecondaryChart(
+  { symbol, timeframe, strategy, theme, layers, onReady },
+  ref,
+) {
+  const { snapshot, loading } = useMarket(symbol, timeframe, strategy);
   return (
     <div className="secondary-chart-wrap">
       <div className="secondary-caption">

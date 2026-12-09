@@ -82,11 +82,15 @@ def simulate_account(plans,bars,initial=1000,risk_fraction=.01,session=None,fee_
             funnel["outside_session"]+=1;continue
         funnel["sizing_checked"]+=1
         p=original if session is None else original|{"expires_at":min(original["expires_at"],deadline)}
+        observed=bars[bisect_left(times,p["confirmed_at"]):]
+        if p.get("entry_mode")=="next_open" and observed and observed[0].time<p["expires_at"]:
+            # Only the next available open is consulted, never its high/low/exit.
+            # No signals can be confirmed in a missing-data gap before that bar.
+            p=p|{"entry":observed[0].open}
         size=size_order(balance,risk_fraction,p["entry"],p["stop"],cost_bps)
         if size["quantity_oz"]<1:
             skipped_size+=1;continue
         funnel["admitted_pending"]+=1
-        observed=bars[bisect_left(times,p["confirmed_at"]):]
         # OHLC gives no intrabar touch time. Admit a fill bar only when its
         # entire duration fits inside the allowed session; exits stay unrestricted.
         simulation=p if session is None else p|{"expires_at":min(p["expires_at"],deadline-seconds+1)}

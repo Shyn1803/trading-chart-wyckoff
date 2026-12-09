@@ -355,17 +355,25 @@ test("streamed early SL terminates an already displayed open plan before expiry"
           },
         },
   );
+  await page.evaluate(() => {
+    window.tradePaints = [];
+    window.planRects = [];
+  });
   send(updated);
   await expect(page.getByTestId("plan-lifecycle")).toContainText("Đã cắt SL");
-  const sl = await page.evaluate(
-    () =>
-      window.tradePaints
-        .filter((p) => p.text === "SL")
-        .sort((a, b) => b.x - a.x)[0],
-  );
+  // Autoscale can move both primitives after React updates the lifecycle text.
+  // Compare newly painted coordinates together, not a captured pre-resize marker.
   await expect
-    .poll(() => page.evaluate(() => window.planRects.at(-1)?.right))
-    .toBeLessThan(sl.x + 100);
+    .poll(() =>
+      page.evaluate(() => {
+        const sl = window.tradePaints
+          .filter((p) => p.text === "SL")
+          .sort((a, b) => b.x - a.x)[0];
+        const right = window.planRects.at(-1)?.right;
+        return sl && right !== undefined ? right - sl.x : Infinity;
+      }),
+    )
+    .toBeLessThan(100);
 });
 
 test("uncertain entry and cancellation never fabricate a priced trade exit", async ({

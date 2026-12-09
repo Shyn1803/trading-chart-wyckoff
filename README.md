@@ -151,6 +151,8 @@ Tests UI gồm luồng dùng dữ liệu thật và fixtures xác định cho v�
 
 ## API chính
 
+Chọn **Thuật toán → V2 · retest thử nghiệm** để xem bản retest cùng xu hướng, Entry tại open nến tiếp theo và kiểm tra R:R sau phí. Chart, WebSocket, context, lịch sử, replay và backtest dùng cùng lựa chọn (`strategy=retest-v2` ở query hoặc body). V1 là mặc định để tái lập báo cáo cũ; V2 chưa được nâng làm bản có lợi nhuận được kiểm chứng. [So sánh đầy đủ V1/V2, cả khung âm và tài khoản không vào được lệnh](docs/verification/algorithm-v2.md).
+
 | Route | Chức năng |
 |---|---|
 | `GET /api/health` | Health, phiên bản, execution luôn disabled |

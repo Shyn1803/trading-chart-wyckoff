@@ -13,7 +13,11 @@ interface Receipt {
   };
 }
 
-export function AlgorithmValidation() {
+export function AlgorithmValidation({
+  strategy = "legacy",
+}: {
+  strategy?: "legacy" | "retest-v2";
+}) {
   const [data, setData] = useState<Receipt | null>(null);
   useEffect(() => {
     let dead = false;
@@ -35,6 +39,7 @@ export function AlgorithmValidation() {
       data-testid="algorithm-validation"
     >
       <summary>
+        {strategy === "retest-v2" && "Hồ sơ V1 tham chiếu · "}
         {v.promotion.promote
           ? "Đã qua điều kiện kiểm định đã công bố"
           : "Thuật toán thử nghiệm · chưa có lợi thế được kiểm chứng"}
@@ -43,6 +48,19 @@ export function AlgorithmValidation() {
           liệu
         </span>
       </summary>
+      {strategy === "retest-v2" && (
+        <p>
+          V2 là bản retest thử nghiệm, chưa đạt kiểm định lợi nhuận đa khung.
+          Các số bên dưới thuộc V1.{" "}
+          <a
+            href="https://github.com/Shyn1803/trading-chart-wyckoff/blob/main/docs/verification/algorithm-v2.md"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Xem so sánh V1/V2 và các giai đoạn lỗ ↗
+          </a>
+        </p>
+      )}
       <p>
         BTC / Gold · 15m / 1h / 4h · {v.candidates} cấu hình được khai báo
         trước. Giữ {v.promotion.production}; chưa chọn lại tham số từ kết quả

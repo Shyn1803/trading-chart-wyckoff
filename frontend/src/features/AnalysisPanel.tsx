@@ -55,7 +55,10 @@ export function AnalysisPanel({
   const risk = plan ? Math.abs(plan.entry - plan.stop) : 0;
   const quantity = risk ? (capital * riskPercent) / 100 / risk : 0;
   const score = event?.score ?? plan?.score ?? 0;
-  const evidence = event?.evidence ?? plan?.evidence ?? [];
+  const evidence =
+    event && event.id !== plan?.event_id
+      ? event.evidence
+      : (plan?.evidence ?? event?.evidence ?? []);
   const copy = async () => {
     if (!plan) return;
     try {
@@ -201,6 +204,16 @@ export function AnalysisPanel({
               </div>
             </div>
             <p className="plan-reason">{plan.reason}</p>
+            {plan.strategy === "retest-v2" && (
+              <p className="muted tiny">
+                V2: Entry là open nến kế tiếp khi đã có dữ liệu đóng; trước đó
+                chỉ là giá dự kiến.
+                {plan.net_rr !== undefined &&
+                  ` R:R sau phí 7bps/chiều: 1:${plan.net_rr.toFixed(2)}.`}
+                {plan.planned_entry !== undefined &&
+                  ` Giá dự kiến: ${price(plan.planned_entry)}.`}
+              </p>
+            )}
             <p className="muted tiny">
               {plan.exit_policy
                 ? "Chính sách tham chiếu: TP1 / SL hoặc thoát sớm khi cặp cấu trúc ngược được xác nhận."

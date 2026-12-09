@@ -9,11 +9,13 @@ import { AlgorithmValidation } from "./AlgorithmValidation";
 export function ResearchPanel({
   symbol,
   timeframe,
+  strategy,
   minScore,
   onToast,
 }: {
   symbol: SymbolCode;
   timeframe: string;
+  strategy: "legacy" | "retest-v2";
   minScore: number;
   onToast: (s: string) => void;
 }) {
@@ -30,6 +32,7 @@ export function ResearchPanel({
           body: JSON.stringify({
             symbol,
             timeframe,
+            strategy,
             fee_bps: fee,
             slippage_bps: slippage,
             min_score: minScore,
@@ -54,7 +57,7 @@ export function ResearchPanel({
     .join(" ");
   return (
     <div className="research-panel" data-testid="research-panel">
-      <AlgorithmValidation />
+      <AlgorithmValidation strategy={strategy} />
       <div className="research-toolbar">
         <div>
           <FlaskConical size={16} />

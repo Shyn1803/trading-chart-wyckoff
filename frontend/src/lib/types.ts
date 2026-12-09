@@ -34,6 +34,11 @@ export interface StructureSignal {
   confirming_ids: string[];
 }
 export interface Plan {
+  strategy?: "legacy" | "retest-v2";
+  entry_mode?: "next_open";
+  planned_entry?: number;
+  gate_failures?: string[];
+  net_rr?: number;
   id: string;
   event_id: string;
   symbol: SymbolCode;
@@ -106,6 +111,7 @@ export interface Analysis {
   summary: Summary;
 }
 export interface Snapshot {
+  strategy?: "legacy" | "retest-v2";
   symbol: SymbolCode;
   timeframe: string;
   source: string;

@@ -54,12 +54,13 @@ type Tab = "signals" | "research" | "history" | "alerts";
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
-  const { symbol, timeframe, theme, split, panel, layers } = prefs;
+  const { symbol, timeframe, theme, split, panel, layers, strategy } = prefs;
+  const strategyQuery = strategy === "legacy" ? "" : `&strategy=${strategy}`;
   const setPref = <K extends keyof Preferences>(
     key: K,
     value: Preferences[K],
   ) => setPrefs((p) => ({ ...p, [key]: value }));
-  const live = useMarket(symbol, timeframe);
+  const live = useMarket(symbol, timeframe, strategy);
   const [tab, setTab] = useState<Tab>("signals"),
     [bottomOpen, setBottomOpen] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null),
@@ -117,7 +118,8 @@ export default function App() {
     if (
       !pinnedPlan ||
       pinnedPlan.symbol !== symbol ||
-      pinnedPlan.timeframe !== timeframe
+      pinnedPlan.timeframe !== timeframe ||
+      (pinnedPlan.strategy ?? "legacy") !== strategy
     ) {
       setSelectedId(null);
       setSelectedEvent(null);
@@ -127,19 +129,19 @@ export default function App() {
     setReplaySnapshot(null);
     setPlaying(false);
     older.current = {
-      key: `${symbol}:${timeframe}`,
+      key: `${symbol}:${timeframe}:${strategy}`,
       bars: [],
       busy: false,
       exhausted: false,
     };
     setOlderRevision((x) => x + 1);
-  }, [symbol, timeframe]);
+  }, [symbol, timeframe, strategy]);
   useEffect(() => {
     let dead = false;
     setContexts([]);
     if (replay) return;
     const refresh = () =>
-      api<Context[]>(`/context?symbol=${symbol}`)
+      api<Context[]>(`/context?symbol=${symbol}${strategyQuery}`)
         .then((c) => {
           if (!dead) setContexts(c);
         })
@@ -150,11 +152,12 @@ export default function App() {
       dead = true;
       clearInterval(id);
     };
-  }, [symbol, replay]);
+  }, [symbol, replay, strategyQuery]);
   useEffect(() => {
     let dead = false;
+    setHistory([]);
     const refresh = () =>
-      api<Plan[]>(`/signals?symbol=${symbol}`)
+      api<Plan[]>(`/signals?symbol=${symbol}${strategyQuery}`)
         .then((p) => {
           if (!dead) setHistory(p);
         })
@@ -165,7 +168,7 @@ export default function App() {
       dead = true;
       clearInterval(id);
     };
-  }, [symbol]);
+  }, [symbol, strategyQuery]);
   useEffect(() => {
     if (!frozen) return;
     const abort = new AbortController();
@@ -177,6 +180,7 @@ export default function App() {
         symbol: frozen.symbol,
         timeframe: frozen.timeframe,
         source: frozen.source,
+        strategy: frozen.strategy ?? "legacy",
         bars: frozen.bars,
         index: replayIndex,
       }),
@@ -232,7 +236,8 @@ export default function App() {
       pinnedPlan?.id === selectedId &&
       pinnedPlan.symbol === symbol &&
       pinnedPlan.timeframe === timeframe &&
-      pinnedPlan.source === snapshot?.source
+      pinnedPlan.source === snapshot?.source &&
+      (pinnedPlan.strategy ?? "legacy") === strategy
         ? pinnedPlan
         : null))
     : ([...plans]
@@ -421,7 +426,7 @@ export default function App() {
     }
     try {
       const page = await api<Snapshot>(
-        `/chart?symbol=${symbol}&timeframe=${timeframe}&end=${first}`,
+        `/chart?symbol=${symbol}&timeframe=${timeframe}&end=${first}${strategyQuery}`,
       );
       if (older.current !== state) return;
       if (
@@ -446,7 +451,7 @@ export default function App() {
     void olderRevision;
     if (!snapshot) return [];
     if (replay) return snapshot.bars;
-    const key = `${symbol}:${timeframe}`;
+    const key = `${symbol}:${timeframe}:${strategy}`;
     if (older.current.key !== key) return snapshot.bars;
     return [
       ...older.current.bars.filter((b) => b.time < snapshot.bars[0]?.time),
@@ -552,6 +557,17 @@ export default function App() {
               <span>Replay</span>
             </button>
             <div className="toolbar-spacer" />
+            <select
+              aria-label="Thuật toán"
+              value={strategy}
+              disabled={replay}
+              onChange={(e) =>
+                setPref("strategy", e.target.value as Preferences["strategy"])
+              }
+            >
+              <option value="legacy">V1 · hiện tại</option>
+              <option value="retest-v2">V2 · retest thử nghiệm</option>
+            </select>
             <button
               className={`icon-button ${split ? "active" : ""}`}
               title="Hai chart đồng bộ crosshair"
@@ -590,6 +606,12 @@ export default function App() {
               )}
             </button>
           </div>
+          {strategy === "retest-v2" && (
+            <div className="replay-bar" role="status" data-testid="v2-notice">
+              V2 thử nghiệm · Retest cùng xu hướng · Vào open nến kế tiếp · Chưa
+              đạt kiểm định lợi nhuận đa khung
+            </div>
+          )}
           {replay && (
             <div className="replay-bar">
               <span className="replay-badge">
@@ -755,6 +777,7 @@ export default function App() {
               <SecondaryChart
                 ref={second}
                 symbol={symbol}
+                strategy={strategy}
                 timeframe={timeframe === "1h" ? "4h" : "1h"}
                 theme={theme}
                 layers={layers}
@@ -849,8 +872,9 @@ export default function App() {
               )}{" "}
               {tab === "research" && (
                 <ResearchPanel
-                  key={`${symbol}:${timeframe}`}
+                  key={`${symbol}:${timeframe}:${strategy}`}
                   symbol={symbol}
+                  strategy={strategy}
                   timeframe={timeframe}
                   minScore={prefs.minScore}
                   onToast={showToast}

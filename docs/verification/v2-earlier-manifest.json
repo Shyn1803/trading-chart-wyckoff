@@ -1,0 +1,77 @@
+{
+  "symbol": "XAUUSD",
+  "source": "deriv",
+  "file": "data/study/XAUUSD-15m-v2-earlier.json",
+  "sha256": "6211fff0cbfa8e89d0becdbc97027f9fbc5dea9c9d954f3c53e8c09d8c7b2fa5",
+  "bars": 5108,
+  "from_time": 1765270677,
+  "to_time": 1772462700,
+  "pages": [
+    {
+      "page": 0,
+      "returned": 577,
+      "accepted": 577,
+      "new": 577,
+      "from": 1771563297,
+      "to": 1772462700
+    },
+    {
+      "page": 1,
+      "returned": 740,
+      "accepted": 740,
+      "new": 740,
+      "from": 1770663296,
+      "to": 1771562700
+    },
+    {
+      "page": 2,
+      "returned": 577,
+      "accepted": 577,
+      "new": 577,
+      "from": 1769763295,
+      "to": 1770662700
+    },
+    {
+      "page": 3,
+      "returned": 764,
+      "accepted": 764,
+      "new": 764,
+      "from": 1768867200,
+      "to": 1769762700
+    },
+    {
+      "page": 4,
+      "returned": 548,
+      "accepted": 548,
+      "new": 548,
+      "from": 1767967199,
+      "to": 1768840200
+    },
+    {
+      "page": 5,
+      "returned": 673,
+      "accepted": 673,
+      "new": 673,
+      "from": 1767067198,
+      "to": 1767966300
+    },
+    {
+      "page": 6,
+      "returned": 464,
+      "accepted": 464,
+      "new": 464,
+      "from": 1766167197,
+      "to": 1767066300
+    },
+    {
+      "page": 7,
+      "returned": 765,
+      "accepted": 765,
+      "new": 765,
+      "from": 1765270677,
+      "to": 1766166300
+    }
+  ],
+  "gap_intervals": 57,
+  "volume": "unavailable"
+}

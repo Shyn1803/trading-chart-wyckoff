@@ -2,6 +2,7 @@ import type { Layers, SymbolCode } from "../lib/types";
 import { TIMEFRAMES } from "../lib/types";
 import { readStorage } from "../lib/api";
 export interface Preferences {
+  strategy: "legacy" | "retest-v2";
   symbol: SymbolCode;
   timeframe: string;
   theme: "dark" | "light";
@@ -13,6 +14,7 @@ export interface Preferences {
   layers: Layers;
 }
 const defaults: Preferences = {
+  strategy: "legacy",
   symbol: "BTCUSDT",
   timeframe: "15m",
   theme: "dark",
@@ -32,6 +34,8 @@ export function loadPreferences(): Preferences {
   const raw =
     readStorage<Partial<Preferences> | null>("wyckoff:preferences", null) ?? {};
   const result = { ...defaults, panel: window.innerWidth >= 700 };
+  if (raw.strategy === "legacy" || raw.strategy === "retest-v2")
+    result.strategy = raw.strategy;
   if (raw.symbol === "BTCUSDT" || raw.symbol === "XAUUSD")
     result.symbol = raw.symbol;
   if (typeof raw.timeframe === "string" && TIMEFRAMES.includes(raw.timeframe))

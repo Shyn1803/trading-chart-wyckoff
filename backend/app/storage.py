@@ -100,16 +100,14 @@ class Storage:
                     ),
                 )
 
-    def signals(self, symbol: str | None = None):
+    def signals(self, symbol: str | None = None, strategy: str | None = None):
         with self.lock:
-            query, params = (
-                (
-                    "SELECT * FROM signals WHERE symbol=? ORDER BY updated DESC LIMIT 200",
-                    (symbol,),
-                )
-                if symbol
-                else ("SELECT * FROM signals ORDER BY updated DESC LIMIT 200", ())
-            )
+            predicates, params = [], []
+            if symbol:
+                predicates.append("symbol=?"); params.append(symbol)
+            if strategy:
+                predicates.append("COALESCE(json_extract(payload,'$.strategy'),'legacy')=?"); params.append(strategy)
+            query = "SELECT * FROM signals" + (" WHERE " + " AND ".join(predicates) if predicates else "") + " ORDER BY updated DESC LIMIT 200"
             rows = self.db.execute(query, params).fetchall()
         return [
             json.loads(r["payload"])

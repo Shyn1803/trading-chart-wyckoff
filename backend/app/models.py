@@ -1,4 +1,5 @@
 import math
+from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 INTERVALS = {
@@ -39,6 +40,7 @@ class Candle(BaseModel):
 
 
 class BacktestRequest(BaseModel):
+    strategy: Literal["legacy", "retest-v2"] = "legacy"
     symbol: str = "BTCUSDT"
     timeframe: str = "15m"
     fee_bps: float = Field(default=5, ge=0, le=100)
@@ -55,6 +57,7 @@ class AlertRequest(BaseModel):
 
 
 class ReplayRequest(BaseModel):
+    strategy: Literal["legacy", "retest-v2"] = "legacy"
     symbol: str
     timeframe: str
     source: str = Field(max_length=40)

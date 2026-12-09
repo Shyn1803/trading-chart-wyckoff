@@ -42,7 +42,9 @@ export function lifecycle(p: Plan) {
       ...empty,
       title: "Chỉ theo dõi",
       action:
-        "Chưa có tín hiệu vào lệnh. Điều kiện R:R, điểm số hoặc khoảng SL chưa đạt.",
+        p.strategy === "retest-v2"
+          ? p.reason
+          : "Chưa có tín hiệu vào lệnh. Điều kiện R:R, điểm số hoặc khoảng SL chưa đạt.",
     };
   const o = p.reference_outcome;
   const result = {
@@ -107,9 +109,14 @@ export function lifecycle(p: Plan) {
     case "confirmed":
       return {
         ...result,
-        title: "Chờ giá chạm Entry",
+        title:
+          p.entry_mode === "next_open"
+            ? "Chờ open nến kế tiếp"
+            : "Chờ giá chạm Entry",
         action:
-          "Chưa vào theo giá tham chiếu. Chờ chạm Entry trước hạn; chỉ sau đó mới theo dõi TP / SL.",
+          p.entry_mode === "next_open"
+            ? "Entry dự kiến; ghi giá open nến kế tiếp khi nến đã đóng. Hủy nếu gap làm phía SL/TP, R:R sau phí hoặc chi phí/rủi ro không đạt."
+            : "Chưa vào theo giá tham chiếu. Chờ chạm Entry trước hạn; chỉ sau đó mới theo dõi TP / SL.",
       };
     case "expired":
       return {
@@ -126,7 +133,9 @@ export function lifecycle(p: Plan) {
         tone: "warning" as Tone,
         title: "Hủy trước Entry",
         action:
-          "Cấu trúc bị vô hiệu trước khi giá chạm Entry. Không có vị thế tham chiếu.",
+          p.entry_mode === "next_open"
+            ? p.reason
+            : "Cấu trúc bị vô hiệu trước khi giá chạm Entry. Không có vị thế tham chiếu.",
       };
     default:
       return {

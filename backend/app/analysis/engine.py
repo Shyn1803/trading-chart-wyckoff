@@ -26,7 +26,12 @@ def analyze(
     timeframe: str,
     source: str,
     full_history: bool = False,
+    strategy: str = "legacy",
 ) -> dict:
+    if strategy=="retest-v2":
+        from app.analysis.v2 import analyze_retest
+        return analyze_retest(bars,symbol,timeframe,source,full_history)
+    if strategy!="legacy":raise ValueError("Unsupported strategy")
     bars = [b for b in bars if b.closed]
     seconds = INTERVALS[timeframe]
     events, plans, ranges, swings = [], [], [], []

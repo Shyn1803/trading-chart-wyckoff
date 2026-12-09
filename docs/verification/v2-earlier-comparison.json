@@ -1,0 +1,943 @@
+{
+  "generated_at": "2026-12-09T09:09:16.476043+00:00",
+  "capture": {
+    "symbol": "XAUUSD",
+    "source": "deriv",
+    "file": "data/study/XAUUSD-15m-v2-earlier.json",
+    "sha256": "6211fff0cbfa8e89d0becdbc97027f9fbc5dea9c9d954f3c53e8c09d8c7b2fa5",
+    "bars": 5108,
+    "from_time": 1765270677,
+    "to_time": 1772462700,
+    "pages": [
+      {
+        "page": 0,
+        "returned": 577,
+        "accepted": 577,
+        "new": 577,
+        "from": 1771563297,
+        "to": 1772462700
+      },
+      {
+        "page": 1,
+        "returned": 740,
+        "accepted": 740,
+        "new": 740,
+        "from": 1770663296,
+        "to": 1771562700
+      },
+      {
+        "page": 2,
+        "returned": 577,
+        "accepted": 577,
+        "new": 577,
+        "from": 1769763295,
+        "to": 1770662700
+      },
+      {
+        "page": 3,
+        "returned": 764,
+        "accepted": 764,
+        "new": 764,
+        "from": 1768867200,
+        "to": 1769762700
+      },
+      {
+        "page": 4,
+        "returned": 548,
+        "accepted": 548,
+        "new": 548,
+        "from": 1767967199,
+        "to": 1768840200
+      },
+      {
+        "page": 5,
+        "returned": 673,
+        "accepted": 673,
+        "new": 673,
+        "from": 1767067198,
+        "to": 1767966300
+      },
+      {
+        "page": 6,
+        "returned": 464,
+        "accepted": 464,
+        "new": 464,
+        "from": 1766167197,
+        "to": 1767066300
+      },
+      {
+        "page": 7,
+        "returned": 765,
+        "accepted": 765,
+        "new": 765,
+        "from": 1765270677,
+        "to": 1766166300
+      }
+    ],
+    "gap_intervals": 57,
+    "volume": "unavailable"
+  },
+  "splits": [
+    [
+      "development",
+      "2026-01-01",
+      "2026-01-25"
+    ],
+    [
+      "validation",
+      "2026-01-25",
+      "2026-02-10"
+    ],
+    [
+      "final",
+      "2026-02-10",
+      "2026-03-01"
+    ]
+  ],
+  "scope": "Earlier historical panel newly evaluated after rule freeze; no tuning. No prospective profitability claim.",
+  "results": {
+    "15m": {
+      "development": {
+        "legacy": {
+          "base": {
+            "trades": 33,
+            "wins": 8,
+            "win_rate": 24.2,
+            "net_r": -17.12,
+            "expectancy": -0.519,
+            "max_drawdown_r": 18.89,
+            "profit_factor": 0.56,
+            "ambiguous": 0,
+            "ambiguous_entry": 2
+          },
+          "stress": {
+            "trades": 33,
+            "wins": 8,
+            "win_rate": 24.2,
+            "net_r": -42.47,
+            "expectancy": -1.287,
+            "max_drawdown_r": 42.47,
+            "profit_factor": 0.25,
+            "ambiguous": 0,
+            "ambiguous_entry": 2
+          },
+          "candidate_plans": 284,
+          "eligible": 52,
+          "outcomes": {
+            "ambiguous_entry": 2,
+            "cancelled": 1,
+            "sl": 21,
+            "structure_exit": 4,
+            "tp": 8
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 79,
+          "eligible": 0,
+          "outcomes": {}
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 79,
+          "eligible": 0,
+          "outcomes": {}
+        }
+      },
+      "validation": {
+        "legacy": {
+          "base": {
+            "trades": 19,
+            "wins": 1,
+            "win_rate": 5.3,
+            "net_r": -27.95,
+            "expectancy": -1.471,
+            "max_drawdown_r": 27.95,
+            "profit_factor": 0.06,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "stress": {
+            "trades": 19,
+            "wins": 1,
+            "win_rate": 5.3,
+            "net_r": -34.2,
+            "expectancy": -1.8,
+            "max_drawdown_r": 34.2,
+            "profit_factor": 0.05,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "candidate_plans": 189,
+          "eligible": 30,
+          "outcomes": {
+            "ambiguous_entry": 3,
+            "cancelled": 2,
+            "sl": 17,
+            "structure_exit": 1,
+            "tp": 1,
+            "unfilled": 1
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 5,
+            "wins": 3,
+            "win_rate": 60.0,
+            "net_r": 7.06,
+            "expectancy": 1.412,
+            "max_drawdown_r": 2.29,
+            "profit_factor": 4.08,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 5,
+            "wins": 3,
+            "win_rate": 60.0,
+            "net_r": 6.3,
+            "expectancy": 1.26,
+            "max_drawdown_r": 2.63,
+            "profit_factor": 3.4,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 56,
+          "eligible": 8,
+          "outcomes": {
+            "cancelled": 1,
+            "sl": 2,
+            "tp": 3
+          }
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 5,
+            "wins": 3,
+            "win_rate": 60.0,
+            "net_r": 7.06,
+            "expectancy": 1.412,
+            "max_drawdown_r": 2.29,
+            "profit_factor": 4.08,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 5,
+            "wins": 3,
+            "win_rate": 60.0,
+            "net_r": 6.3,
+            "expectancy": 1.26,
+            "max_drawdown_r": 2.63,
+            "profit_factor": 3.4,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 56,
+          "eligible": 8,
+          "outcomes": {
+            "cancelled": 1,
+            "sl": 2,
+            "tp": 3
+          }
+        }
+      },
+      "final": {
+        "legacy": {
+          "base": {
+            "trades": 22,
+            "wins": 4,
+            "win_rate": 18.2,
+            "net_r": -18.43,
+            "expectancy": -0.838,
+            "max_drawdown_r": 18.57,
+            "profit_factor": 0.31,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "stress": {
+            "trades": 22,
+            "wins": 4,
+            "win_rate": 18.2,
+            "net_r": -31.63,
+            "expectancy": -1.438,
+            "max_drawdown_r": 31.63,
+            "profit_factor": 0.15,
+            "ambiguous": 0,
+            "ambiguous_entry": 3
+          },
+          "candidate_plans": 190,
+          "eligible": 33,
+          "outcomes": {
+            "ambiguous_entry": 3,
+            "sl": 16,
+            "structure_exit": 2,
+            "tp": 4
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.16,
+            "expectancy": -1.164,
+            "max_drawdown_r": 1.16,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.35,
+            "expectancy": -1.352,
+            "max_drawdown_r": 1.35,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 53,
+          "eligible": 2,
+          "outcomes": {
+            "sl": 1
+          }
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.16,
+            "expectancy": -1.164,
+            "max_drawdown_r": 1.16,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.35,
+            "expectancy": -1.352,
+            "max_drawdown_r": 1.35,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 53,
+          "eligible": 2,
+          "outcomes": {
+            "sl": 1
+          }
+        }
+      }
+    },
+    "30m": {
+      "development": {
+        "legacy": {
+          "base": {
+            "trades": 12,
+            "wins": 3,
+            "win_rate": 25.0,
+            "net_r": -3.44,
+            "expectancy": -0.287,
+            "max_drawdown_r": 7.73,
+            "profit_factor": 0.74,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "stress": {
+            "trades": 12,
+            "wins": 3,
+            "win_rate": 25.0,
+            "net_r": -10.21,
+            "expectancy": -0.851,
+            "max_drawdown_r": 14.09,
+            "profit_factor": 0.45,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "candidate_plans": 135,
+          "eligible": 20,
+          "outcomes": {
+            "ambiguous_entry": 1,
+            "open": 1,
+            "sl": 8,
+            "structure_exit": 1,
+            "tp": 3
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.77,
+            "expectancy": -0.924,
+            "max_drawdown_r": 2.77,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -3.51,
+            "expectancy": -1.17,
+            "max_drawdown_r": 3.51,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 37,
+          "eligible": 3,
+          "outcomes": {
+            "sl": 2,
+            "structure_exit": 1
+          }
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -3.65,
+            "expectancy": -1.215,
+            "max_drawdown_r": 3.65,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -4.38,
+            "expectancy": -1.461,
+            "max_drawdown_r": 4.38,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 37,
+          "eligible": 3,
+          "outcomes": {
+            "sl": 3
+          }
+        }
+      },
+      "validation": {
+        "legacy": {
+          "base": {
+            "trades": 11,
+            "wins": 2,
+            "win_rate": 18.2,
+            "net_r": -9.62,
+            "expectancy": -0.875,
+            "max_drawdown_r": 11.6,
+            "profit_factor": 0.45,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "stress": {
+            "trades": 11,
+            "wins": 2,
+            "win_rate": 18.2,
+            "net_r": -13.44,
+            "expectancy": -1.222,
+            "max_drawdown_r": 13.44,
+            "profit_factor": 0.36,
+            "ambiguous": 0,
+            "ambiguous_entry": 1
+          },
+          "candidate_plans": 112,
+          "eligible": 15,
+          "outcomes": {
+            "ambiguous_entry": 1,
+            "sl": 9,
+            "structure_exit": 1,
+            "tp": 1
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 5,
+            "wins": 2,
+            "win_rate": 40.0,
+            "net_r": 4.04,
+            "expectancy": 0.808,
+            "max_drawdown_r": 2.38,
+            "profit_factor": 2.28,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 5,
+            "wins": 2,
+            "win_rate": 40.0,
+            "net_r": 3.34,
+            "expectancy": 0.668,
+            "max_drawdown_r": 2.82,
+            "profit_factor": 1.92,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 29,
+          "eligible": 9,
+          "outcomes": {
+            "sl": 2,
+            "structure_exit": 1,
+            "tp": 2
+          }
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 5,
+            "wins": 2,
+            "win_rate": 40.0,
+            "net_r": 3.75,
+            "expectancy": 0.751,
+            "max_drawdown_r": 2.38,
+            "profit_factor": 2.09,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 5,
+            "wins": 2,
+            "win_rate": 40.0,
+            "net_r": 3.05,
+            "expectancy": 0.611,
+            "max_drawdown_r": 2.82,
+            "profit_factor": 1.78,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 29,
+          "eligible": 9,
+          "outcomes": {
+            "sl": 3,
+            "tp": 2
+          }
+        }
+      },
+      "final": {
+        "legacy": {
+          "base": {
+            "trades": 7,
+            "wins": 3,
+            "win_rate": 42.9,
+            "net_r": 3.25,
+            "expectancy": 0.464,
+            "max_drawdown_r": 2.19,
+            "profit_factor": 1.79,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 7,
+            "wins": 3,
+            "win_rate": 42.9,
+            "net_r": 1.38,
+            "expectancy": 0.197,
+            "max_drawdown_r": 2.92,
+            "profit_factor": 1.26,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 91,
+          "eligible": 18,
+          "outcomes": {
+            "open": 1,
+            "sl": 2,
+            "structure_exit": 2,
+            "tp": 3
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -3.5,
+            "expectancy": -1.167,
+            "max_drawdown_r": 3.5,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -4.07,
+            "expectancy": -1.357,
+            "max_drawdown_r": 4.07,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 27,
+          "eligible": 3,
+          "outcomes": {
+            "sl": 3
+          }
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -3.5,
+            "expectancy": -1.167,
+            "max_drawdown_r": 3.5,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -4.07,
+            "expectancy": -1.357,
+            "max_drawdown_r": 4.07,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 27,
+          "eligible": 3,
+          "outcomes": {
+            "sl": 3
+          }
+        }
+      }
+    },
+    "1h": {
+      "development": {
+        "legacy": {
+          "base": {
+            "trades": 4,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -5.73,
+            "expectancy": -1.432,
+            "max_drawdown_r": 5.73,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 4,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -6.65,
+            "expectancy": -1.661,
+            "max_drawdown_r": 6.65,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 66,
+          "eligible": 8,
+          "outcomes": {
+            "sl": 4
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -0.63,
+            "expectancy": -0.629,
+            "max_drawdown_r": 0.63,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -0.87,
+            "expectancy": -0.867,
+            "max_drawdown_r": 0.87,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 15,
+          "eligible": 1,
+          "outcomes": {
+            "structure_exit": 1
+          }
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.21,
+            "expectancy": -1.208,
+            "max_drawdown_r": 1.21,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.45,
+            "expectancy": -1.446,
+            "max_drawdown_r": 1.45,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 15,
+          "eligible": 1,
+          "outcomes": {
+            "sl": 1
+          }
+        }
+      },
+      "validation": {
+        "legacy": {
+          "base": {
+            "trades": 5,
+            "wins": 3,
+            "win_rate": 60.0,
+            "net_r": 4.96,
+            "expectancy": 0.992,
+            "max_drawdown_r": 2.49,
+            "profit_factor": 2.99,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 5,
+            "wins": 3,
+            "win_rate": 60.0,
+            "net_r": 4.18,
+            "expectancy": 0.835,
+            "max_drawdown_r": 3.05,
+            "profit_factor": 2.37,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 47,
+          "eligible": 8,
+          "outcomes": {
+            "sl": 2,
+            "structure_exit": 1,
+            "tp": 2
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 3,
+            "wins": 2,
+            "win_rate": 66.7,
+            "net_r": 4.3,
+            "expectancy": 1.434,
+            "max_drawdown_r": 1.16,
+            "profit_factor": 4.72,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 3,
+            "wins": 2,
+            "win_rate": 66.7,
+            "net_r": 3.93,
+            "expectancy": 1.31,
+            "max_drawdown_r": 1.34,
+            "profit_factor": 3.94,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 11,
+          "eligible": 3,
+          "outcomes": {
+            "sl": 1,
+            "tp": 2
+          }
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 3,
+            "wins": 2,
+            "win_rate": 66.7,
+            "net_r": 4.3,
+            "expectancy": 1.434,
+            "max_drawdown_r": 1.16,
+            "profit_factor": 4.72,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 3,
+            "wins": 2,
+            "win_rate": 66.7,
+            "net_r": 3.93,
+            "expectancy": 1.31,
+            "max_drawdown_r": 1.34,
+            "profit_factor": 3.94,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 11,
+          "eligible": 3,
+          "outcomes": {
+            "sl": 1,
+            "tp": 2
+          }
+        }
+      },
+      "final": {
+        "legacy": {
+          "base": {
+            "trades": 4,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -5.07,
+            "expectancy": -1.268,
+            "max_drawdown_r": 5.07,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 2
+          },
+          "stress": {
+            "trades": 4,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -6.3,
+            "expectancy": -1.575,
+            "max_drawdown_r": 6.3,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 2
+          },
+          "candidate_plans": 36,
+          "eligible": 7,
+          "outcomes": {
+            "ambiguous_entry": 2,
+            "sl": 4
+          }
+        },
+        "v2_structure": {
+          "base": {
+            "trades": 2,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.35,
+            "expectancy": -1.174,
+            "max_drawdown_r": 2.35,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 2,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.74,
+            "expectancy": -1.372,
+            "max_drawdown_r": 2.74,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 11,
+          "eligible": 2,
+          "outcomes": {
+            "sl": 2
+          }
+        },
+        "v2_fixed": {
+          "base": {
+            "trades": 2,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.35,
+            "expectancy": -1.174,
+            "max_drawdown_r": 2.35,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "stress": {
+            "trades": 2,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.74,
+            "expectancy": -1.372,
+            "max_drawdown_r": 2.74,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0
+          },
+          "candidate_plans": 11,
+          "eligible": 2,
+          "outcomes": {
+            "sl": 2
+          }
+        }
+      }
+    }
+  },
+  "warmup": 200,
+  "excluded": [
+    "4h: inadequate prior context",
+    "1d: inadequate prior context"
+  ]
+}

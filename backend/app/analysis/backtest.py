@@ -49,7 +49,19 @@ def simulate_plan(
         if not filled:
             if b.time >= plan["expires_at"]:
                 break
-            if b.low <= entry <= b.high:
+            if plan.get("entry_mode")=="next_open":
+                actual=b.open
+                sign=1 if buy else -1
+                modeled_cost=plan.get("entry_cost_bps",fee_bps+slippage_bps)/10000
+                net_risk=abs(actual-stop)+(actual+stop)*modeled_cost
+                net_reward=(target-actual)*sign-(actual+target)*modeled_cost
+                cost_r=(actual+stop)*modeled_cost/max(abs(actual-stop),1e-12)
+                if ((actual-stop)*sign<=0 or (target-actual)*sign<=0 or net_risk<=0
+                        or net_reward/net_risk<plan.get("min_net_rr",1.5) or cost_r>plan.get("max_cost_risk",float("inf"))):
+                    return {"outcome":"cancelled","r":0,"entry_time":None,"exit_time":b.time,"cancel_reason":"Next-open gap fails stop/target/netRR/cost gate"}
+                entry=actual;risk=abs(entry-stop)
+                filled,entry_time=True,b.time;newly_filled=True
+            elif b.low <= entry <= b.high:
                 filled, entry_time = True, b.time
                 newly_filled = True
             else:
@@ -96,6 +108,7 @@ def simulate_plan(
         "r": 0,
         "entry_time": entry_time,
         "exit_time": None,
+        **({"entry_price":entry} if filled else {}),
     })
 
 
@@ -121,7 +134,7 @@ def run_backtest(
             "id": p["id"],
             "setup": p["setup"],
             "direction": p["direction"],
-            "entry": p["entry"],
+            "entry": result.get("entry_price",p["entry"]),
             "stop": p["stop"],
             "target": p["targets"][0],
             "score": p["score"],
@@ -166,7 +179,9 @@ def run_backtest(
             "Mô phỏng TP1 / SL hoặc thoát cấu trúc, một vị thế tham chiếu tại một thời điểm",
             "Một kế hoạch chờ hoặc đang mở từ lúc xác nhận; kế hoạch khác bị bỏ qua trong thời gian đó",
             "Entry và SL/TP cùng nến với open khác Entry: không xác định thứ tự, loại khỏi chỉ số hiệu quả",
-            "Không vào trước nến kế tiếp; giá phải giao mức Entry tham chiếu, hết hạn sau 12 nến",
+            ("V2 vào open nến tiếp theo; kiểm tra lại phía SL/TP, R:R sau phí và chi phí/rủi ro; hết hạn sau 3 nến"
+             if any(p.get("entry_mode") == "next_open" for p in plans) else
+             "Không vào trước nến kế tiếp; giá phải giao mức Entry tham chiếu, hết hạn sau 12 nến"),
             "Gap xuyên SL sau khi vào: dùng giá mở cửa xấu hơn; cấu trúc vỡ trước Entry: hủy kế hoạch",
             "SL và TP cùng nến: không rõ thứ tự, tính SL trước",
             "Phí và trượt giá tính hai chiều; báo cáo tổng là trong mẫu, xem holdout/walk-forward riêng",
