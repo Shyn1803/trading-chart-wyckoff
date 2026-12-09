@@ -41,7 +41,7 @@ Files: app/styles.css, chart/theme.ts, chart/WyckoffOverlay.ts, e2e/lifecycle.sp
 - [x] Increase neutral contrast, small text and candle/axis clarity; make event badges theme-aware.
 - [x] Test dark/light contrast, mobile, selected marker interaction and screenshots.
 - [x] Run backend suite, frontend build, full Playwright suite against rebuilt Docker; inspect screenshots.
-- [ ] Publish reviewed changes and confirm GitHub CI (all local verification complete).
+- [x] Publish reviewed changes and confirm GitHub CI (all local verification complete).
 
 ### Task 3: User follow-up on vertical pan and plan termination
 

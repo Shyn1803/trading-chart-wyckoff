@@ -18,6 +18,7 @@ Verified 2026-12-09 07:20 UTC against Docker at http://localhost:4180.
 - Frontend production build and Docker rebuild/up passed. Vite's existing large-bundle advisory remains.
 - Manually inspected updated real BTC/light-market screenshots and the deterministic finite-bracket illustration. `lifecycle-*` screenshots use fixtures; other market screenshots use actual feeds.
 - Machine receipts: `playwright-results.json`, `pytest.xml`; screenshots under `docs/screenshots`.
+- Published code: `8a556f64a5572939420cf8ebde78fa74d344989866e91102a5beae959ebaea88`. GitHub CI backend, frontend and Docker jobs all passed: https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48251386140. Final evidence-only documentation is published with `[skip ci]`.
 
 ## Independent reviews and fixes
 
