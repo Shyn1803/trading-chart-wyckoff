@@ -21,6 +21,7 @@ Delivery target: personal Gold/BTC analysis terminal on OpenAlgo Charts, package
 | Frontend production build | `frontend-build.txt`; build completed, npm runtime dependency audit reports 0 vulnerabilities. Large-chunk message is an advisory |
 | Review and documented limits | Independent baseline review plus regression-driven fixes in `docs/review.md`; algorithm and sources documented in README and `docs/algorithm.md` |
 | GitHub publication | Remote branch/SHA verification is recorded in the final delivery message and `docs/progress.md` after push |
+| GitHub CI | Backend tests, frontend production build and Docker build all passed: https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48241003329 |
 
 ## Evidence boundaries
 

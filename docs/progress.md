@@ -39,3 +39,10 @@ User authorizes implementation, Docker execution, Playwright verification and pu
 - Git metadata migration: remote advertised SHA-256 while local started SHA-1. Exported/imported the three-commit graph into SHA-256, preserving files, messages and authors; original metadata backed up under ignored `.superpowers/`. Baseline hashes were updated in review notes. No source files changed during conversion.
 - GitHub default branch confirmed as main; Actions workflow started at https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48240805803.
 - Final documentation-only commit records completion and reviewed limits. Local services remain running on port 4180.
+
+## Publication acceptance
+
+- GitHub Actions passed all three jobs (backend, frontend, Docker) for commit `b08bb4d9cf45f4c3c63e9e2bba7a3739abc7bfae343cd1858225d0c3799af066`: https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48241003329.
+- Earlier workflow runs failed during checkout because the remote uses SHA-256. Setting `GIT_DEFAULT_HASH=sha256` and fetching the named ref resolved checkout; application checks then passed.
+- Final live deployment verification at 2026-12-09 06:31 UTC reconfirmed both Binance BTC and Deriv Gold WebSocket feeds, healthy API and disabled execution. Updated receipt: `docs/verification/deployment.json`.
+- Implementation and acceptance completed within the three-hour window. Final evidence-only publication uses `[skip ci]`; executable code and workflow are the same as the successful run above.
