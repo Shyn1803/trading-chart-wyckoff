@@ -3,11 +3,16 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+env:
+  # This user-owned repository advertises SHA-256 over Git transport.
+  GIT_DEFAULT_HASH: sha256
 jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -22,6 +27,8 @@ jobs:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -33,5 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - run: docker compose config --quiet
       - run: docker compose build
