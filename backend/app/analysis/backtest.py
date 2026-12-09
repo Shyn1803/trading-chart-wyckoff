@@ -1,6 +1,7 @@
 """Reference-price simulation, next-bar entries, no claims of actual fills."""
 
-from app.models import Candle
+from app.models import Candle, INTERVALS
+from app.analysis.exits import after_entry
 
 
 def simulate_plan(
@@ -12,6 +13,35 @@ def simulate_plan(
     buy = plan["direction"] == "BUY"
     entry, stop, target = plan["entry"], plan["stop"], plan["targets"][0]
     risk = abs(entry - stop)
+    signals = sorted(plan.get("exit_signals", []), key=lambda s: (s["confirmed_at"], s["event_id"]))
+    seconds = INTERVALS.get(plan.get("timeframe", "1m"), 60)
+
+    def finish(result):
+        if entry_time is not None:
+            cutoff = result.get("exit_time")
+            if cutoff is None:
+                cutoff = eligible[-1].time + seconds if eligible else 0
+            warnings = []
+            for s in signals:
+                if s["time"] < entry_time or s["confirmed_at"] <= entry_time or s["confirmed_at"] > cutoff:
+                    continue
+                if not after_entry(s, entry_time):
+                    s = s | {"action": "warn", "confirming_ids": [s["event_id"]],
+                             "supporting_time": None,
+                             "reason": f"{s['kind']} ngược hướng; sự kiện hỗ trợ có trước Entry, chưa đủ điều kiện thoát"}
+                warnings.append(s)
+            if warnings:
+                result["warning_signal"] = next((s for s in warnings if s["action"] == "exit"), warnings[-1])
+        return result
+
+    def resolved(outcome, exit_price, exit_time, signal=None):
+        gross = (exit_price - entry) * (1 if buy else -1) / risk
+        costs = (entry + exit_price) * (fee_bps + slippage_bps) / 10000 / risk
+        result = dict(outcome=outcome, r=round(gross-costs, 4), entry_time=entry_time,
+                      exit_time=exit_time, entry_price=entry, exit_price=exit_price)
+        if signal:
+            result["exit_signal"] = signal
+        return finish(result)
     if risk <= 0:
         return {"outcome": "unfilled", "r": 0, "entry_time": None, "exit_time": None}
     for b in eligible:
@@ -33,38 +63,40 @@ def simulate_plan(
                 continue
         sl = b.low <= stop if buy else b.high >= stop
         tp = b.high >= target if buy else b.low <= target
+        if not newly_filled:
+            open_sl = b.open <= stop if buy else b.open >= stop
+            open_tp = b.open >= target if buy else b.open <= target
+            if open_sl:
+                return resolved("sl", min(stop, b.open) if buy else max(stop, b.open), b.time)
+            if open_tp:
+                return resolved("tp", target, b.time)
+            decision = next((s for s in signals if s["action"] == "exit"
+                             and after_entry(s, entry_time) and s["confirmed_at"] <= b.time), None)
+            if decision:
+                return resolved("structure_exit", b.open, b.time, decision)
         if newly_filled and b.open != entry and (sl or tp):
             # OHLC cannot tell whether the extreme preceded the first entry touch.
             # Exclude this unknowable fill path from performance metrics.
-            return {
+            return finish({
                 "outcome": "ambiguous_entry",
                 "r": 0,
                 "entry_time": entry_time,
                 "exit_time": b.time,
                 "entry_price": entry,
                 "exit_price": None,
-            }
+            })
         if sl or tp:
             outcome = "ambiguous" if sl and tp else "sl" if sl else "tp"
             exit_price = (
                 (min(stop, b.open) if buy else max(stop, b.open)) if sl else target
             )
-            gross = (exit_price - entry) * (1 if buy else -1) / risk
-            costs = (entry + exit_price) * (fee_bps + slippage_bps) / 10000 / risk
-            return {
-                "outcome": outcome,
-                "r": round(gross - costs, 4),
-                "entry_time": entry_time,
-                "exit_time": b.time,
-                "entry_price": entry,
-                "exit_price": exit_price,
-            }
-    return {
+            return resolved(outcome, exit_price, b.time)
+    return finish({
         "outcome": "open" if filled else "unfilled",
         "r": 0,
         "entry_time": entry_time,
         "exit_time": None,
-    }
+    })
 
 
 def run_backtest(
@@ -104,12 +136,12 @@ def run_backtest(
             busy_until = 2**62
         else:
             busy_until = p["expires_at"]
-        if result["outcome"] in ("tp", "sl", "ambiguous"):
+        if result["outcome"] in ("tp", "sl", "ambiguous", "structure_exit"):
             total += result["r"]
             peak = max(peak, total)
             drawdown = max(drawdown, peak - total)
             equity.append({"index": len(equity), "r": round(total, 4)})
-    closed = [t for t in trades if t["outcome"] in ("tp", "sl", "ambiguous")]
+    closed = [t for t in trades if t["outcome"] in ("tp", "sl", "ambiguous", "structure_exit")]
     wins = [t for t in closed if t["r"] > 0]
     losses = [t for t in closed if t["r"] <= 0]
     loss_sum = abs(sum(t["r"] for t in losses))
@@ -130,7 +162,8 @@ def run_backtest(
             "ambiguous_entry": sum(t["outcome"] == "ambiguous_entry" for t in trades),
         },
         "assumptions": [
-            "Chỉ mô phỏng TP1, một vị thế tham chiếu tại một thời điểm",
+            "Thoát cấu trúc thử nghiệm: cặp ngược hướng sau Entry, xác nhận nến đóng, thoát tại open nến tiếp theo; gap SL/TP tại open ưu tiên trước",
+            "Mô phỏng TP1 / SL hoặc thoát cấu trúc, một vị thế tham chiếu tại một thời điểm",
             "Một kế hoạch chờ hoặc đang mở từ lúc xác nhận; kế hoạch khác bị bỏ qua trong thời gian đó",
             "Entry và SL/TP cùng nến với open khác Entry: không xác định thứ tự, loại khỏi chỉ số hiệu quả",
             "Không vào trước nến kế tiếp; giá phải giao mức Entry tham chiếu, hết hạn sau 12 nến",

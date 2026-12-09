@@ -4,25 +4,27 @@ export const chartTheme = (theme: "dark" | "light") =>
   theme === "dark"
     ? {
         ...darkTheme,
-        background: "#0c1118",
-        grid: "#263342",
-        axisText: "#b9c7d9",
+        background: "#131722",
+        grid: "#242833",
+        axisText: "#b2b5be",
         axisFontSize: 12,
-        axisLine: "#3b4b60",
-        upColor: "#58e0b0",
-        downColor: "#ff8397",
-        wickUpColor: "#58e0b0",
-        wickDownColor: "#ff8397",
+        axisLine: "#2a2e39",
+        upColor: "#089981",
+        downColor: "#f23645",
+        wickUpColor: "#089981",
+        wickDownColor: "#f23645",
         lineColor: "#8abfff",
       }
     : {
         ...lightTheme,
+        background: "#ffffff",
+        grid: "#edf0f5",
         axisText: "#425369",
         axisFontSize: 12,
-        upColor: "#087456",
-        downColor: "#bb2647",
-        wickUpColor: "#087456",
-        wickDownColor: "#bb2647",
+        upColor: "#089981",
+        downColor: "#f23645",
+        wickUpColor: "#089981",
+        wickDownColor: "#f23645",
       };
 
 export const overlayPalette = (theme: "dark" | "light") =>
@@ -33,7 +35,7 @@ export const overlayPalette = (theme: "dark" | "light") =>
         loss: "#ff9baa",
         warning: "#f6ce83",
         neutral: "#bfccdd",
-        surface: "#101b29",
+        surface: "#1e222d",
         ink: "#f2f6fc",
         bullBg: "#123c32",
         bearBg: "#472430",

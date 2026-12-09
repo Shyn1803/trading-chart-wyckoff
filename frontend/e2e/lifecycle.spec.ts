@@ -37,14 +37,8 @@ async function terminal(
       maxWidth,
     ) {
       if (
-        [
-          "BUY",
-          "SELL",
-          "CHỐT TP1",
-          "CẮT SL",
-          "THỨ TỰ ?",
-          "ENTRY / THOÁT ?",
-        ].includes(text)
+        ["B", "S", "XL", "XS", "W", "TP1", "SL", "?", "?"].includes(text) &&
+        this.font.includes("600 11px")
       ) {
         const r = this.canvas.getBoundingClientRect();
         const pt = this.getTransform().transformPoint({ x, y });
@@ -217,21 +211,101 @@ async function terminal(
   return plans;
 }
 
+test("structure warnings and compact XL/XS exits retain evidence and bounded windows", async ({
+  page,
+}) => {
+  let send!: (plans: Plan[]) => void;
+  const plans = await terminal(page, false, (update) => (send = update));
+  await page.getByTestId("signal-row").nth(2).click();
+  const open = plans[3];
+  const warning = {
+    event_id: "ut",
+    kind: "UTAD",
+    time: open.confirmed_at + 1800,
+    confirmed_at: open.confirmed_at + 2700,
+    action: "warn" as const,
+    reason: "UTAD ngược hướng; chưa đủ cặp xác nhận để thoát",
+    confirming_ids: ["ut"],
+  };
+  const warned = {
+    ...open,
+    exit_policy: "structure-v1",
+    reference_outcome: {
+      ...open.reference_outcome!,
+      warning_signal: warning,
+    },
+  };
+  send(plans.map((p) => (p.id === open.id ? warned : p)));
+  await expect(page.getByTestId("plan-lifecycle")).toContainText(
+    "Đang mở · cảnh báo cấu trúc",
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.tradePaints.some((p) => p.text === "W")),
+    )
+    .toBe(true);
+  const exit = {
+    ...warning,
+    action: "exit" as const,
+    kind: "SOW",
+    event_id: "sow",
+    time: open.confirmed_at + 3600,
+    confirmed_at: open.confirmed_at + 4500,
+    reason: "UTAD → SOW ngược hướng, xác nhận trên nến đóng",
+    confirming_ids: ["ut", "sow"],
+  };
+  const closed: Plan = {
+    ...warned,
+    status: "structure_exit",
+    reference_outcome: {
+      ...warned.reference_outcome!,
+      outcome: "structure_exit",
+      exit_time: exit.confirmed_at,
+      exit_price: 101,
+      warning_signal: exit,
+      exit_signal: exit,
+    },
+  };
+  send(plans.map((p) => (p.id === open.id ? closed : p)));
+  await expect(page.getByTestId("plan-lifecycle")).toContainText(
+    "Đã thoát sớm · cấu trúc ngược",
+  );
+  await expect(page.getByTestId("plan-lifecycle")).toContainText("UTAD → SOW");
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.tradePaints.some((p) => p.text === "XL")),
+    )
+    .toBe(true);
+  await page.screenshot({ path: "../docs/screenshots/structure-exit.png" });
+  send(
+    plans.map((p) =>
+      p.id === open.id ? { ...closed, direction: "SHORT" } : p,
+    ),
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.tradePaints.some((p) => p.text === "XS")),
+    )
+    .toBe(true);
+});
+
 test("vertical plot dragging moves prices and closed risk zones end at the exit candle", async ({
   page,
 }) => {
   await terminal(page);
   await page.getByTestId("signal-row").nth(4).click();
   await expect(page.getByTestId("plan-lifecycle")).toContainText("Đã cắt SL");
-  const sl = await page.evaluate(() =>
-    window.tradePaints.filter((p) => p.text === "CẮT SL" && p.x < 740).at(-1)!,
+  const sl = await page.evaluate(
+    () =>
+      window.tradePaints
+        .filter((p) => p.text === "SL")
+        .slice(-2)
+        .sort((a, b) => b.x - a.x)[0],
   );
   await expect
     .poll(() => page.evaluate(() => window.planRects.at(-1)?.right))
     .toBeLessThan(sl.x + 100);
-  const before = await page.evaluate(() =>
-    window.tradePaints.filter((p) => p.text === "CẮT SL" && p.x < 740).at(-1)!,
-  );
+  const before = sl;
   const plot = await page.getByTestId("primary-chart").boundingBox();
   await page.mouse.move(
     plot!.x + plot!.width * 0.35,
@@ -248,7 +322,7 @@ test("vertical plot dragging moves prices and closed risk zones end at the exit 
     .poll(() =>
       page.evaluate((old) => {
         const p = window.tradePaints
-          .filter((p) => p.text === "CẮT SL" && p.x < 740)
+          .filter((p) => p.text === "SL" && Math.abs(p.x - old.x) < 80)
           .at(-1)!;
         return Math.abs(p.y - old.y);
       }, before),
@@ -286,7 +360,7 @@ test("streamed early SL terminates an already displayed open plan before expiry"
   const sl = await page.evaluate(
     () =>
       window.tradePaints
-        .filter((p) => p.text === "CẮT SL")
+        .filter((p) => p.text === "SL")
         .sort((a, b) => b.x - a.x)[0],
   );
   await expect
@@ -313,9 +387,7 @@ test("uncertain entry and cancellation never fabricate a priced trade exit", asy
   ).toBeVisible();
   await expect
     .poll(() =>
-      page.evaluate(() =>
-        window.tradePaints.some((p) => p.text === "ENTRY / THOÁT ?"),
-      ),
+      page.evaluate(() => window.tradePaints.some((p) => p.text === "?")),
     )
     .toBe(true);
   await rows.nth(1).click();
@@ -468,14 +540,12 @@ test("canvas exit markers select their historical plan and manual drafts do not 
   await expect
     .poll(() =>
       page.evaluate(() =>
-        window.tradePaints.some((p) => p.text === "CHỐT TP1" && p.x < 740),
+        window.tradePaints.some((p) => p.text === "TP1" && p.x < 740),
       ),
     )
     .toBe(true);
   const marker = await page.evaluate(() =>
-    window.tradePaints
-      .filter((p) => p.text === "CHỐT TP1" && p.x < 740)
-      .at(-1)!,
+    window.tradePaints.filter((p) => p.text === "TP1" && p.x < 740).at(-1)!,
   );
   await page.mouse.click(marker.x, marker.y);
   await expect(page.getByTestId("plan-lifecycle")).toContainText("Đã chốt TP1");

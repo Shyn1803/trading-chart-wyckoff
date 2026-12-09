@@ -202,8 +202,11 @@ export function AnalysisPanel({
             </div>
             <p className="plan-reason">{plan.reason}</p>
             <p className="muted tiny">
-              Chính sách tham chiếu: thoát toàn bộ tại TP1 hoặc SL. TP2 / TP3 là
-              phương án mở rộng, không được tính là các lần chốt tiếp theo.
+              {plan.exit_policy
+                ? "Chính sách tham chiếu: TP1 / SL hoặc thoát sớm khi cặp cấu trúc ngược được xác nhận."
+                : "Chính sách gốc: chốt toàn bộ tại TP1 hoặc SL."}{" "}
+              TP2 / TP3 là phương án mở rộng, không được tính là các lần chốt
+              tiếp theo.
             </p>
             {plan.direction === "SHORT" && snapshot?.symbol === "BTCUSDT" && (
               <p className="muted tiny">
@@ -339,6 +342,14 @@ export function AnalysisPanel({
             {snapshot?.transport ?? "Đang kết nối"} ·{" "}
             {snapshot?.latency_ms ?? "—"} ms
           </small>
+        </p>
+      </section>
+      <section className="chart-legend-section">
+        <p className="muted small">
+          <b>Chú giải trên chart</b>B: vào Buy · S: vào Sell/Short · XL: thoát
+          Buy · XS: thoát Sell · W: cảnh báo · E: Entry · TP1/SL: chốt/cắt · ?:
+          chưa rõ thứ tự. SP: Spring · T: Test. REF: tham chiếu · H: lịch sử ·
+          SIM: chỉnh tay · EXT: mục tiêu mở rộng.
         </p>
       </section>
     </aside>

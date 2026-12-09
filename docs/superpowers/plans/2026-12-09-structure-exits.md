@@ -29,15 +29,15 @@
 
 Files: backend/app/analysis/exits.py, engine.py, backtest.py, backend/tests/test_structure_exits.py.
 
-- [ ] Write and observe failing behavioral tests for the new policy and simulator outcome.
-- [ ] Implement candidates, warnings, next-open exits, engine version/status and research metrics.
-- [ ] Run full backend suite and independent review.
+- [x] Write and observe failing behavioral tests for the new policy and simulator outcome.
+- [x] Implement candidates, warnings, next-open exits, engine version/status and research metrics.
+- [x] Run full backend suite and independent review.
 
 ### Task 2: Chart vocabulary and palette
 
 Files: frontend/src/lib/types.ts, planLifecycle.ts, chart/theme.ts, ChartPane.tsx, TradeOverlay.ts, WyckoffOverlay.ts, features/PlanLifecycle.tsx, AnalysisPanel.tsx, ResearchPanel.tsx, app/styles.css, App.tsx, frontend/e2e.
 
-- [ ] Present W and XL/XS with reasons/timing, bounded zones and concise legend.
-- [ ] Apply researched candle colors and restrained grid with contrast-preserving annotation text.
-- [ ] Verify deterministic warning/exit fixtures, compact canvas hit tests, contrast and existing flows against rebuilt Docker.
-- [ ] Review screenshots/diff, fix material findings, document boundaries, commit/push and confirm CI.
+- [x] Present W and XL/XS with reasons/timing, bounded zones and concise legend.
+- [x] Apply researched candle colors and restrained grid with contrast-preserving annotation text.
+- [x] Verify deterministic warning/exit fixtures, compact canvas hit tests, contrast and existing flows against rebuilt Docker.
+- [x] Review screenshots/diff, fix material findings, document boundaries, commit/push and confirm CI.

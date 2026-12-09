@@ -1,12 +1,12 @@
 {
-  "verified_at": "2026-12-09T06:31:47.204769+00:00",
+  "verified_at": "2026-12-09T07:44:21.448502+00:00",
   "url": "http://localhost:4180",
   "health": {
     "status": "ok",
     "version": "1.0.0",
-    "engine": "wyckoff-rules/1.1.0",
+    "engine": "wyckoff-rules/1.2.0",
     "execution_enabled": false,
-    "time": 1796797900
+    "time": 1796802255
   },
   "markets": {
     "BTCUSDT": {
@@ -14,8 +14,8 @@
       "status": "live",
       "transport": "WebSocket · Binance kline",
       "volume_type": "exchange",
-      "received_at": 1796797906,
-      "latency_ms": 0,
+      "received_at": 1796802260,
+      "latency_ms": 31,
       "bars": 1000,
       "events": 120,
       "plans": 80
@@ -25,9 +25,9 @@
       "status": "live",
       "transport": "WebSocket · Deriv OHLC",
       "volume_type": "unavailable",
-      "received_at": 1796797906,
-      "latency_ms": 0,
-      "bars": 663,
+      "received_at": 1796802261,
+      "latency_ms": 277,
+      "bars": 667,
       "events": 120,
       "plans": 80
     }

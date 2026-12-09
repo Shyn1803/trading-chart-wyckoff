@@ -714,10 +714,10 @@ export default function App() {
                 className="trade-legend"
                 aria-label="Chú giải điểm vào thoát"
               >
-                <span className="tone-entry">▲ BUY / SELL: vào</span>
-                <span className="tone-profit">◆ TP1: chốt</span>
-                <span className="tone-loss">◆ SL: cắt</span>
-                <span className="tone-warning">?: thứ tự chưa rõ</span>
+                <span className="tone-entry">▲ B / S</span>
+                <span className="tone-profit">◆ TP1</span>
+                <span className="tone-loss">◆ SL</span>
+                <span className="tone-warning">XL / XS · W · ?</span>
                 <span data-testid="trade-marker-count">
                   {tradeMarkers(displayMarkerPlans).length} điểm tham chiếu
                 </span>

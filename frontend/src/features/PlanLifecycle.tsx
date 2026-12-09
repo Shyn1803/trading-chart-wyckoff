@@ -18,6 +18,28 @@ export function PlanLifecycle({
     >
       <strong>{l.title}</strong>
       <p>{l.action}</p>
+      {!plan.manual &&
+        plan.eligible &&
+        plan.reference_outcome?.warning_signal && (
+          <div className="structure-warning">
+            <b>W · {plan.reference_outcome.warning_signal.kind}</b>
+            <span>{plan.reference_outcome.warning_signal.reason}</span>
+            <small>
+              Xác nhận{" "}
+              {date(plan.reference_outcome.warning_signal.confirmed_at)} · quy
+              tắc thử nghiệm
+            </small>
+            <button
+              className="text-button"
+              onClick={() =>
+                onFocus(plan.reference_outcome!.warning_signal!.time)
+              }
+            >
+              <Crosshair size={13} />
+              Xem nến cảnh báo
+            </button>
+          </div>
+        )}
       <ol className="lifecycle-timeline">
         <li>
           <span>Xác nhận setup</span>

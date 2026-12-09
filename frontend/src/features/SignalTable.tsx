@@ -35,6 +35,9 @@ export function SignalTable({
         "reference_outcome",
         "cancelled_at",
         "uncertain_bar_at",
+        "exit_reason",
+        "exit_event_ids",
+        "exit_decision_at",
       ],
       ...plans.map((p) => [
         p.symbol,
@@ -63,13 +66,40 @@ export function SignalTable({
         lifecycle(p).uncertainTime
           ? new Date(lifecycle(p).uncertainTime! * 1000).toISOString()
           : "",
+        !p.manual && p.eligible
+          ? (p.reference_outcome?.exit_signal?.reason ?? "")
+          : "",
+        !p.manual && p.eligible
+          ? (p.reference_outcome?.exit_signal?.confirming_ids.join("|") ?? "")
+          : "",
+        !p.manual && p.eligible && p.reference_outcome?.exit_signal
+          ? new Date(
+              p.reference_outcome.exit_signal.confirmed_at * 1000,
+            ).toISOString()
+          : "",
       ]),
     ];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
-      new Blob([rows.map((r) => r.join(",")).join("\n")], {
-        type: "text/csv;charset=utf-8",
-      }),
+      new Blob(
+        [
+          rows
+            .map((r) =>
+              r
+                .map((v) => {
+                  const s = String(v);
+                  return /[",\n\r]/.test(s)
+                    ? `"${s.replaceAll('"', '""')}"`
+                    : s;
+                })
+                .join(","),
+            )
+            .join("\n"),
+        ],
+        {
+          type: "text/csv;charset=utf-8",
+        },
+      ),
     );
     a.download = "wyckoff-signals.csv";
     a.click();
@@ -81,7 +111,7 @@ export function SignalTable({
         <span>
           {history
             ? "Lịch sử được lưu bền vững · bản gốc và thay đổi trạng thái"
-            : "Chọn dòng để xem điểm vào / thoát trên chart · TP1 = chốt toàn bộ · UTC+7"}
+            : "B/S: vào · XL/XS: thoát sớm · W: cảnh báo · TP1/SL: chốt/cắt · UTC+7"}
         </span>
         <button
           className="text-button"

@@ -104,7 +104,7 @@ export class PlanWindow implements IPrimitive {
     );
     if (ended) {
       const levels = [
-        { value: p.entry, name: "ENTRY", color: palette.entry },
+        { value: p.entry, name: "E", color: palette.entry },
         { value: p.stop, name: "SL", color: palette.loss },
         ...p.targets.map((value, i) => ({
           value,

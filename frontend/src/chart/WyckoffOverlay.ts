@@ -124,7 +124,10 @@ export class WyckoffOverlay implements IPrimitive {
           continue;
         labelY = Math.max(14, Math.min(h - 14, labelY));
         occupied.push({ x: px, y: labelY });
-        const text = event.kind,
+        const text =
+            ({ Spring: "SP", Test: "T" } as Record<string, string>)[
+              event.kind
+            ] ?? event.kind,
           width = ctx.measureText(text).width + 14,
           left = px - width / 2;
         ctx.strokeStyle = color;

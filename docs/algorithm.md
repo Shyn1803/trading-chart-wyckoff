@@ -1,6 +1,14 @@
 # Quy tắc phân tích có thể tái lập
 
-Phiên bản hiện tại: `wyckoff-rules/1.1.0`. Đây là bộ heuristic để nghiên cứu cấu trúc giá/volume, không mô phỏng toàn bộ phán đoán chủ quan của một chuyên gia Wyckoff.
+Phiên bản hiện tại: `wyckoff-rules/1.2.0`. Đây là bộ heuristic để nghiên cứu cấu trúc giá/volume, không mô phỏng toàn bộ phán đoán chủ quan của một chuyên gia Wyckoff.
+
+## Thoát sớm theo cấu trúc (thử nghiệm)
+
+- Sự kiện ngược hướng điểm >=65 sau Entry tạo W: BUY theo dõi UT/UTAD/SOW/LPSY, SHORT theo dõi Spring/SOS/LPS.
+- BUY gợi ý XL khi UT/UTAD rồi SOW trong tối đa 12 độ dài timeframe, hoặc SOW rồi LPSY liên kết đúng parent. SHORT gợi ý XS với Spring rồi SOS, hoặc SOS rồi LPS đúng parent. Cả hai sự kiện phải xảy ra sau Entry; bằng chứng trước Entry chỉ cho phép hạ xuống cảnh báo, không xác nhận thoát.
+- Khi hai sự kiện cùng đóng nến, bằng chứng đủ điều kiện thoát có ưu tiên hiển thị hơn cảnh báo đơn lẻ. Quyết định có timestamp xác nhận; giá thoát lấy open của nến khả dụng kế tiếp đã đóng. Gap tại open vượt SL/TP ưu tiên trước; nếu open chưa chạm SL/TP thì thoát cấu trúc tại open trước các cực trị intrabar.
+- Engine live, replay và research dùng cùng simulator; structure_exit tham gia R sau phí, equity, thống kê và giải phóng slot. Không dời SL động hoặc chốt từng phần. Vùng kế hoạch kết thúc tại nến thoát mới. Kế hoạch cũ chưa có exit_policy giữ kết quả chính sách cũ.
+- Nhãn chart: B/S vào; XL/XS thoát sớm; W cảnh báo; TP1/SL chốt/cắt; ? thứ tự chưa rõ; E Entry; SP Spring; T Test. Đọc panel để xem đầy đủ bằng chứng và giá/giờ.
 
 ## Thời gian và tính nhân quả
 
@@ -46,7 +54,7 @@ Pha A/B/C/D và bias đa khung là diễn giải quy tắc từ các sự kiện
 - Chờ vào tối đa 12 độ dài timeframe theo thời gian UTC sau xác nhận, kể cả giờ nghỉ thị trường; UI hiển thị timestamp hết hạn. Nếu cấu trúc vỡ trước khi Entry giao dịch thì hủy. Dữ liệu stale/delayed/unavailable chặn trạng thái tín hiệu mới.
 - Kéo đường giá chỉ tạo bản chỉnh tay trong browser; không sửa kết quả nghiên cứu hoặc kế hoạch gốc.
 - Vòng đời trên chart đánh giá từng kế hoạch đủ điều kiện độc lập, nên có thể có nhiều kịch bản đang mở/ngược hướng đồng thời. Backtest danh mục bên dưới áp dụng một kế hoạch tại một thời điểm. Nhãn BUY/SELL và TP1/SL là các điểm chạm tham chiếu từ nến đã đóng, không phải fill thực.
-- UI chốt toàn bộ tại TP1 trong mô phỏng, TP2/TP3 là các phương án mở rộng. `ambiguous_entry` chỉ hiện chú thích tại thời gian nến, không đặt điểm thoát ở một giá suy đoán. Hủy trước Entry có timestamp hủy riêng, không có thời gian thoát giao dịch.
+- UI thoát toàn bộ tại TP1/SL hoặc cấu trúc ngược trong mô phỏng, TP2/TP3 là các phương án mở rộng. `ambiguous_entry` chỉ hiện chú thích tại thời gian nến, không đặt điểm thoát ở một giá suy đoán. Hủy trước Entry có timestamp hủy riêng, không có thời gian thoát giao dịch.
 - Vùng lịch sử kết thúc ở mép phải cột nến chứa `reference_outcome.exit_time`, không ở `expires_at`. Hết hạn chỉ chặn một Entry chưa xảy ra, không trì hoãn thoát TP/SL và không đóng một kế hoạch đã vào. Các đoạn giá đóng không có nhãn kéo tới trục giá hiện tại; chỉ tham gia auto-fit khi khoảng thời gian của chúng đang được xem.
 - BTC Spot không cung cấp short: các nhãn SHORT là kịch bản phân tích giảm, không tuyên bố có thể thực thi trên tài khoản Spot.
 

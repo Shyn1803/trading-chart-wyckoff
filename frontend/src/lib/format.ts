@@ -23,6 +23,7 @@ export const date = (n: number, full = false) =>
   });
 export const statusLabel: Record<string, string> = {
   manual: "Kịch bản chỉnh tay",
+  structure_exit: "Đã thoát cấu trúc",
   ambiguous_entry: "Không rõ thứ tự Entry",
   cancelled: "Vô hiệu trước Entry",
   confirmed: "Đã xác nhận",

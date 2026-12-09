@@ -185,6 +185,7 @@ export function ResearchPanel({
                           (
                             {
                               tp: "Chạm TP1",
+                              structure_exit: "Thoát cấu trúc",
                               sl: "Chạm SL",
                               ambiguous: "Không rõ thứ tự",
                               open: "Đang mở",

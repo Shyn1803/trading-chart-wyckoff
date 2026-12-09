@@ -90,7 +90,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
           const ctx = canvas.getContext("2d")!;
           ctx.scale(2, 2);
           ctx.fillStyle =
-            latest.current.theme === "dark" ? "#0c1118" : "#f6f8fa";
+            latest.current.theme === "dark" ? "#131722" : "#ffffff";
           ctx.fillRect(0, 0, rect.width, rect.height);
           for (const c of canvases) {
             const r = c.getBoundingClientRect();
@@ -324,9 +324,9 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         const p = props.plan;
         const palette = overlayPalette(props.theme);
         const stateLabel = p.manual
-          ? "Chỉnh tay"
+          ? "SIM"
           : !p.eligible
-            ? "Theo dõi"
+            ? "W"
             : [
                   "target_hit",
                   "invalidated",
@@ -335,26 +335,26 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
                   "expired",
                   "cancelled",
                 ].includes(p.status)
-              ? "Lịch sử"
-              : "Tham chiếu";
+              ? "H"
+              : "REF";
         const levels = [
           {
             field: "entry",
             value: p.entry,
             color: palette.entry,
-            label: "ENTRY",
+            label: "E",
           },
           {
             field: "stop",
             value: p.stop,
             color: palette.loss,
-            label: "CẮT SL",
+            label: "SL",
           },
           ...p.targets.map((value, i) => ({
             field: `target${i}`,
             value,
             color: palette.profit,
-            label: i === 0 ? "CHỐT TP1" : `TP${i + 1}`,
+            label: `TP${i + 1}`,
           })),
         ];
         for (const [index, level] of levels.entries()) {
@@ -363,7 +363,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
             existing.setPrice(level.value);
             existing.setOptions({
               label: price(level.value),
-              leftLabel: index > 2 ? "Mở rộng" : stateLabel,
+              leftLabel: index > 2 ? "EXT" : stateLabel,
               color: level.color,
             });
             continue;
@@ -374,7 +374,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
             color: level.color,
             label: price(level.value),
             badge: level.label,
-            leftLabel: index > 2 ? "Mở rộng" : stateLabel,
+            leftLabel: index > 2 ? "EXT" : stateLabel,
             lineStyle: "dashed",
             extentFromRight: 0.37,
             cursor: "ns-resize",

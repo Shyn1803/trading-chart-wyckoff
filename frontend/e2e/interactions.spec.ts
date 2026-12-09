@@ -52,6 +52,21 @@ test("price alert produces an in-app notification outside the alerts tab", async
 test("drag Entry creates a separate draft, persists and restores original", async ({
   page,
 }) => {
+  await page.routeWebSocket("**/api/stream?**", () => {});
+  await page.route("**/api/chart?**", async (route) => {
+    const data = await (await route.fetch()).json();
+    const p = data.analysis.plans.at(-1);
+    p.eligible = true;
+    p.status = "confirmed";
+    p.reference_outcome = {
+      outcome: "unfilled",
+      r: 0,
+      entry_time: null,
+      exit_time: null,
+    };
+    data.analysis.plans = [p];
+    await route.fulfill({ json: data });
+  });
   await page.goto("/");
   await expect(page.getByTestId("plan-entry")).toBeVisible({ timeout: 60000 });
   const original = await page.getByTestId("plan-entry").textContent();

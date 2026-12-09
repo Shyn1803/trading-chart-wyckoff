@@ -12,6 +12,7 @@ export function planEnded(p: Plan, lastTime: number): boolean {
       "ambiguous_entry",
       "cancelled",
       "expired",
+      "structure_exit",
     ].includes(p.status) ||
       (p.status === "watching" && lastTime >= p.expires_at))
   );
@@ -52,6 +53,13 @@ export function lifecycle(p: Plan) {
     tone: "entry" as Tone,
   };
   switch (p.status) {
+    case "structure_exit":
+      return {
+        ...result,
+        tone: "warning" as Tone,
+        title: "Đã thoát sớm · cấu trúc ngược",
+        action: `${o?.exit_signal?.reason ?? "Cặp sự kiện ngược hướng được xác nhận"}. Thoát tham chiếu tại giá mở cửa nến kế tiếp, trước TP1 / SL.`,
+      };
     case "target_hit":
       return {
         ...result,
@@ -87,9 +95,14 @@ export function lifecycle(p: Plan) {
     case "tracking":
       return {
         ...result,
-        title: "Đang mở theo giá tham chiếu",
-        action:
-          "Chốt toàn bộ tại TP1; cắt lỗ tại SL. Chưa có nến đóng xác nhận thoát.",
+        title: o?.warning_signal
+          ? "Đang mở · cảnh báo cấu trúc"
+          : "Đang mở theo giá tham chiếu",
+        action: o?.warning_signal
+          ? `${o.warning_signal.reason}. ${o.warning_signal.action === "exit" ? "Đã xác nhận gợi ý thoát; chờ nến tiếp theo để ghi giá thoát tham chiếu." : "Cảnh báo chưa phải điểm thoát."}`
+          : p.exit_policy
+            ? "Theo dõi TP1 / SL và cặp cấu trúc ngược để gợi ý thoát sớm."
+            : "Chốt toàn bộ tại TP1; cắt lỗ tại SL. Chưa có nến đóng xác nhận thoát.",
       };
     case "confirmed":
       return {
@@ -141,7 +154,7 @@ export function tradeMarkers(plans: Plan[]): TradeMarker[] {
           plan: p,
           time: l.uncertainTime,
           price: null,
-          label: "ENTRY / THOÁT ?",
+          label: "?",
           tone: "warning",
           entry: false,
         },
@@ -152,7 +165,7 @@ export function tradeMarkers(plans: Plan[]): TradeMarker[] {
         plan: p,
         time: l.entryTime,
         price: p.entry,
-        label: p.direction === "BUY" ? "BUY" : "SELL",
+        label: p.direction === "BUY" ? "B" : "S",
         tone: "entry",
         entry: true,
       },
@@ -164,11 +177,25 @@ export function tradeMarkers(plans: Plan[]): TradeMarker[] {
         price: l.exitPrice,
         label:
           p.status === "target_hit"
-            ? "CHỐT TP1"
+            ? "TP1"
             : p.status === "invalidated"
-              ? "CẮT SL"
-              : "THỨ TỰ ?",
+              ? "SL"
+              : p.status === "structure_exit"
+                ? p.direction === "BUY"
+                  ? "XL"
+                  : "XS"
+                : "?",
         tone: l.tone,
+        entry: false,
+      });
+    const warning = p.reference_outcome?.warning_signal;
+    if (warning && warning.time !== l.exitTime)
+      markers.push({
+        plan: p,
+        time: warning.time,
+        price: null,
+        label: "W",
+        tone: "warning",
         entry: false,
       });
     return markers;

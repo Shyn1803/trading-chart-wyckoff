@@ -8,13 +8,13 @@
   font-family: "Be Vietnam Pro", sans-serif;
   font-size: 13px;
   color-scheme: dark;
-  --bg: #0b0f14;
-  --chart: #0c1118;
-  --surface: #10161e;
-  --raised: #161e29;
-  --hover: #1b2633;
-  --border: #222c39;
-  --border-soft: #1a232f;
+  --bg: #131722;
+  --chart: #131722;
+  --surface: #1e222d;
+  --raised: #2a2e39;
+  --hover: #303544;
+  --border: #363c4e;
+  --border-soft: #2a2e39;
   --text: #f2f6fc;
   --muted: #b9c7d9;
   --faint: #a4b4c9;
@@ -29,7 +29,7 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #edf1f5;
-  --chart: #f6f8fa;
+  --chart: #ffffff;
   --surface: #ffffff;
   --raised: #f0f4f7;
   --hover: #e5ecf2;
@@ -2320,6 +2320,22 @@ tbody tr.selected-row td:first-child {
   color: var(--text);
   font-size: 11px;
   line-height: 1.6;
+}
+.structure-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--amber);
+  border-radius: 4px;
+  color: var(--amber);
+  font-size: 11px;
+  line-height: 1.7;
+}
+.structure-warning span,
+.structure-warning small {
+  color: var(--text);
 }
 .lifecycle-note {
   display: flex;

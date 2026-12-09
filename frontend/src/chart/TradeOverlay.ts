@@ -49,7 +49,10 @@ export class TradeOverlay implements IPrimitive {
       rc.timeScale.indexToX(rc.dataLayer.timeToIndexFloat(t));
     const y = (p: number) => rc.priceScale.priceToY(p);
     const markers = tradeMarkers(this.plans).filter(
-      (m) => m.time >= this.firstTime && m.time <= this.lastTime,
+      (m) =>
+        m.time >= this.firstTime &&
+        m.time <= this.lastTime &&
+        (m.label !== "W" || m.plan.id === this.selected?.id),
     );
     ctx.save();
     ctx.scale(rc.dpr, rc.dpr);
@@ -58,7 +61,9 @@ export class TradeOverlay implements IPrimitive {
     ctx.clip();
     ctx.font = '600 11px "IBM Plex Mono", monospace';
     ctx.textBaseline = "middle";
-    const selected = markers.filter((m) => m.plan.id === this.selected?.id);
+    const selected = markers.filter(
+      (m) => m.plan.id === this.selected?.id && m.price !== null,
+    );
     if (
       selected.length === 2 &&
       selected[0].price !== null &&
@@ -81,7 +86,7 @@ export class TradeOverlay implements IPrimitive {
         Number(a.plan.id === this.selected?.id),
     )) {
       const px = x(m.time),
-        py = m.price === null ? 28 : y(m.price);
+        py = m.price === null ? (m.label === "W" ? 56 : 28) : y(m.price);
       if (
         !Number.isFinite(px + py) ||
         px < 0 ||

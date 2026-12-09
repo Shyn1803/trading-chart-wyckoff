@@ -34,9 +34,9 @@ Tùy chọn: sao chép `.env.example` thành `.env` để đổi `PORT`, endpoin
 - **Phân tích:** range, swing xác nhận trễ hai nến, Spring, Test, UT/UTAD, SOS, SOW, LPS, LPSY; SC/BC và phản ứng AR khi có đầu vào phù hợp. Nhãn pha là giả thuyết theo quy tắc, không phải phân loại chắc chắn toàn bộ chu kỳ.
 - **Đa khung:** bối cảnh 15m/1h/4h; hai chart đồng bộ crosshair, khung lớn được giữ độc lập. Tắt lớp range/sự kiện/swing/kế hoạch riêng biệt.
 - **Kế hoạch trên chart:** Entry zone, mức Entry tham chiếu, SL, TP1–TP3, R:R; chọn tín hiệu để focus. Kéo đường giá tạo bản chỉnh tay riêng, giữ bản gốc để khôi phục. Quy đổi khối lượng theo vốn/rủi ro giả định.
-- **Điểm vào / chốt trên lịch sử:** BUY/SELL tại nến vào, CHỐT TP1 hoặc CẮT SL tại nến thoát; bấm nhãn để chọn kế hoạch. Panel và CSV có giá/giờ vào, thoát, hủy và nến chưa rõ thứ tự. Nút xem nến chỉ focus timestamp có thật trong dữ liệu đã tải.
+- **Điểm vào / chốt trên lịch sử:** B/S tại nến vào, TP1/SL tại nến chốt/cắt, XL/XS tại điểm thoát sớm theo cấu trúc; bấm nhãn để chọn kế hoạch. W cảnh báo chỉ hiện cho kế hoạch đang chọn, chưa phải điểm thoát. Panel và CSV có giá/giờ vào, thoát, hủy, lý do và ID bằng chứng. Nút xem nến chỉ focus timestamp có thật trong dữ liệu đã tải.
 - **Vùng kế hoạch theo vòng đời:** khi kết thúc, vùng tô và đoạn Entry/SL/TP dừng tại cột thoát thực tế, kể cả khi TP/SL tới trước mốc hết hạn chờ Entry. Không kéo đường giá của lệnh đã đóng sang hiện tại. Kéo chuột trong vùng trống để di chuyển cả hai trục; nút “Về vùng giá mới nhất” đưa giá về auto-fit.
-- **Trạng thái hiện tại:** số kịch bản đang mở/chờ vào trong cửa sổ đã đánh giá, độc lập với bộ lọc điểm của bảng. Đây là các kịch bản được đánh giá riêng, không phải danh mục nhiều vị thế. Quy tắc tham chiếu là chốt toàn bộ tại TP1 hoặc SL; TP2/TP3 chỉ là phương án mở rộng. Setup chỉ theo dõi và bản chỉnh tay không được gán kết quả giao dịch.
+- **Trạng thái hiện tại:** số kịch bản đang mở/chờ vào trong cửa sổ đã đánh giá, độc lập với bộ lọc điểm của bảng. Đây là các kịch bản được đánh giá riêng, không phải danh mục nhiều vị thế. Quy tắc tham chiếu là thoát toàn bộ tại TP1, SL hoặc xác nhận cấu trúc ngược; TP2/TP3 chỉ là phương án mở rộng. Setup chỉ theo dõi và bản chỉnh tay không được gán kết quả giao dịch.
 - **Replay:** đóng băng bộ nến, bước từng nến, chạy 1×/2×/4×, kéo vị trí. Phân tích chỉ nhìn prefix đã phát. Bối cảnh live bị ẩn để tránh lộ tương lai.
 - **Strategy Lab:** phí/trượt giá hai chiều, đường vốn theo R, TP1, drawdown, expectancy, profit factor; holdout 70/30 theo thời gian, ba cửa sổ walk-forward và so sánh ngưỡng điểm.
 - **Nhật ký:** lưu kế hoạch và các revision trạng thái theo source/symbol/timeframe/version; xuất CSV.
@@ -97,7 +97,7 @@ Frontend không giữ API key nhà cung cấp. Cùng engine tạo kết quả ch
 
 Xem [quy tắc thuật toán](docs/algorithm.md) và [thiết kế sản phẩm](docs/product-design.md).
 
-Các ngưỡng hiện tại là heuristic có phiên bản `wyckoff-rules/1.1.0`, chưa phải mô hình được chứng minh có lợi thế giao dịch. Điểm setup không phải xác suất thắng. Gold thiếu volume sẽ không được gán bằng chứng volume xác nhận.
+Các ngưỡng hiện tại là heuristic có phiên bản `wyckoff-rules/1.2.0`, chưa phải mô hình được chứng minh có lợi thế giao dịch. Thoát cấu trúc là quy tắc thử nghiệm: cặp bằng chứng ngược hướng sau Entry, quyết định lúc đóng nến và thoát tham chiếu tại open nến tiếp theo. Không phải mọi UTAD/Spring đều đóng lệnh. Điểm setup không phải xác suất thắng. Gold thiếu volume sẽ không được gán bằng chứng volume xác nhận.
 
 Nến lịch sử tải ban đầu tối đa 1.000; chart có thể tải thêm tới 6.000 nến để xem, nhưng Strategy Lab đánh giá cửa sổ tối đa 1.000 nến do backend cung cấp. Backtest chưa có tick/bid/ask hoặc mô hình order book: mô phỏng TP1, một vị thế tham chiếu, SL trước nếu cùng nến chạm cả hai mức. Holdout/walk-forward mẫu nhỏ chỉ là công cụ nghiên cứu.
 

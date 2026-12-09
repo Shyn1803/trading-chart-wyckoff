@@ -24,6 +24,15 @@ export interface WyckoffEvent {
   parent_id: string | null;
   version: string;
 }
+export interface StructureSignal {
+  event_id: string;
+  kind: string;
+  time: number;
+  confirmed_at: number;
+  action: "warn" | "exit";
+  reason: string;
+  confirming_ids: string[];
+}
 export interface Plan {
   id: string;
   event_id: string;
@@ -50,6 +59,7 @@ export interface Plan {
   recorded_at?: number;
   updated_at?: number;
   manual?: boolean;
+  exit_policy?: string;
   reference_outcome?: {
     outcome:
       | "unfilled"
@@ -58,7 +68,10 @@ export interface Plan {
       | "sl"
       | "cancelled"
       | "ambiguous"
-      | "ambiguous_entry";
+      | "ambiguous_entry"
+      | "structure_exit";
+    warning_signal?: StructureSignal;
+    exit_signal?: StructureSignal;
     r: number;
     entry_time: number | null;
     exit_time: number | null;

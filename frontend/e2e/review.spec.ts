@@ -82,6 +82,12 @@ test("manual plan is explicitly a scenario, never inherits original outcome", as
       .find((p: { status: string }) =>
         ["confirmed", "tracking"].includes(p.status),
       ) ?? data.analysis.plans.at(-1);
+  await page.routeWebSocket("**/api/stream?**", () => {});
+  await page.route("**/api/chart?**", (route) =>
+    route.fulfill({
+      json: { ...data, analysis: { ...data.analysis, plans: [p] } },
+    }),
+  );
   await page.evaluate((plan) => {
     const draft = { ...plan, manual: true, rr: 0.5 };
     localStorage.setItem(

@@ -3,7 +3,7 @@
 from statistics import median
 from app.models import Candle, INTERVALS
 
-VERSION = "wyckoff-rules/1.1.0"
+VERSION = "wyckoff-rules/1.2.0"
 
 
 def atr_at(bars: list[Candle], end: int, length: int = 14) -> float:
@@ -327,10 +327,13 @@ def analyze(
                 )
     # Lifecycle is derived from subsequent reference prices, never from an execution account.
     from app.analysis.backtest import simulate_plan
+    from app.analysis.exits import build_exit_signals
 
     for p in plans:
         if not p["eligible"]:
             continue
+        p["exit_policy"] = "structure-v1"
+        p["exit_signals"] = build_exit_signals(p, events, seconds)
         outcome = simulate_plan(p, bars, fee_bps=0, slippage_bps=0)
         p["status"] = {
             "unfilled": "expired"
@@ -342,6 +345,7 @@ def analyze(
             "cancelled": "cancelled",
             "ambiguous": "ambiguous",
             "ambiguous_entry": "ambiguous_entry",
+            "structure_exit": "structure_exit",
         }[outcome["outcome"]]
         p["reference_outcome"] = outcome
     last_events = events[-8:]
