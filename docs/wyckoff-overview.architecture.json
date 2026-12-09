@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {"title": "Trạm phân tích Wyckoff · Gold & BTC", "quality_profile": "showcase"},
+  "components": [
+    {"id":"feeds","type":"external","label":"Nguồn giá realtime","sublabel":"BTC: sàn · Gold: API / broker","pos":[40,80],"size":[240,78]},
+    {"id":"ingest","type":"backend","label":"Thu thập & kiểm tra","sublabel":"UTC · nến đóng · khôi phục kết nối","pos":[440,80],"size":[260,78]},
+    {"id":"history","type":"database","label":"Kho dữ liệu thị trường","sublabel":"OHLCV · bid/ask · nguồn · chất lượng","pos":[860,80],"size":[280,78]},
+    {"id":"features","type":"backend","label":"Đặc trưng đa khung","sublabel":"Swing · range · ATR · volume","pos":[40,320],"size":[240,78]},
+    {"id":"wyckoff","type":"backend","label":"Máy phân tích Wyckoff","sublabel":"Giả thuyết pha · sự kiện · bằng chứng","pos":[440,320],"size":[260,78]},
+    {"id":"risk","type":"security","label":"Bộ lọc & kế hoạch lệnh","sublabel":"Entry · SL · TP · khối lượng · hết hạn","pos":[860,320],"size":[280,78]},
+    {"id":"research","type":"backend","label":"Backtest & paper trading","sublabel":"Cùng quy tắc · phí · trượt giá","pos":[40,560],"size":[240,78]},
+    {"id":"audit","type":"database","label":"Nhật ký có phiên bản","sublabel":"Thời điểm biết tín hiệu · kết quả","pos":[440,560],"size":[260,78]},
+    {"id":"terminal","type":"frontend","label":"Chart & cảnh báo","sublabel":"Lớp Wyckoff · lý do · BUY / SELL / WAIT","pos":[860,560],"size":[280,78]}
+  ],
+  "connections": [
+    {"from":"feeds","to":"ingest","label":"REST / stream","variant":"emphasis"},
+    {"from":"ingest","to":"history","label":"Lưu & phát nến","variant":"emphasis"},
+    {"from":"ingest","to":"features","label":"Nến đã xác nhận","fromSide":"bottom","toSide":"top"},
+    {"from":"features","to":"wyckoff","label":"Cấu trúc & lực"},
+    {"from":"wyckoff","to":"risk","label":"Setup ứng viên","variant":"emphasis"},
+    {"from":"features","to":"research","label":"Phát lại lịch sử","labelAt":[160,480]},
+    {"from":"research","to":"audit","label":"Kết quả mô phỏng"},
+    {"from":"risk","to":"terminal","label":"Kế hoạch hợp lệ","variant":"emphasis","labelAt":[1000,480]},
+    {"from":"terminal","to":"audit","label":"Lưu diễn biến"}
+  ],
+  "cards": [
+    {"dot":"cyan","title":"Dữ liệu có nguồn gốc","items":["Tách BTC spot, perpetual và Gold XAU/USD.","Không gộp volume sàn với tick volume."]},
+    {"dot":"amber","title":"Tín hiệu có điều kiện","items":["BUY / SELL chỉ khi có xác nhận và đủ tỷ lệ lời/lỗ.","Dữ liệu lỗi hoặc thiếu bằng chứng → WAIT."]},
+    {"dot":"emerald","title":"Kiểm chứng trước mở rộng","items":["Backtest ngoài mẫu và paper trading trước.","Giai đoạn đầu: gợi ý, người dùng quyết định lệnh."]}
+  ]
+}

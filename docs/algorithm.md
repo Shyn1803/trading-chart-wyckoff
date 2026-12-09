@@ -1,0 +1,62 @@
+# Quy tắc phân tích có thể tái lập
+
+Phiên bản ban đầu: `wyckoff-rules/1.0.0`. Đây là bộ heuristic để nghiên cứu cấu trúc giá/volume, không mô phỏng toàn bộ phán đoán chủ quan của một chuyên gia Wyckoff.
+
+## Thời gian và tính nhân quả
+
+- Chỉ nến đóng được dùng để xác nhận sự kiện. Nến đang chạy vẫn hiển thị trên chart.
+- `time` là thời điểm mở nến sự kiện. `confirmed_at = time + độ dài khung` là thời điểm có thể biết sự kiện.
+- Swing tại i−2 cần đủ năm nến từ i−4 tới i; chỉ xuất hiện khi nến i đóng. Đáy/đỉnh phải duy nhất trong cửa sổ.
+- Mọi range và baseline dùng tối đa 48 nến trước nến đang phân loại. Không dùng phần bên phải tương lai.
+- Replay nhận bộ nến đóng băng và chỉ phân tích prefix. Khi tua lùi, các sự kiện chưa được xác nhận bị loại khỏi kết quả.
+- Nhật ký lưu revision, không ghi đè bản gốc trong bảng revision. Kế hoạch mới dùng ID source/symbol/timeframe/setup/time.
+
+## Đặc trưng
+
+- ATR: trung bình true range 14 nến; có xét gap so với giá đóng trước.
+- Range: phân vị 12% của đáy và 88% của đỉnh trong cửa sổ trước đó, hạn chế ảnh hưởng một wick cực trị.
+- Chất lượng range: tỷ lệ giá đóng nằm trong biên range; điều kiện Spring/UT tối thiểu 55%.
+- RVOL: volume nến / trung vị volume 20 nến trước, cần ít nhất 15 volume hợp lệ.
+- Không có volume không được coi là volume bằng 0. Các sự kiện cần volume không được tạo khi đầu vào không đủ.
+
+## Sự kiện
+
+| Sự kiện | Quy tắc cấu trúc chính |
+|---|---|
+| Spring | Low xuyên hỗ trợ hơn 0.08 ATR; close nằm lại trong range; close nằm ít nhất 55% chiều cao nến |
+| UT / UTAD | High xuyên kháng cự hơn 0.08 ATR; close nằm lại trong range; close nằm dưới 45% chiều cao nến. Nhãn UTAD cần bối cảnh xu hướng trước tăng hơn 1 ATR |
+| SOS | Close vượt kháng cự hơn 0.12 ATR, close trước chưa vượt, nến tăng |
+| SOW | Close xuyên hỗ trợ hơn 0.12 ATR, close trước chưa xuyên, nến giảm |
+| SC / BC | RVOL ≥ 1.8; biên nến ≥ 1.3 ATR; có nhịp trước cùng chiều và đóng rời cực trị |
+| Test | Sau Spring/UT/UTAD 2–18 nến, kiểm tra biên trong 0.5 ATR, giữ cực trị và có nến phản ứng phù hợp |
+| LPS / LPSY | Sau SOS/SOW 2–18 nến, retest biên đã phá, giữ cực trị sự kiện trước |
+| AR | Sau SC/BC 2–18 nến, hồi/ngược chiều vượt 1 ATR tính từ cực trị sự kiện |
+
+Điểm cơ sở tùy setup; cộng bằng chứng volume phù hợp cho Test/LPS/LPSY có RVOL < 0.9 hoặc SOS/SOW có RVOL > 1.2. Trừ 10 điểm khi thiếu RVOL. Tối đa 95 điểm. Điểm không phải xác suất thắng.
+
+Pha A/B/C/D và bias đa khung là diễn giải quy tắc từ các sự kiện gần đây. Chưa khẳng định nhận diện đầy đủ pha E hoặc phân biệt chắc chắn tích lũy với tái tích lũy. Không ép dữ liệu vào một schematic có sẵn.
+
+## Kế hoạch
+
+- Entry tham chiếu: close của nến xác nhận. Vùng quan sát: ±0.12 ATR quanh Entry.
+- SL: cực trị cấu trúc và nến sự kiện, cộng khoảng đệm 0.2 ATR.
+- TP1: biên đối diện của range. Với breakout đã vượt biên cũ và không còn biên đối diện thuận hướng, dùng dự phóng 2R, ghi nhận đây là mục tiêu theo R.
+- TP2/TP3 là dự phóng theo R/khoảng cách TP1, luôn xếp thứ tự nghiêm ngặt theo hướng lệnh; không được coi là ba mức cản thị trường đã xác minh.
+- Kế hoạch đủ điều kiện khi R:R tới TP1 ≥ 1.5, risk không quá 5 ATR và điểm ≥ 60. Kế hoạch chưa đạt được giữ ở trạng thái theo dõi với lý do.
+- Chờ vào tối đa 12 nến sau xác nhận. Nếu cấu trúc vỡ trước khi Entry giao dịch thì hủy. Dữ liệu stale/delayed/unavailable chặn trạng thái tín hiệu mới.
+- Kéo đường giá chỉ tạo bản chỉnh tay trong browser; không sửa kết quả nghiên cứu hoặc kế hoạch gốc.
+- BTC Spot không cung cấp short: các nhãn SHORT là kịch bản phân tích giảm, không tuyên bố có thể thực thi trên tài khoản Spot.
+
+## Backtest và kiểm định
+
+- Backtest dùng cùng các kế hoạch nhân quả của engine, toàn bộ cửa sổ 1.000 nến, chỉ mô phỏng TP1.
+- Chỉ xem xét entry từ nến kế tiếp sau xác nhận; giá phải thật sự giao mức Entry tham chiếu.
+- Một vị thế tại một thời điểm. Lệnh mở được giữ đến SL/TP hoặc hết cửa sổ; lệnh mở không được tính là thắng/thua đã đóng.
+- SL và TP trong cùng nến: đánh dấu ambiguous và dùng SL. Nến entry đã chạm SL/TP vẫn có thứ tự không rõ; dùng giả định thận trọng, không khẳng định tick path.
+- Gap vượt SL sau entry dùng giá mở cửa xấu hơn mức SL, có thể mất quá 1R.
+- Phí và trượt giá là bps của notional, tính cả vào/ra. Không mô phỏng bid/ask, funding, margin hay thanh lý.
+- Holdout: 70% nến đầu là train, 30% cuối là test; ngưỡng do người dùng chọn không được tối ưu bằng test.
+- Walk-forward: train mở rộng 40%/60%/80%, test 20% tiếp theo. Chọn ngưỡng trong 50/60/70/80 trên train bằng Net R − 0.5 × max drawdown, cần ≥3 giao dịch. Thiếu mẫu dùng ngưỡng người dùng và ghi rõ.
+- Train/test/fold bắt đầu độc lập, không chuyển vị thế qua ranh giới. Các giao dịch còn mở ở cuối đoạn không tính vào closed metrics; cần đọc số lượng mẫu trước khi diễn giải.
+
+Không có tuyên bố về hiệu quả sinh lời của các quy tắc này. Cần dữ liệu dài hơn, đúng sản phẩm/nguồn, và đánh giá ngoài mẫu đủ lớn trước khi dựa vào kết quả giao dịch.

@@ -1,0 +1,24 @@
+name: wyckoff-desk
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_PATH: /data/wyckoff.db
+      TWELVE_DATA_API_KEY: ${TWELVE_DATA_API_KEY:-}
+      BINANCE_BASE_URL: ${BINANCE_BASE_URL:-https://data-api.binance.vision}
+      DERIV_WS_URL: ${DERIV_WS_URL:-wss://api.derivws.com/trading/v1/options/ws/public}
+    volumes:
+      - market-data:/data
+    init: true
+    stop_grace_period: 15s
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-4180}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  market-data:

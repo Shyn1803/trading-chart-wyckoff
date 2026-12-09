@@ -1,0 +1,154 @@
+# Wyckoff Desk
+
+Trạm phân tích **Gold (XAU/USD) và Bitcoin (BTCUSDT Spot)**, dùng **OpenAlgo Charts 2.7.5**. Chart là trung tâm: tự vẽ sự kiện Wyckoff, range và kế hoạch Entry / SL / TP; chọn tín hiệu để đọc bằng chứng. Không đặt lệnh, không kết nối tài khoản giao dịch.
+
+![Wyckoff Desk](docs/screenshots/desktop-btc.png)
+
+## Chạy bằng Docker
+
+Yêu cầu Docker Engine/Desktop và Docker Compose, kết nối Internet tới Binance và Deriv.
+
+```sh
+git clone git@github.com:Shyn1803/trading-chart-wyckoff.git
+cd trading-chart-wyckoff
+docker compose up -d --build
+```
+
+Mở **http://localhost:4180**. Không cần API key cho cấu hình mặc định.
+
+```sh
+docker compose ps
+docker compose logs -f backend
+docker compose down
+```
+
+Database SQLite nằm trong volume `market-data` của Compose, được giữ lại khi `down` hoặc rebuild. Không thêm `--volumes` nếu muốn giữ lịch sử/cảnh báo. Workspace, drawings và các bản chỉnh Entry/SL/TP được lưu riêng trong trình duyệt.
+
+Tùy chọn: sao chép `.env.example` thành `.env` để đổi `PORT`, endpoint hoặc đặt `TWELVE_DATA_API_KEY` có quyền XAU/USD. Nếu có key, Gold dùng Twelve Data; không âm thầm đổi nhà cung cấp khi key bị từ chối. Không commit `.env`.
+
+Ứng dụng mặc định chỉ publish trên `127.0.0.1`. Đây là workspace cá nhân, chưa có đăng nhập hoặc phân quyền nhiều người. Nếu triển khai ra Internet, cần bổ sung lớp xác thực/reverse proxy phù hợp trước khi đổi địa chỉ bind.
+
+## Chức năng
+
+- **Terminal:** Gold/BTC, 1m/5m/15m/30m/1h/4h/1d, zoom/pan, tải thêm lịch sử khi kéo trái, bộ drawing/indicator của OpenAlgo, chế độ sáng/tối, xuất PNG/CSV.
+- **Phân tích:** range, swing xác nhận trễ hai nến, Spring, Test, UT/UTAD, SOS, SOW, LPS, LPSY; SC/BC và phản ứng AR khi có đầu vào phù hợp. Nhãn pha là giả thuyết theo quy tắc, không phải phân loại chắc chắn toàn bộ chu kỳ.
+- **Đa khung:** bối cảnh 15m/1h/4h; hai chart đồng bộ crosshair, khung lớn được giữ độc lập. Tắt lớp range/sự kiện/swing/kế hoạch riêng biệt.
+- **Kế hoạch trên chart:** Entry zone, mức Entry tham chiếu, SL, TP1–TP3, R:R; chọn tín hiệu để focus. Kéo đường giá tạo bản chỉnh tay riêng, giữ bản gốc để khôi phục. Quy đổi khối lượng theo vốn/rủi ro giả định.
+- **Replay:** đóng băng bộ nến, bước từng nến, chạy 1×/2×/4×, kéo vị trí. Phân tích chỉ nhìn prefix đã phát. Bối cảnh live bị ẩn để tránh lộ tương lai.
+- **Strategy Lab:** phí/trượt giá hai chiều, đường vốn theo R, TP1, drawdown, expectancy, profit factor; holdout 70/30 theo thời gian, ba cửa sổ walk-forward và so sánh ngưỡng điểm.
+- **Nhật ký:** lưu kế hoạch và các revision trạng thái theo source/symbol/timeframe/version; xuất CSV.
+- **Cảnh báo giá:** backend theo dõi kể cả khi đóng trình duyệt; khi mở app, toast thông báo và danh sách lưu bền vững. Không có email/Telegram tự gửi.
+- **Chất lượng feed:** hiển thị nhà cung cấp, transport, thời gian nhận, tình trạng stale/unavailable và volume; không có dữ liệu giả dự phòng.
+
+## Nguồn giá và realtime
+
+| Mã | Nguồn mặc định | Lịch sử | Cập nhật | Volume |
+|---|---|---|---|---|
+| BTCUSDT | Binance Spot | Public REST klines | Public WebSocket kline | Giao dịch tại Binance, không đại diện mọi sàn |
+| XAUUSD | Deriv, mã `frxXAUUSD` | Public WebSocket candle history | Public WebSocket OHLC | Không có volume giao dịch |
+| XAUUSD khi cấu hình key | Twelve Data | REST time series | REST refresh 60 giây | Không sử dụng volume chưa được xác minh |
+
+Backend phát snapshot tới trình duyệt mỗi giây; cadence upstream tùy nguồn. Khi stream rớt, thử reconnect có backoff và dùng lịch sử làm nguồn bù gap. Binance có REST dự phòng. Không gọi dữ liệu lưu cục bộ là live khi upstream lỗi.
+
+Giá Gold là giá tham chiếu của nhà cung cấp, có thể khác giá bid/ask của broker. Gap Gold có thể là đóng phiên. Giá vào vùng Entry hoặc chạm SL/TP là **diễn biến giá tham chiếu**, không phải xác nhận một giao dịch đã khớp.
+
+## Kiến trúc và tổ chức mã
+
+```text
+frontend/
+  src/app/            shell, header, dialogs, preferences, theme
+  src/chart/          OpenAlgo lifecycle, canvas overlays, stream client
+  src/features/       analysis, signals, alerts, research/validation
+  src/lib/            contracts, API, formatting, local storage
+  e2e/                Playwright trên bản Docker và nguồn thật
+backend/
+  app/market/         provider adapters, upstream streams, cache/reconnect
+  app/analysis/       causal engine, reference simulator, research
+  app/storage.py      SQLite: candles, signals, revisions, alerts
+  app/main.py         REST/WebSocket và lifecycle
+  tests/              deterministic regression tests
+  scripts/            read-only connectivity diagnostics
+docs/                 thiết kế, kế hoạch, kiểm chứng và screenshots
+compose.yaml          nginx frontend + backend + persistent volume
+```
+
+```mermaid
+flowchart LR
+    B[Binance REST + WS] --> M[Market service]
+    G[Deriv public WS / Twelve Data] --> M
+    M --> D[(SQLite)]
+    M --> E[Causal Wyckoff engine]
+    E --> P[Events + Entry / SL / TP]
+    P --> A[FastAPI REST / WebSocket]
+    A --> N[Nginx]
+    N --> U[React + OpenAlgo Charts]
+    U --> R[Frozen replay prefix]
+    R --> E
+    E --> T[Backtest / holdout / walk-forward]
+    D --> H[Backend price-alert monitor]
+```
+
+Frontend không giữ API key nhà cung cấp. Cùng engine tạo kết quả cho live, replay và backtest. Database không gộp các nguồn cùng tên mã.
+
+## Quy tắc và giới hạn phân tích
+
+Xem [quy tắc thuật toán](docs/algorithm.md) và [thiết kế sản phẩm](docs/product-design.md).
+
+Các ngưỡng hiện tại là heuristic có phiên bản `wyckoff-rules/1.0.0`, chưa phải mô hình được chứng minh có lợi thế giao dịch. Điểm setup không phải xác suất thắng. Gold thiếu volume sẽ không được gán bằng chứng volume xác nhận.
+
+Nến lịch sử tải ban đầu tối đa 1.000; chart có thể tải thêm tới 6.000 nến để xem, nhưng Strategy Lab đánh giá cửa sổ tối đa 1.000 nến do backend cung cấp. Backtest chưa có tick/bid/ask hoặc mô hình order book: mô phỏng TP1, một vị thế tham chiếu, SL trước nếu cùng nến chạm cả hai mức. Holdout/walk-forward mẫu nhỏ chỉ là công cụ nghiên cứu.
+
+## Phát triển và kiểm tra
+
+Backend, từ thư mục gốc:
+
+```sh
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r backend/requirements.txt
+python -m pytest -q
+python backend/scripts/check_sources.py
+cd backend
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Frontend, trong terminal khác:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite chạy ở http://localhost:5173 và proxy `/api` tới backend. Production build: `npm run build`.
+
+Playwright, sau khi bản Docker đã chạy:
+
+```sh
+cd frontend
+npm ci
+npx playwright install chromium
+npm run test:e2e
+npx playwright show-report
+```
+
+Tests UI dùng dữ liệu thật, nên cần truy cập được cả Binance và Deriv. Nếu đổi port, đặt `BASE_URL` cho Playwright. Trace/screenshot lỗi nằm trong `frontend/test-results`, báo cáo HTML trong `frontend/playwright-report` (không commit). Screenshots được chọn để review nằm trong `docs/screenshots`.
+
+## API chính
+
+| Route | Chức năng |
+|---|---|
+| `GET /api/health` | Health, phiên bản, execution luôn disabled |
+| `GET /api/markets` | Mã và khung hỗ trợ |
+| `GET /api/chart?symbol=BTCUSDT&timeframe=15m` | Nến, nguồn, chất lượng, phân tích |
+| `WS /api/stream?symbol=BTCUSDT&timeframe=15m` | Snapshot realtime |
+| `GET /api/context?symbol=BTCUSDT` | Bối cảnh đa khung |
+| `POST /api/replay` | Phân tích prefix bộ nến đóng băng |
+| `POST /api/backtest` | Backtest và kiểm định ngoài mẫu |
+| `GET /api/signals` | Nhật ký kế hoạch |
+| `GET/POST /api/alerts`, `DELETE /api/alerts/{id}` | Cảnh báo giá |
+
+## Attribution
+
+Chart engine: [OpenAlgo Charts](https://github.com/marketcalls/openalgo-charts), Apache-2.0. Không phải TradingView Advanced Charts và không liên kết với TradingView. Giao diện ứng dụng và engine Wyckoff là mã của dự án này. Thông tin phụ thuộc và giấy phép nằm trong [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) và `/licenses/` của web app.
