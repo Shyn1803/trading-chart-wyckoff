@@ -36,7 +36,6 @@ function matchesFilter(value: string | number | undefined, column: FilterColumn,
       (!filter.from || value >= Number(filter.from)) &&
       (!filter.to || value <= Number(filter.to));
   }
-  if (column.status) return value === filter.from;
   return String(value ?? "").toLocaleLowerCase("vi").includes(filter.from.trim().toLocaleLowerCase("vi"));
 }
 
@@ -44,7 +43,6 @@ export function SignalTable({
   plans,
   selected,
   onSelect,
-  onClear,
   history = false,
   spreadAdjusted = false,
   exportHost,
@@ -53,13 +51,13 @@ export function SignalTable({
   plans: Plan[];
   selected: string | null;
   onSelect: (p: Plan) => void;
-  onClear: () => void;
   history?: boolean;
   spreadAdjusted?: boolean;
   exportHost?: HTMLElement | null;
   summary?: ReactNode;
 }) {
   const [filters, setFilters] = useState<Record<string, ColumnFilter>>({});
+  const [selectedStatuses, setSelectedStatuses] = useState<Set<string>>(() => new Set());
   const columns = {
     confirmed: { label: "Xác nhận (UTC+7)", value: ({ plan }) => date(plan.confirmed_at) },
     setup: { label: "Setup / Hướng", value: ({ plan }) => `${plan.setup} ${plan.direction}` },
@@ -86,15 +84,28 @@ export function SignalTable({
   for (const { state } of entries) {
     statuses.set(state.title, (statuses.get(state.title) ?? 0) + 1);
   }
-  const savedStatus = filters.status?.from;
-  if (savedStatus && !statuses.has(savedStatus)) statuses.set(savedStatus, 0);
-  const filtered = entries.filter((entry) => activeFilters.every((key) =>
-    matchesFilter(columns[key].value(entry), columns[key], filters[key]),
-  ));
+  for (const status of selectedStatuses) {
+    if (!statuses.has(status)) statuses.set(status, 0);
+  }
+  const filtered = entries.filter((entry) =>
+    (!selectedStatuses.size || selectedStatuses.has(entry.state.title)) &&
+    activeFilters.every((key) => matchesFilter(columns[key].value(entry), columns[key], filters[key])),
+  );
+  const hasActiveFilters = activeFilters.length > 0 || selectedStatuses.size > 0;
   const activeColumn = openColumn;
   const column: FilterColumn | undefined = activeColumn ? columns[activeColumn] : undefined;
   const currentFilter = activeColumn ? filters[activeColumn] ?? emptyFilter : emptyFilter;
   const statusOptions = [["", entries.length] as const, ...[...statuses].sort(([a], [b]) => a.localeCompare(b, "vi"))];
+
+  function toggleStatus(status: string) {
+    setSelectedStatuses((previous) => {
+      if (!status) return new Set();
+      const next = new Set(previous);
+      if (next.has(status)) next.delete(status);
+      else next.add(status);
+      return next;
+    });
+  }
 
   function closeFilter() {
     filterPopover.current?.hidePopover();
@@ -107,7 +118,7 @@ export function SignalTable({
 
   function header(key: Column) {
     const { label } = columns[key];
-    const filtered = activeFilters.includes(key);
+    const filtered = key === "status" ? selectedStatuses.size > 0 : activeFilters.includes(key);
     return (
       <th scope="col">
         <span className="signal-column-title">
@@ -260,18 +271,15 @@ export function SignalTable({
         </button>,
         exportHost,
       )}
-      {(summary || selected || activeFilters.length > 0) && (
+      {(summary || hasActiveFilters) && (
         <div className="table-caption">
           {summary}
-          {activeFilters.length > 0 && (
-            <button type="button" className="text-button" onClick={() => setFilters({})}>
+          {hasActiveFilters && (
+            <button type="button" className="text-button" onClick={() => {
+              setFilters({});
+              setSelectedStatuses(new Set());
+            }}>
               <X size={13} /> Xóa bộ lọc
-            </button>
-          )}
-          {selected && (
-            <button type="button" className="text-button clear-signal" onClick={onClear}>
-              <X size={13} />
-              Bỏ chọn tín hiệu
             </button>
           )}
         </div>
@@ -296,21 +304,21 @@ export function SignalTable({
             <strong>{column.label}</strong>
             {column.status ? (
               <div className="status-filter-options" role="group" aria-label="Lọc theo trạng thái">
-                {statusOptions.map(([status, count]) => (
-                  <button
-                    key={status}
-                    type="button"
-                    aria-pressed={status === currentFilter.from}
-                    onClick={() => {
-                      updateFilter("from", status);
-                      closeFilter();
-                    }}
-                  >
-                    <span>{status || "Tất cả trạng thái"}</span>
-                    <small>{count}</small>
-                    {status === currentFilter.from && <Check size={13} aria-hidden="true" />}
-                  </button>
-                ))}
+                {statusOptions.map(([status, count]) => {
+                  const checked = status ? selectedStatuses.has(status) : selectedStatuses.size === 0;
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      aria-pressed={checked}
+                      onClick={() => toggleStatus(status)}
+                    >
+                      <span>{status || "Tất cả trạng thái"}</span>
+                      <small>{count}</small>
+                      {checked && <Check size={13} aria-hidden="true" />}
+                    </button>
+                  );
+                })}
               </div>
             ) : column.numeric ? (
               <div className="column-filter-range">
@@ -421,7 +429,7 @@ export function SignalTable({
       )}
       {!filtered.length && (
         <div className="empty-inline">
-          {activeFilters.length > 0
+          {hasActiveFilters
             ? "Không có tín hiệu khớp bộ lọc."
             : history
             ? "Chưa có kế hoạch trong nhật ký."

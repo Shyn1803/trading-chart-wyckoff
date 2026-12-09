@@ -907,7 +907,6 @@ export default function App() {
                   exportHost={signalExportHost}
                   selected={selectedPlan?.id ?? null}
                   onSelect={togglePlan}
-                  onClear={clearSelection}
                   summary={
                     stateAvailable && newestCurrent ? (
                       <button
@@ -942,7 +941,6 @@ export default function App() {
                   )}
                   selected={selectedPlan?.id ?? null}
                   onSelect={togglePlan}
-                  onClear={clearSelection}
                   history
                 />
               )}

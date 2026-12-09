@@ -1190,9 +1190,6 @@ h2 {
   white-space: normal;
   text-align: start;
 }
-.table-caption .clear-signal {
-  flex-shrink: 0;
-}
 .signal-export-slot {
   display: inline-flex;
   flex: none;
