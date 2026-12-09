@@ -1,0 +1,13 @@
+# Gold $1,000 historical account simulation
+
+User asks how $1,000 would evolve trading the app's Gold suggestions from May to now, comparing fixed hour groups and specifying order sizing. Interpret May1 2026 00:00 UTC+7 through latest available closed data. Freeze existing structure-v1.1 policy (engine1.2.1), no parameter fitting on this interval.
+
+Gold Deriv15m candles, aggregated complete1h/4h; 200 complete prior bars each frame as warmup. Reuse frozen study captures plus separately hashed older/recent pulls; preserve original manifests and report overlap/conflicting revisions. Fail/report incomplete requested coverage rather than inventing data.
+
+Primary scenario: $1,000 independent account per timeframe/hour comparison, 1% risk of realized balance per entry, fee5bps+slippage2bps each side, assumed100oz/lot, minimum/step0.01lot (1oz), floor quantity, assumed leverage1:100, margin allocation<=30% equity, one pending/open plan. Quantity=floor_to_1oz(min(risk_budget/(Entry-SL distance+estimated roundtrip cost per oz), margin_cap×balance×leverage/Entry)). Skip if below minimum; never round up or increase risk to force a trade. No martingale. Compare0.5%/2% as scenarios, not recommendations.
+
+Fixed UTC+7 entry bins00–06,06–12,12–18,18–24, plus24h. Signals must confirm within the bin and entry must occur before its end; cap pending expiry at the end of that occurrence of the bin. Exits remain active24h. Each standalone bin starts with its own hypothetical$1,000 (not four funded accounts at once). Also compare four independent$250 pockets for total$1,000 at1% risk, with minimum lot constraints preserved. No hindsight filtering by eventual successful fill.
+
+Same causal reference simulator, structure exits, SL/TP, gaps and ambiguity conventions. Report exact trade ledger with quantity/lot/notional/margin/risk/fee/entry/exit/balance. Separate realized balance and final open position mark-to-market. Equity/drawdown uses closed-bar closes; intrabar liquidation/broker rules not simulated. Unresolved entry ordering is excluded and counted. Costs baseline excludes unknown historical swaps; additional10% annual notional carry-cost stress is an explicit hypothetical, not provider swap data. Show monthly balance, skipped minimum/margin counts, win rate, drawdown, entry sessions and date coverage. All results retrospective exploratory; no selection of the best hours as an independently validated strategy.
+
+Deliver measured human report, machine summary, trade CSV, standalone equity plot, reproducible CLI/tests, independent review and GitHub push. Do not change production trading defaults from these retrospective results.
