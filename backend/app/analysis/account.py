@@ -2,21 +2,25 @@
 import math
 from bisect import bisect_left
 from datetime import datetime, timezone, timedelta
-from app.analysis.backtest import simulate_plan
+from app.analysis.backtest import simulate_plan, SIMULATOR_VERSION
 from app.models import INTERVALS
 
 LOCAL=timezone(timedelta(hours=7))
 SESSIONS={"24h":None,"00-06":(0,6),"06-12":(6,12),"12-18":(12,18),"18-24":(18,24)}
 
 
-def size_order(balance,risk_fraction,entry,stop,cost_bps=7,leverage=100,margin_fraction=.3):
+def size_order(balance,risk_fraction,entry,stop,cost_bps=7,leverage=100,margin_fraction=.3,
+               *,min_quantity_oz=1,quantity_step_oz=1,contract_oz=100):
+    if not all(math.isfinite(v) and v>0 for v in (min_quantity_oz,quantity_step_oz,contract_oz)):
+        raise ValueError("Contract minimum, step and size must be finite positive values")
     if balance<=0 or not 0<risk_fraction<=.02 or entry<=0 or stop<=0 or entry==stop:
         return dict(quantity_oz=0,lots=0,planned_risk_usd=0,margin_usd=0,notional_usd=0,risk_budget_usd=0)
     risk_budget=balance*risk_fraction
     risk_per_oz=abs(entry-stop)+(entry+stop)*cost_bps/10000
     raw=min(risk_budget/risk_per_oz,balance*margin_fraction*leverage/entry)
-    quantity=max(0,math.floor(raw+1e-12)) # 100 oz/lot; 0.01lot step =1oz; never round up
-    return dict(quantity_oz=quantity,lots=quantity/100,
+    quantity=round(max(0,math.floor(raw/quantity_step_oz+1e-12))*quantity_step_oz,12)
+    if quantity<min_quantity_oz:quantity=0
+    return dict(quantity_oz=quantity,lots=quantity/contract_oz,
                 planned_risk_usd=quantity*risk_per_oz,margin_usd=quantity*entry/leverage,
                 notional_usd=quantity*entry,risk_budget_usd=risk_budget)
 
@@ -58,7 +62,11 @@ def equity_curve(ledger,bars,initial,seconds,cost_bps,carry_rate):
     return curve
 
 
-def simulate_account(plans,bars,initial=1000,risk_fraction=.01,session=None,fee_bps=5,slippage_bps=2,carry_rate=0,ambiguous_mode="exclude"):
+def simulate_account(plans,bars,initial=1000,risk_fraction=.01,session=None,fee_bps=5,slippage_bps=2,carry_rate=0,ambiguous_mode="exclude",
+                     *,min_quantity_oz=1,quantity_step_oz=1,contract_oz=100):
+    contract=dict(min_quantity_oz=min_quantity_oz,quantity_step_oz=quantity_step_oz,contract_oz=contract_oz)
+    if not all(math.isfinite(v) and v>0 for v in contract.values()):
+        raise ValueError("Contract minimum, step and size must be finite positive values")
     bars=[b for b in bars if b.closed]
     if not bars:raise ValueError("Account simulation needs closed bars")
     if initial<=0:raise ValueError("Initial balance must be positive")
@@ -87,8 +95,8 @@ def simulate_account(plans,bars,initial=1000,risk_fraction=.01,session=None,fee_
             # Only the next available open is consulted, never its high/low/exit.
             # No signals can be confirmed in a missing-data gap before that bar.
             p=p|{"entry":observed[0].open}
-        size=size_order(balance,risk_fraction,p["entry"],p["stop"],cost_bps)
-        if size["quantity_oz"]<1:
+        size=size_order(balance,risk_fraction,p["entry"],p["stop"],cost_bps,**contract)
+        if size["quantity_oz"]<min_quantity_oz:
             skipped_size+=1;continue
         funnel["admitted_pending"]+=1
         # OHLC gives no intrabar touch time. Admit a fill bar only when its
@@ -140,6 +148,9 @@ def simulate_account(plans,bars,initial=1000,risk_fraction=.01,session=None,fee_
         monthly[month]=point
     final=curve[-1]
     return dict(initial=initial,risk_fraction=risk_fraction,session=session,carry_annual_rate=carry_rate,ambiguous_mode=ambiguous_mode,
+                contract=contract,
+                drawdown_basis="closed_candle_mark_to_market",
+                execution_model=SIMULATOR_VERSION,
                 realized_balance=round(balance,2),liquidation_equity=final["equity"],
                 return_percent=round((final["equity"]/initial-1)*100,2),closed_trades=len(closed),
                 open_positions=len(ledger)-len(closed),wins=sum(t["pnl_usd"]>0 for t in closed),

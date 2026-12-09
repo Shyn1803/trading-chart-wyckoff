@@ -12,3 +12,6 @@ playwright-report/
 *.log
 *.tsbuildinfo
 .ruff_cache/
+docs/verification/multi-agent-ledgers.json
+docs/verification/agent-exits-ledgers.json
+docs/verification/agent-entries-trades.json

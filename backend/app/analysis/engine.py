@@ -339,7 +339,7 @@ def analyze(
                     }
                 )
     # Lifecycle is derived from subsequent reference prices, never from an execution account.
-    from app.analysis.backtest import simulate_plan
+    from app.analysis.backtest import simulate_plan, SIMULATOR_VERSION
     from app.analysis.exits import build_exit_signals
 
     for p in plans:
@@ -389,6 +389,7 @@ def analyze(
         }.get(latest, phase)
     return {
         "version": VERSION,
+        "execution_model": SIMULATOR_VERSION,
         "events": events if full_history else events[-120:],
         "plans": plans if full_history else plans[-80:],
         "ranges": ranges[-8:],

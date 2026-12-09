@@ -3,8 +3,16 @@
 from app.models import Candle, INTERVALS
 from app.analysis.exits import after_entry
 
+SIMULATOR_VERSION = "reference-fill/1.1.0"
+
 
 def simulate_plan(
+    plan: dict, bars: list[Candle], fee_bps: float = 5, slippage_bps: float = 2
+) -> dict:
+    return _simulate_plan(plan, bars, fee_bps, slippage_bps) | {"execution_model": SIMULATOR_VERSION}
+
+
+def _simulate_plan(
     plan: dict, bars: list[Candle], fee_bps: float = 5, slippage_bps: float = 2
 ) -> dict:
     eligible = [b for b in bars if b.closed and b.time >= plan["confirmed_at"]]
@@ -61,6 +69,11 @@ def simulate_plan(
                     return {"outcome":"cancelled","r":0,"entry_time":None,"exit_time":b.time,"cancel_reason":"Next-open gap fails stop/target/netRR/cost gate"}
                 entry=actual;risk=abs(entry-stop)
                 filled,entry_time=True,b.time;newly_filled=True
+            elif (b.open <= stop if buy else b.open >= stop):
+                # The opening quote is known to precede every later Entry retouch.
+                # A broken pending setup must not become an uncertain filled trade.
+                return {"outcome": "cancelled", "r": 0, "entry_time": None,
+                        "exit_time": b.time, "cancel_reason": "Opening quote invalidated setup before Entry"}
             elif b.low <= entry <= b.high:
                 filled, entry_time = True, b.time
                 newly_filled = True
@@ -159,6 +172,7 @@ def run_backtest(
     losses = [t for t in closed if t["r"] <= 0]
     loss_sum = abs(sum(t["r"] for t in losses))
     return {
+        "execution_model": SIMULATOR_VERSION,
         "trades": trades,
         "equity": equity,
         "metrics": {

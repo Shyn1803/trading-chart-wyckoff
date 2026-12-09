@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.analysis.engine import analyze, VERSION
+from app.analysis.backtest import SIMULATOR_VERSION
 from app.analysis.research import evaluate
 from app.analysis.policy import policy_manifest
 from app.market.service import MarketService
@@ -68,6 +69,7 @@ def health():
         "status": "ok",
         "version": "1.0.0",
         "engine": VERSION,
+        "execution_model": SIMULATOR_VERSION,
         "execution_enabled": False,
         "time": int(time.time()),
     }
@@ -131,7 +133,7 @@ async def chart(
 @app.get("/api/algorithm")
 async def algorithm():
     receipt=Path(__file__).parent/"analysis/study_receipt.json"
-    return {"engine":VERSION,"policy":policy_manifest(),
+    return {"engine":VERSION,"execution_model":SIMULATOR_VERSION,"policy":policy_manifest(),
             "validation":json.loads(receipt.read_text(encoding="utf-8")) if receipt.exists() else None}
 
 

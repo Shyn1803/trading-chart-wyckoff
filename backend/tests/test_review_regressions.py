@@ -48,9 +48,10 @@ def test_entry_bar_cannot_credit_tp_that_may_precede_entry():
     assert result["r"] == 0
 
 
-def test_entry_bar_cannot_use_pre_entry_open_as_gap_exit():
+def test_known_pre_entry_open_invalidation_cancels_without_fabricating_gap_exit():
     result = simulate_plan(plan(), [bar(1, o=94, h=101, l=93, c=100)], 0, 0)
-    assert result["outcome"] == "ambiguous_entry"
+    assert result["outcome"] == "cancelled"
+    assert result["entry_time"] is None
     assert result["r"] == 0
 
 

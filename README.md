@@ -155,6 +155,8 @@ Chọn **Thuật toán → V2 · retest thử nghiệm** để xem bản retest 
 
 **V2 chưa đạt mục tiêu lợi nhuận/tần suất.** +2,89R trên 11 lệnh không phải kết quả tối ưu. [Kiểm tra tiếp 4 biến thể breakout × 5 khung và kiểm toán phí/lot](docs/verification/breakout-research.md): tần suất tăng nhưng chưa có bản đạt các điều kiện kết hợp; không thay strategy đang triển khai. Phí 7bps/chiều là kịch bản nghiên cứu, chưa phải phí Gold lịch sử đã đo tại broker.
 
+[Đợt phân tích nhiều agent](docs/verification/multi-agent-comparison.md) bổ sung 3 giả thuyết entry/regime, 3 giả thuyết exit, audit nguồn giá/contract, 55 panel so sánh May–Dec và March–April, profile micro riêng và kiểm tra độ bất định. Đã sửa pending touch-entry khi open xuyên SL trước retouch; execution model `reference-fill/1.1.0`. Account research hỗ trợ `min_quantity_oz`, `quantity_step_oz`, `contract_oz`; mặc định 1 oz giữ nguyên. Profile micro là sensitivity với step/eligibility chưa xác minh, không tự đổi contract trên chart. Chưa promote thuật toán nghiên cứu thành bản có lợi nhuận được kiểm chứng.
+
 | Route | Chức năng |
 |---|---|
 | `GET /api/health` | Health, phiên bản, execution luôn disabled |
