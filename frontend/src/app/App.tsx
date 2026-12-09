@@ -68,6 +68,7 @@ export default function App() {
   const [panelHeight, setPanelHeight] = useState<number | null>(null);
   const [resizingPanel, setResizingPanel] = useState(false);
   const resizeStart = useRef<{ y: number; height: number } | null>(null);
+  const layersMenu = useRef<HTMLDetailsElement>(null);
   const [alertDraft, setAlertDraft] = useState<{ symbol: typeof symbol; price: number } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null),
     [selectedEvent, setSelectedEvent] = useState<string | null>(null);
@@ -110,6 +111,25 @@ export default function App() {
     document.documentElement.dataset.theme = theme;
   }, [prefs, theme]);
   useEffect(() => writeStorage("wyckoff:drafts", drafts), [drafts]);
+  useEffect(() => {
+    const dismissOutside = (event: PointerEvent) => {
+      const menu = layersMenu.current;
+      if (menu?.open && !event.composedPath().includes(menu)) menu.open = false;
+    };
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      const menu = layersMenu.current;
+      if (!menu?.open || event.defaultPrevented || event.key !== "Escape") return;
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector<HTMLElement>("summary")?.focus();
+    };
+    document.addEventListener("pointerdown", dismissOutside, true);
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside, true);
+      document.removeEventListener("keydown", dismissOnEscape);
+    };
+  }, []);
   useEffect(() => {
     const compact = window.matchMedia("(max-width: 920px)");
     const closeMenuOnDesktop = () => {
@@ -587,7 +607,7 @@ export default function App() {
               <Activity size={15} />
               <span>Chỉ báo</span>
             </button>
-            <details className="layers-menu">
+            <details className="layers-menu" ref={layersMenu}>
               <summary className="tool-button">
                 <Layers3 size={15} />
                 <span>Lớp phân tích</span>

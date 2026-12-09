@@ -25,11 +25,14 @@ test("real BTC chart, overlays, indicators, plan selection and screenshot", asyn
   await page.getByTestId("signal-row").first().click();
   await expect(page.getByTestId("plan-entry")).toBeVisible();
   await expect(page.getByTestId("plan-stop")).toBeVisible();
-  await page.locator(".layers-menu summary").click();
+  const layers = page.locator(".layers-menu");
+  await layers.locator("summary").click();
   await page.getByLabel("Swing đã xác nhận").check();
   await page.getByLabel("Sự kiện Wyckoff").uncheck();
   await page.getByLabel("Sự kiện Wyckoff").check();
-  await page.locator(".layers-menu summary").click();
+  await expect(layers).toHaveAttribute("open", "");
+  await page.getByTestId("last-price").click();
+  await expect(layers).not.toHaveAttribute("open");
   await page.getByTitle("Thêm indicator").click();
   await expect(page.getByPlaceholder("Search indicators")).toBeVisible();
   await page.keyboard.press("Escape");
