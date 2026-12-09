@@ -1,0 +1,13 @@
+# Research after sparse V2 failure
+
+User correctly rejects +2.89R/11closed over May–Dec as an adequate improvement. Objective: executable net profitability together with frequency and drawdown, not fewer trades alone. Prior V1/V2 evidence remains unchanged.
+
+Findings before new results: V2 cost/risk<=.25 and7bps/side imply minimum price risk roughly $21/oz near Gold3800; adding costs exceeds both $10 and $20 account budgets. This is structural incompatibility, not evidence that the actual broker disallows all trades.7bps is an uncalibrated research scenario, not verified historical Deriv fees. Published contract/spread information varies by account/jurisdiction; partner commissions are not client commission tables. Do not misinterpret them. Current OHLC has no historical bid/ask spread.
+
+Three approaches: loosen retest filters (risks more weak reversals), introduce a separate trend breakout family (chosen for a distinct hypothesis and frequency), or lower execution costs (changes economics, not strategy; sensitivity only). Implement a finite research experiment for the chosen approach, not a production promotion.
+
+Frozen four breakout candidates: prior true high/low range20or48closed bars; risk floor1.5or2.0prior ATR14. EMA20/50 alignment plus EMA50slope5; candle close beyond prior range, close position>=.7for long/<=.3short, directional body>=.3ATR. All quantities causal. SL beyond candle extreme with.2ATR cushion and at least the risk-floor ATR away; target3priceR, explicitly a risk-multiple target rather than guaranteed range clearance. Next-open fill/gap checks, minimum netRR1.2at7bps, maximum cost/risk.75, expiry3bars, score75rule label (not probability). Fixed TP/SL so a new signal family is isolated from exit tuning. One-slot simulator/account unchanged.
+
+All four candidates evaluated on identical frozen Gold15m/30m/1h/4h/1d candles, actual open sizing at $1000 and1%/2%, existing costs7bps/side and stress15bps/side. Report monthly counts, expectancy, loss/drawdown, gross/net and size rejections. Report all variants, no after-result tuning. Previously seen May–Dec and Jan–Feb are exploratory only; no fresh-holdout claim. Gate any default promotion on positive net and stress, sufficient frequency (>=60closed for15m/30m May–Dec), positive executable account, and consistency across predeclared calendar windows. These targets are acceptance tests, not performance promises. If failure, reject the candidate and retain V2 as preview; do not silently deploy a losing replacement.
+
+Deliver causal tests, executable experiment, complete receipts and a plain-language audit of fees/frequency. UI strategy changes only if justified by evidence; no unrelated redesign.
