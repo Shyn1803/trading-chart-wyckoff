@@ -22,12 +22,12 @@ export function ResearchValidation({ report }: { report: BacktestReport }) {
         >
           Walk-forward
         </button>
-        <button
+        {report.sensitivity.length > 0 && <button
           className={view === "sensitivity" ? "active" : ""}
           onClick={() => setView("sensitivity")}
         >
           Độ nhạy ngưỡng điểm
-        </button>
+        </button>}
         <span>KIỂM ĐỊNH NGOÀI MẪU</span>
       </div>
       <div className="table-wrap">
@@ -41,7 +41,7 @@ export function ResearchValidation({ report }: { report: BacktestReport }) {
                     ? "Cửa sổ tương lai"
                     : "Ngưỡng điểm"}
               </th>
-              <th>{view === "walk" ? "Điểm chọn từ train" : "Số nến"}</th>
+              <th>{view === "walk" && report.sensitivity.length ? "Điểm chọn từ train" : "Số nến"}</th>
               <th>Giao dịch</th>
               <th>Win rate</th>
               <th>Net R</th>
@@ -84,8 +84,8 @@ export function ResearchValidation({ report }: { report: BacktestReport }) {
                     {date(fold.from)} → {date(fold.to)}
                   </td>
                   <td className="mono">
-                    ≥ {fold.selected_score}
-                    {!fold.sufficient_training && (
+                    {report.sensitivity.length ? `≥ ${fold.selected_score}` : fold.test_bars}
+                    {!!report.sensitivity.length && !fold.sufficient_training && (
                       <span className="muted"> · thiếu mẫu train</span>
                     )}
                   </td>

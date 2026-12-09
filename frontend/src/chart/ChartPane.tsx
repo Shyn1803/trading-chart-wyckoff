@@ -1,17 +1,27 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
-import { createWidget, type Widget } from "openalgo-charts/widget";
 import {
-  darkTheme,
+  createWidget,
+  DEFAULT_RANGES,
+  mountSettingsDialog,
+  type Widget,
+} from "openalgo-charts/widget";
+import {
+  intervalToSeconds,
   type Bar,
   type PriceLine,
   type Chart,
 } from "openalgo-charts";
 import "openalgo-charts/indicators";
+import "./drawingTools";
+import { chartLabel } from "./chartLabels";
+import { attachCanvasBackground, chartStorage, gridDefaults } from "./canvasSettings";
+import { attachTimeAxis, timeAxisHeight } from "./timeAxis";
 import { WyckoffOverlay } from "./WyckoffOverlay";
 import { TradeOverlay } from "./TradeOverlay";
 import { PlanWindow } from "./PlanWindow";
-import { planEnded } from "../lib/planLifecycle";
-import { chartTheme, overlayPalette } from "./theme";
+import { manualPositionLevels } from "./positionLevels";
+import { chartTargets, planEnded } from "../lib/planLifecycle";
+import { chartTheme, overlayPalette, type ChartBackground } from "./theme";
 import type { Analysis, Candle, Layers, Plan, SymbolCode } from "../lib/types";
 import { price } from "../lib/format";
 
@@ -34,10 +44,17 @@ interface Props {
   markerPlans?: Plan[];
   selectedEvent: string | null;
   theme: "dark" | "light";
+  background: ChartBackground;
+  onBackgroundChange?: (value: ChartBackground) => void;
   replay: boolean;
+  priceCountdown: boolean;
+  countdownLive: boolean;
+  onPriceCountdownChange: (value: boolean) => void;
   onEvent: (id: string) => void;
+  onPlan?: (plan: Plan) => void;
   onEditPlan: (field: string, value: number) => void;
   onLoadOlder: () => void;
+  onAlertAtPrice?: (price: number) => void;
   onReady?: () => void;
   compact?: boolean;
 }
@@ -49,7 +66,12 @@ const toBar = (b: Candle): Bar => ({
   close: b.close,
   ...(b.volume !== null ? { volume: b.volume } : {}),
 });
-
+const rangeLabels: Record<string, string> = {
+  "1D": "1 ngày",
+  "5D": "5 ngày",
+  "1M": "1 tháng",
+  ALL: "Đã tải",
+};
 export const ChartPane = forwardRef<ChartHandle, Props>(
   function ChartPane(props, ref) {
     const host = useRef<HTMLDivElement>(null),
@@ -63,11 +85,19 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       lines = useRef<PriceLine[]>([]),
       initialized = useRef(false);
     const linePlanId = useRef<string | null>(null);
+    const lastBar = props.bars.at(-1);
+    const countdownEnd =
+      props.countdownLive && !props.replay && lastBar && !lastBar.closed
+        ? lastBar.time + intervalToSeconds(props.timeframe)
+        : null;
     useImperativeHandle(
       ref,
       () => ({
         indicators: () => widget.current?.openIndicatorPicker(),
-        settings: () => widget.current?.openSettings(),
+        settings: () => {
+          const w = widget.current;
+          if (w) mountSettingsDialog(w.context, undefined, { tab: "appearance" });
+        },
         fit: () => {
           const w = widget.current;
           if (w) {
@@ -89,8 +119,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
           canvas.height = rect.height * 2;
           const ctx = canvas.getContext("2d")!;
           ctx.scale(2, 2);
-          ctx.fillStyle =
-            latest.current.theme === "dark" ? "#131722" : "#ffffff";
+          ctx.fillStyle = chartTheme(latest.current.theme, latest.current.background).background;
           ctx.fillRect(0, 0, rect.width, rect.height);
           for (const c of canvases) {
             const r = c.getBoundingClientRect();
@@ -125,17 +154,66 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         symbol: props.symbol,
         exchange: props.source.toUpperCase(),
         interval: props.timeframe,
-        theme: darkTheme,
+        theme: chartTheme(props.theme, props.background),
         topbar: false,
         statusline: false,
         bottombar: !props.compact,
+        timeAxisHeight,
+        grid: gridDefaults,
+        timeScale: { rightOffset: 10 },
+        ranges: DEFAULT_RANGES.filter((range) => range.id in rangeLabels).map(
+          (range) => ({
+            ...range,
+            label: rangeLabels[range.id],
+            interval: props.timeframe,
+          }),
+        ),
+        translate: chartLabel,
+        rail: { favorites: ["long-position", "short-position"] },
+        navigation: { mousePan: "both", panEnabled: true },
+        contextMenuItems: (event) => {
+          const objects = {
+            id: "chart-objects",
+            label: "Danh sách đối tượng…",
+            run: () => widget.current?.openObjects(),
+          };
+          const value = event.price;
+          if (event.paneIndex !== widget.current?.chart.primaryPaneIndex() ||
+            value === null || !Number.isFinite(value) ||
+            !["empty", "series", "primitive"].includes(event.target.kind)) return [objects];
+          const formatted = price(value);
+          return [
+            {
+              id: "copy-chart-price",
+              label: `Sao chép giá ${formatted}`,
+              icon: "copy",
+              run: async () => {
+                try {
+                  await navigator.clipboard.writeText(String(Number(value.toFixed(2))));
+                  widget.current?.context.toast(`Đã sao chép giá ${formatted}`, "info");
+                } catch {
+                  widget.current?.context.toast("Không sao chép được giá", "error");
+                }
+              },
+            },
+            ...(!latest.current.replay && latest.current.source !== "pending" &&
+              latest.current.onAlertAtPrice && value >= 0.01 ? [{
+                id: "server-price-alert",
+                label: `Theo dõi giá ${formatted} qua máy chủ`,
+                icon: "bell",
+                run: () => latest.current.onAlertAtPrice?.(Number(value.toFixed(2))),
+              }] : []),
+            objects,
+          ];
+        },
+        axisChrome: { barCountdown: false },
         panels: false,
         typingNavigation: false,
         branding: false,
         persist: props.replay
           ? false
           : `wyckoff:${props.source}:${props.symbol}:${props.timeframe}:${props.compact ? "secondary" : "primary"}`,
-        storage: localStorage,
+        storage: chartStorage,
         timezone: "Asia/Ho_Chi_Minh",
         priceFormatter: price,
         lookbackBars: 1000,
@@ -144,6 +222,17 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         ariaLabel: `Biểu đồ ${props.symbol} ${props.timeframe}`,
       });
       widget.current = w;
+      const offTimeAxis = attachTimeAxis(w.context.root, w.chart, props.timeframe);
+      Object.assign(w.context.settingsDefaults ?? {}, {
+        "canvas.grid.vertLines": false,
+        "canvas.grid.horzLines": false,
+      });
+      const offCanvas = props.onBackgroundChange && attachCanvasBackground(
+        w.context.root,
+        () => latest.current.background,
+        () => w.chart.theme().background,
+        (value) => latest.current.onBackgroundChange?.(value),
+      );
       initialized.current = false;
       previousBars.current = [];
       const layer = new WyckoffOverlay(null, latest.current.layers, null, null);
@@ -155,21 +244,33 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       const planWindow = new PlanWindow(w.chart);
       bracket.current = planWindow;
       w.chart.addPrimitive(planWindow);
-      w.chart.setNavigationOptions({ mousePan: "both", panEnabled: true });
+      w.chart.addPrimitive(manualPositionLevels(w.draw, props.timeframe), { anchor: "primary-pane" });
       const offClick = w.chart.on("click", (e) => {
         if (e.id?.startsWith("trade:")) {
-          const plan = latest.current.analysis?.plans.find(
+          const plan = (latest.current.markerPlans ?? latest.current.analysis?.plans)?.find(
             (p) => p.id === e.id!.slice(6),
           );
-          if (plan) latest.current.onEvent(plan.event_id);
+          if (plan) latest.current.onPlan?.(plan);
           return;
         }
-        if (e.id?.includes(":") && !e.id.startsWith("plan-line:"))
+        if (e.id?.includes(":") && !e.id.startsWith("plan-line:") && !e.id.startsWith("draw:"))
           latest.current.onEvent(e.id);
       });
       const offDrag = w.chart.subscribeDrag((id, value) => {
         if (id.startsWith("plan-line:"))
           latest.current.onEditPlan(id.slice(10), value);
+      });
+      const offHover = w.chart.on("crosshair:move", (event) => {
+        if (event.source === "linked") return;
+        const plot = event.paneIndex === 0 ? w.chart.plotRect(0) : null;
+        planWindow.setHover(
+          event.point && plot && event.pointerType !== "touch"
+            ? {
+                x: event.point.x - plot.left,
+                y: event.point.y - plot.top,
+              }
+            : null,
+        );
       });
       const offPan = w.chart.on("pan", () => {
         if (
@@ -180,16 +281,18 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       });
       w.ready.then(() => {
         if (w.isDestroyed) return;
-        w.setTheme(chartTheme(latest.current.theme));
-        w.chart.setNavigationOptions({ mousePan: "both", panEnabled: true });
+        w.setTheme(chartTheme(latest.current.theme, latest.current.background));
         if (!w.chart.indicators().length) {
           w.chart.addIndicator("ema", { period: 20 });
         }
         latest.current.onReady?.();
       });
       return () => {
+        offTimeAxis();
+        offCanvas?.();
         offClick();
         offDrag();
+        offHover();
         offPan();
         w.destroy();
         widget.current = null;
@@ -209,8 +312,60 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
     useEffect(() => {
       const w = widget.current;
       if (!w) return;
-      w.setTheme(chartTheme(props.theme));
-    }, [props.theme, props.symbol, props.timeframe]);
+      let cancelled = false;
+      let expiry: ReturnType<typeof setTimeout> | undefined;
+      let offLayout: (() => void) | undefined;
+      void w.ready.then(() => {
+        if (cancelled || w.isDestroyed) return;
+        const remaining =
+          countdownEnd === null ? 0 : countdownEnd * 1000 - Date.now();
+        let expected = props.priceCountdown && remaining > 0;
+        const setCountdown = (enabled: boolean) => {
+          expected = enabled;
+          if (!!w.chart.axisChromeOptions().barCountdown !== enabled) {
+            w.chart.setAxisChromeOptions({ barCountdown: enabled });
+          }
+        };
+        setCountdown(expected);
+        offLayout = w.chart.on("layout:change", ({ setter }) => {
+          if (setter !== "setAxisChromeOptions") return;
+          const enabled = w.chart.axisChromeOptions().barCountdown === true;
+          if (enabled === expected) return;
+          latest.current.onPriceCountdownChange(enabled);
+          if (
+            enabled &&
+            (countdownEnd === null || Date.now() >= countdownEnd * 1000)
+          ) {
+            setCountdown(false);
+          } else {
+            expected = enabled;
+          }
+        });
+        if (remaining > 0) {
+          expiry = setTimeout(() => {
+            if (!w.isDestroyed) setCountdown(false);
+          }, remaining);
+        }
+      });
+      return () => {
+        cancelled = true;
+        clearTimeout(expiry);
+        offLayout?.();
+      };
+    }, [
+      countdownEnd,
+      props.priceCountdown,
+      props.symbol,
+      props.timeframe,
+      props.source,
+      props.replay,
+      props.compact,
+    ]);
+    useEffect(() => {
+      const w = widget.current;
+      if (!w) return;
+      w.setTheme(chartTheme(props.theme, props.background));
+    }, [props.theme, props.background]);
     useEffect(() => {
       const w = widget.current;
       if (!w) return;
@@ -265,7 +420,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
             now.length -
               (host.current!.clientWidth < 600 ? 55 : props.compact ? 85 : 125),
           ),
-          to: now.length + (host.current!.clientWidth < 600 ? 8 : 18),
+          to: now.length - 1 + (host.current!.clientWidth < 600 ? 6 : 10),
         });
         initialized.current = true;
       }
@@ -323,26 +478,14 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       if (props.plan && props.layers.plans && !ended) {
         const p = props.plan;
         const palette = overlayPalette(props.theme);
-        const stateLabel = p.manual
-          ? "SIM"
-          : !p.eligible
-            ? "W"
-            : [
-                  "target_hit",
-                  "invalidated",
-                  "ambiguous",
-                  "ambiguous_entry",
-                  "expired",
-                  "cancelled",
-                ].includes(p.status)
-              ? "H"
-              : "REF";
+        const compact = p.strategy === "gold-retest";
+        const stateLabel = p.manual ? "SIM" : p.eligible ? "REF" : "W";
         const levels = [
           {
             field: "entry",
             value: p.entry,
             color: palette.entry,
-            label: "E",
+            label: compact ? "ENTRY" : "E",
           },
           {
             field: "stop",
@@ -350,20 +493,25 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
             color: palette.loss,
             label: "SL",
           },
-          ...p.targets.map((value, i) => ({
-            field: `target${i}`,
+          ...chartTargets(p).map((value, index) => ({
+            field: `target${index}`,
             value,
             color: palette.profit,
-            label: `TP${i + 1}`,
+            label: `TP${index + 1}`,
           })),
         ];
         for (const [index, level] of levels.entries()) {
+          const leftLabel = compact
+            ? undefined
+            : index > 2
+              ? "EXT"
+              : stateLabel;
           const existing = lines.current[index];
           if (existing) {
             existing.setPrice(level.value);
             existing.setOptions({
               label: price(level.value),
-              leftLabel: index > 2 ? "EXT" : stateLabel,
+              leftLabel,
               color: level.color,
             });
             continue;
@@ -374,7 +522,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
             color: level.color,
             label: price(level.value),
             badge: level.label,
-            leftLabel: index > 2 ? "EXT" : stateLabel,
+            leftLabel,
             lineStyle: "dashed",
             extentFromRight: 0.37,
             cursor: "ns-resize",
@@ -401,6 +549,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         ref={host}
         className="chart-canvas"
         data-testid={props.compact ? "secondary-chart" : "primary-chart"}
+        onPointerLeave={() => bracket.current?.setHover(null)}
       />
     );
   },

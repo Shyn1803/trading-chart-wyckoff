@@ -22,3 +22,7 @@ def test_holdout_never_uses_training_entry_in_test_and_folds_are_chronological()
         f["from"] for f in result["walk_forward"]
     )
     assert [s["min_score"] for s in result["sensitivity"]] == [50, 60, 70, 80]
+    fixed = evaluate([], bars, 5, 2, 60, tune_score=False)
+    assert fixed["sensitivity"] == []
+    assert len(fixed["walk_forward"]) == 3
+    assert all(fold["selected_score"] == 60 for fold in fixed["walk_forward"])

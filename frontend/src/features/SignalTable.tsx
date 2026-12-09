@@ -1,19 +1,152 @@
-import { Crosshair, Download } from "lucide-react";
+import { Check, Crosshair, Download, ListFilter, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { Plan } from "../lib/types";
-import { date, price } from "../lib/format";
+import { date, dateWithinSession, price } from "../lib/format";
 import { lifecycle } from "../lib/planLifecycle";
+
+function statusTone(plan: Plan, state: ReturnType<typeof lifecycle>) {
+  if (plan.manual || plan.status === "manual") return "manual";
+  if (plan.eligible && plan.status === "confirmed") return "warning";
+  if (plan.eligible && plan.status === "tracking" && plan.reference_outcome?.warning_signal) return "warning";
+  return plan.status === "expired" ? "neutral" : state.tone;
+}
+
+type SignalEntry = { plan: Plan; state: ReturnType<typeof lifecycle> };
+type ColumnValue = (entry: SignalEntry) => string | number | undefined;
+type ColumnFilter = { from: string; to?: string };
+type FilterColumn = { label: string; value: ColumnValue; numeric?: boolean; status?: boolean };
+const emptyFilter: ColumnFilter = { from: "" };
+
+const entryTime = ({ plan, state }: SignalEntry) =>
+  state.entryTime ? dateWithinSession(state.entryTime, plan.confirmed_at) : "Chưa vào";
+const exitTime = ({ plan, state }: SignalEntry) => {
+  if (state.exitTime) {
+    const value = state.exitPrice === null ? "Chưa rõ giá" : price(state.exitPrice);
+    return `${value} · ${dateWithinSession(state.exitTime, plan.confirmed_at)}`;
+  }
+  const time = state.cancelledTime ?? state.uncertainTime;
+  return time ? dateWithinSession(time, plan.confirmed_at) : "—";
+};
+
+function matchesFilter(value: string | number | undefined, column: FilterColumn, filter: ColumnFilter) {
+  if (!filter.from.trim() && !filter.to?.trim()) return true;
+  if (column.numeric) {
+    return typeof value === "number" &&
+      (!filter.from || value >= Number(filter.from)) &&
+      (!filter.to || value <= Number(filter.to));
+  }
+  if (column.status) return value === filter.from;
+  return String(value ?? "").toLocaleLowerCase("vi").includes(filter.from.trim().toLocaleLowerCase("vi"));
+}
 
 export function SignalTable({
   plans,
   selected,
   onSelect,
+  onClear,
   history = false,
+  spreadAdjusted = false,
+  exportHost,
+  summary,
 }: {
   plans: Plan[];
   selected: string | null;
   onSelect: (p: Plan) => void;
+  onClear: () => void;
   history?: boolean;
+  spreadAdjusted?: boolean;
+  exportHost?: HTMLElement | null;
+  summary?: ReactNode;
 }) {
+  const [filters, setFilters] = useState<Record<string, ColumnFilter>>({});
+  const columns = {
+    confirmed: { label: "Xác nhận (UTC+7)", value: ({ plan }) => date(plan.confirmed_at) },
+    setup: { label: "Setup / Hướng", value: ({ plan }) => `${plan.setup} ${plan.direction}` },
+    entry: { label: "Entry", value: ({ plan }) => plan.entry, numeric: true },
+    stop: { label: "Stop Loss", value: ({ plan }) => plan.stop, numeric: true },
+    target: { label: "TP1", value: ({ plan }) => plan.targets[0], numeric: true },
+    ratio: { label: spreadAdjusted ? "R:R sau spread" : "R:R", value: ({ plan }) => spreadAdjusted ? plan.net_rr : plan.rr, numeric: true },
+    score: { label: "Điểm", value: ({ plan }) => plan.score, numeric: true },
+    status: { label: "Trạng thái", value: ({ state }) => state.title, status: true },
+    entryTime: { label: "Vào tham chiếu", value: entryTime },
+    exitTime: { label: "Kết thúc", value: exitTime },
+  } satisfies Record<string, FilterColumn>;
+  type Column = keyof typeof columns;
+  const [openColumn, setOpenColumn] = useState<Column | null>(null);
+  const popoverId = useId();
+  const filterPopover = useRef<HTMLDivElement>(null);
+  const filterTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (openColumn) filterPopover.current?.querySelector<HTMLElement>('input, [aria-pressed="true"]')?.focus();
+  }, [openColumn]);
+  const activeFilters = (Object.keys(filters) as Column[]).filter((key) => filters[key].from.trim() || filters[key].to?.trim());
+  const entries = plans.map((plan) => ({ plan, state: lifecycle(plan) }));
+  const statuses = new Map<string, number>();
+  for (const { state } of entries) {
+    statuses.set(state.title, (statuses.get(state.title) ?? 0) + 1);
+  }
+  const savedStatus = filters.status?.from;
+  if (savedStatus && !statuses.has(savedStatus)) statuses.set(savedStatus, 0);
+  const filtered = entries.filter((entry) => activeFilters.every((key) =>
+    matchesFilter(columns[key].value(entry), columns[key], filters[key]),
+  ));
+  const activeColumn = openColumn;
+  const column: FilterColumn | undefined = activeColumn ? columns[activeColumn] : undefined;
+  const currentFilter = activeColumn ? filters[activeColumn] ?? emptyFilter : emptyFilter;
+  const statusOptions = [["", entries.length] as const, ...[...statuses].sort(([a], [b]) => a.localeCompare(b, "vi"))];
+
+  function closeFilter() {
+    filterPopover.current?.hidePopover();
+    filterTrigger.current?.focus();
+  }
+
+  function updateFilter(field: keyof ColumnFilter, value: string) {
+    if (activeColumn) setFilters({ ...filters, [activeColumn]: { ...currentFilter, [field]: value } });
+  }
+
+  function header(key: Column) {
+    const { label } = columns[key];
+    const filtered = activeFilters.includes(key);
+    return (
+      <th scope="col">
+        <span className="signal-column-title">
+          {label}
+          {!history && (
+            <button
+              type="button"
+              className={`column-filter-button${filtered ? " is-filtered" : ""}`}
+              aria-label={`Lọc ${label}`}
+              aria-expanded={openColumn === key}
+              aria-controls={popoverId}
+              title={`Lọc ${label}`}
+              onClick={(e) => {
+                const popup = filterPopover.current;
+                if (!popup) return;
+                if (openColumn === key && popup.matches(":popover-open")) {
+                  popup.hidePopover();
+                  return;
+                }
+                const rect = e.currentTarget.getBoundingClientRect();
+                filterTrigger.current = e.currentTarget;
+                popup.style.left = `${Math.max(8, Math.min(window.innerWidth - 238, rect.right - 230))}px`;
+                const below = window.innerHeight - rect.bottom;
+                const above = rect.top >= below;
+                popup.style.top = above ? "auto" : `${rect.bottom + 5}px`;
+                popup.style.bottom = above ? `${window.innerHeight - rect.top + 5}px` : "auto";
+                popup.style.maxHeight = `${Math.max(96, (above ? rect.top : below) - 12)}px`;
+                setOpenColumn(key);
+                if (!popup.matches(":popover-open")) popup.showPopover();
+              }}
+            >
+              <ListFilter size={12} aria-hidden="true" />
+            </button>
+          )}
+        </span>
+      </th>
+    );
+  }
+
   function download() {
     const rows = [
       [
@@ -38,8 +171,11 @@ export function SignalTable({
         "exit_reason",
         "exit_event_ids",
         "exit_decision_at",
+        "net_rr",
+        "volume_available",
+        "volume_confirmed",
       ],
-      ...plans.map((p) => [
+      ...filtered.map(({ plan: p, state }) => [
         p.symbol,
         p.source,
         p.timeframe,
@@ -52,19 +188,19 @@ export function SignalTable({
         p.score,
         p.status,
         new Date(p.confirmed_at * 1000).toISOString(),
-        lifecycle(p).entryTime
-          ? new Date(lifecycle(p).entryTime! * 1000).toISOString()
+        state.entryTime
+          ? new Date(state.entryTime * 1000).toISOString()
           : "",
-        lifecycle(p).exitTime
-          ? new Date(lifecycle(p).exitTime! * 1000).toISOString()
+        state.exitTime
+          ? new Date(state.exitTime * 1000).toISOString()
           : "",
-        lifecycle(p).exitPrice ?? "",
+        state.exitPrice ?? "",
         p.eligible && !p.manual ? (p.reference_outcome?.outcome ?? "") : "",
-        lifecycle(p).cancelledTime
-          ? new Date(lifecycle(p).cancelledTime! * 1000).toISOString()
+        state.cancelledTime
+          ? new Date(state.cancelledTime * 1000).toISOString()
           : "",
-        lifecycle(p).uncertainTime
-          ? new Date(lifecycle(p).uncertainTime! * 1000).toISOString()
+        state.uncertainTime
+          ? new Date(state.uncertainTime * 1000).toISOString()
           : "",
         !p.manual && p.eligible
           ? (p.reference_outcome?.exit_signal?.reason ?? "")
@@ -77,6 +213,9 @@ export function SignalTable({
               p.reference_outcome.exit_signal.confirmed_at * 1000,
             ).toISOString()
           : "",
+        p.net_rr ?? "",
+        p.volume_available ?? "",
+        p.volume_confirmed ?? "",
       ]),
     ];
     const a = document.createElement("a");
@@ -107,119 +246,188 @@ export function SignalTable({
   }
   return (
     <div className="signal-table">
-      <div className="table-caption">
-        <span>
-          {history
-            ? "Lịch sử được lưu bền vững · bản gốc và thay đổi trạng thái"
-            : "B/S: vào · XL/XS: thoát sớm · W: cảnh báo · TP1/SL: chốt/cắt · UTC+7"}
-        </span>
+      {exportHost && plans.length > 0 && createPortal(
         <button
-          className="text-button"
+          type="button"
+          className="text-button export-signals"
+          aria-label="Xuất CSV"
+          title="Xuất CSV"
           onClick={download}
-          disabled={!plans.length}
+          disabled={!filtered.length}
         >
-          <Download size={12} />
-          Xuất CSV
-        </button>
-      </div>
-      {plans.length ? (
+          <Download size={14} aria-hidden="true" />
+          <span>Xuất CSV</span>
+        </button>,
+        exportHost,
+      )}
+      {(summary || selected || activeFilters.length > 0) && (
+        <div className="table-caption">
+          {summary}
+          {activeFilters.length > 0 && (
+            <button type="button" className="text-button" onClick={() => setFilters({})}>
+              <X size={13} /> Xóa bộ lọc
+            </button>
+          )}
+          {selected && (
+            <button type="button" className="text-button clear-signal" onClick={onClear}>
+              <X size={13} />
+              Bỏ chọn tín hiệu
+            </button>
+          )}
+        </div>
+      )}
+      {!history && <div
+        id={popoverId}
+        ref={filterPopover}
+        className="column-filter-popover"
+        popover="auto"
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          event.stopPropagation();
+          closeFilter();
+        }}
+        onToggle={(event) => {
+          if (!event.currentTarget.matches(":popover-open")) setOpenColumn(null);
+        }}
+      >
+        {column && (
+          <>
+            <strong>{column.label}</strong>
+            {column.status ? (
+              <div className="status-filter-options" role="group" aria-label="Lọc theo trạng thái">
+                {statusOptions.map(([status, count]) => (
+                  <button
+                    key={status}
+                    type="button"
+                    aria-pressed={status === currentFilter.from}
+                    onClick={() => {
+                      updateFilter("from", status);
+                      closeFilter();
+                    }}
+                  >
+                    <span>{status || "Tất cả trạng thái"}</span>
+                    <small>{count}</small>
+                    {status === currentFilter.from && <Check size={13} aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+            ) : column.numeric ? (
+              <div className="column-filter-range">
+                <input type="number" step="any" aria-label="Tối thiểu" placeholder="Từ" value={currentFilter.from} onChange={(e) => updateFilter("from", e.target.value)} />
+                <input type="number" step="any" aria-label="Tối đa" placeholder="Đến" value={currentFilter.to ?? ""} onChange={(e) => updateFilter("to", e.target.value)} />
+              </div>
+            ) : (
+              <input type="search" aria-label={`Tìm ${column.label}`} placeholder="Tìm trong cột" value={currentFilter.from} onChange={(e) => updateFilter("from", e.target.value)} />
+            )}
+            {!column.status && <button type="button" className="text-button" onClick={() => {
+              if (activeColumn) setFilters({ ...filters, [activeColumn]: emptyFilter });
+              closeFilter();
+            }}>
+              Xóa lọc cột
+            </button>}
+          </>
+        )}
+      </div>}
+      {plans.length > 0 && (
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Thời gian xác nhận</th>
-                <th>Thị trường</th>
-                <th>Setup / Hướng</th>
-                <th>Entry</th>
-                <th>Stop Loss</th>
-                <th>TP1</th>
-                <th>R:R</th>
-                <th>Điểm</th>
-                <th>Trạng thái</th>
-                <th>Vào tham chiếu</th>
-                <th>Thoát / Giá / Thời gian</th>
-                <th>Hủy / Nến chưa rõ</th>
+                {header("confirmed")}
+                {history && <th>Thị trường</th>}
+                {header("setup")}
+                {header("entry")}
+                {header("stop")}
+                {header("target")}
+                {header("ratio")}
+                {!spreadAdjusted && header("score")}
+                {header("status")}
+                {header("entryTime")}
+                {header("exitTime")}
                 <th />
               </tr>
             </thead>
             <tbody>
-              {[...plans]
+              {[...filtered]
                 .reverse()
                 .slice(0, 80)
-                .map((p) => (
-                  <tr
-                    key={p.id}
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") onSelect(p);
-                    }}
-                    onClick={() => onSelect(p)}
-                    className={p.id === selected ? "selected-row" : ""}
-                    data-testid="signal-row"
-                  >
-                    <td className="mono muted">{date(p.confirmed_at)}</td>
-                    <td>
-                      {p.symbol === "BTCUSDT" ? "BTC / USDT" : "XAU / USD"}{" "}
-                      <small className="muted">{p.timeframe}</small>
-                    </td>
-                    <td>
-                      <b>{p.setup}</b>{" "}
-                      <span
-                        className={`table-direction ${p.direction === "BUY" ? "bullish" : "bearish"}`}
-                      >
-                        {p.direction}
-                      </span>
-                    </td>
-                    <td className="mono">{price(p.entry)}</td>
-                    <td className="mono bearish">{price(p.stop)}</td>
-                    <td className="mono bullish">{price(p.targets[0])}</td>
-                    <td className="mono">1:{p.rr.toFixed(1)}</td>
-                    <td>
-                      <span className="table-score mono">{p.score}</span>
-                    </td>
-                    <td>
-                      <span
-                        className={`table-status ${p.status === "confirmed" ? "active" : ""}`}
-                      >
-                        {lifecycle(p).title}
-                      </span>
-                    </td>
-                    <td className="mono">
-                      {lifecycle(p).entryTime
-                        ? `${price(p.entry)} · ${date(lifecycle(p).entryTime!)}`
-                        : "Chưa vào"}
-                    </td>
-                    <td className={`mono tone-${lifecycle(p).tone}`}>
-                      {lifecycle(p).exitTime ? (
-                        <>
-                          {lifecycle(p).exitPrice === null
-                            ? "Chưa rõ giá"
-                            : price(lifecycle(p).exitPrice)}{" "}
-                          · {date(lifecycle(p).exitTime!)}
-                        </>
-                      ) : (
-                        "—"
+                .map(({ plan: p, state }) => {
+                  return (
+                    <tr
+                      key={p.id}
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onSelect(p);
+                        }
+                      }}
+                      onClick={() => onSelect(p)}
+                      className={p.id === selected ? "selected-row" : ""}
+                      data-testid="signal-row"
+                    >
+                      <td className="mono muted">{date(p.confirmed_at)}</td>
+                      {history && (
+                        <td>
+                          {p.symbol === "BTCUSDT" ? "BTC / USDT" : "XAU / USD"}{" "}
+                          <small className="muted">{p.timeframe}</small>
+                        </td>
                       )}
-                    </td>
-                    <td className="mono tone-warning">
-                      {lifecycle(p).cancelledTime
-                        ? `Hủy · ${date(lifecycle(p).cancelledTime!)}`
-                        : lifecycle(p).uncertainTime
-                          ? `Chưa rõ · ${date(lifecycle(p).uncertainTime!)}`
-                          : "—"}
-                    </td>
-                    <td>
-                      <Crosshair size={12} />
-                    </td>
-                  </tr>
-                ))}
+                      <td>
+                        <b>{p.setup}</b>{" "}
+                        <span
+                          className={`table-direction ${p.direction === "BUY" ? "bullish" : "bearish"}`}
+                        >
+                          {p.direction}
+                        </span>
+                      </td>
+                      <td className="mono">{price(p.entry)}</td>
+                      <td className="mono bearish">{price(p.stop)}</td>
+                      <td className="mono bullish">{price(p.targets[0])}</td>
+                      <td className="mono">
+                        {spreadAdjusted
+                          ? p.net_rr === undefined
+                            ? "—"
+                            : `1:${p.net_rr.toFixed(2)}`
+                          : `1:${p.rr.toFixed(1)}`}
+                      </td>
+                      {!spreadAdjusted && (
+                        <td><span className="table-score mono">{p.score}</span></td>
+                      )}
+                      <td>
+                        <span
+                          className="table-status"
+                          data-tone={statusTone(p, state)}
+                        >
+                          {state.title}
+                        </span>
+                      </td>
+                      <td className="mono">
+                        {entryTime({ plan: p, state })}
+                      </td>
+                      <td className={`mono tone-${state.tone}`}>
+                        {exitTime({ plan: p, state })}
+                      </td>
+                      <td>
+                        <Crosshair size={12} />
+                      </td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
-      ) : (
+      )}
+      {!filtered.length && (
         <div className="empty-inline">
-          Chưa có kế hoạch phù hợp với bộ lọc. Engine tiếp tục theo dõi cấu
-          trúc.
+          {activeFilters.length > 0
+            ? "Không có tín hiệu khớp bộ lọc."
+            : history
+            ? "Chưa có kế hoạch trong nhật ký."
+            : spreadAdjusted
+              ? "Chưa có tín hiệu trong dữ liệu đã tải."
+              : "Chưa có tín hiệu phù hợp với bộ lọc."}
         </div>
       )}
     </div>

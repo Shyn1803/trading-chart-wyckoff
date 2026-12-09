@@ -12,6 +12,7 @@ INTERVALS = {
     "1d": 86400,
 }
 SYMBOLS = {"BTCUSDT": "Bitcoin / Tether", "XAUUSD": "Gold / US Dollar"}
+Strategy = Literal["legacy", "retest-v2", "confirmed-retest", "gold-retest"]
 
 
 class Candle(BaseModel):
@@ -40,7 +41,7 @@ class Candle(BaseModel):
 
 
 class BacktestRequest(BaseModel):
-    strategy: Literal["legacy", "retest-v2"] = "legacy"
+    strategy: Strategy = "legacy"
     symbol: str = "BTCUSDT"
     timeframe: str = "15m"
     fee_bps: float = Field(default=5, ge=0, le=100)
@@ -57,7 +58,7 @@ class AlertRequest(BaseModel):
 
 
 class ReplayRequest(BaseModel):
-    strategy: Literal["legacy", "retest-v2"] = "legacy"
+    strategy: Strategy = "legacy"
     symbol: str
     timeframe: str
     source: str = Field(max_length=40)

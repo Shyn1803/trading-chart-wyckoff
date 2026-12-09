@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, BellRing, Plus, Trash2 } from "lucide-react";
 import { api } from "../lib/api";
 import type { PriceAlert, SymbolCode } from "../lib/types";
@@ -10,17 +10,28 @@ export function AlertsPanel({
   onToast,
   onCount,
   source,
+  prefill,
+  onPrefillConsumed,
 }: {
   symbol: SymbolCode;
   lastPrice: number;
   onToast: (s: string) => void;
   onCount: (n: number) => void;
   source: string;
+  prefill: { price: number } | null;
+  onPrefillConsumed: () => void;
 }) {
   const [alerts, setAlerts] = useState<PriceAlert[]>([]),
     [level, setLevel] = useState(""),
     [condition, setCondition] = useState("above"),
     [busy, setBusy] = useState(false);
+  const priceInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!prefill) return;
+    setLevel(String(prefill.price));
+    priceInput.current?.focus();
+    onPrefillConsumed();
+  }, [prefill, onPrefillConsumed]);
   useEffect(() => {
     let dead = false;
     const load = () =>
@@ -54,7 +65,7 @@ export function AlertsPanel({
           note: "",
         }),
       });
-      setAlerts((a) => [item, ...a]);
+      setAlerts((a) => [item, ...a.filter((alert) => alert.id !== item.id)]);
       onCount(alerts.filter((a) => !a.triggered).length + 1);
       setLevel("");
       onToast("Đã tạo cảnh báo giá · backend theo dõi mỗi 10 giây");
@@ -88,6 +99,7 @@ export function AlertsPanel({
           <option value="below">Giá nhỏ hơn hoặc bằng</option>
         </select>
         <input
+          ref={priceInput}
           aria-label="Giá cảnh báo"
           placeholder={price(lastPrice)}
           type="number"

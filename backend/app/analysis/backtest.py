@@ -4,12 +4,14 @@ from app.models import Candle, INTERVALS
 from app.analysis.exits import after_entry
 
 SIMULATOR_VERSION = "reference-fill/1.1.0"
+STOP_ENTRY_VERSION = "reference-stop-fill/1.0.0"
 
 
 def simulate_plan(
     plan: dict, bars: list[Candle], fee_bps: float = 5, slippage_bps: float = 2
 ) -> dict:
-    return _simulate_plan(plan, bars, fee_bps, slippage_bps) | {"execution_model": SIMULATOR_VERSION}
+    version = STOP_ENTRY_VERSION if plan.get("entry_mode") == "stop_trigger" else SIMULATOR_VERSION
+    return _simulate_plan(plan, bars, fee_bps, slippage_bps) | {"execution_model": version}
 
 
 def _simulate_plan(
@@ -19,8 +21,10 @@ def _simulate_plan(
     filled = False
     entry_time = None
     buy = plan["direction"] == "BUY"
+    sign = 1 if buy else -1
     entry, stop, target = plan["entry"], plan["stop"], plan["targets"][0]
     risk = abs(entry - stop)
+    round_trip_cost = plan.get("round_trip_cost_usd_per_oz")
     signals = sorted(plan.get("exit_signals", []), key=lambda s: (s["confirmed_at"], s["event_id"]))
     seconds = INTERVALS.get(plan.get("timeframe", "1m"), 60)
 
@@ -43,8 +47,9 @@ def _simulate_plan(
         return result
 
     def resolved(outcome, exit_price, exit_time, signal=None):
-        gross = (exit_price - entry) * (1 if buy else -1) / risk
-        costs = (entry + exit_price) * (fee_bps + slippage_bps) / 10000 / risk
+        gross = (exit_price - entry) * sign / risk
+        costs = (round_trip_cost if round_trip_cost is not None else
+                 (entry + exit_price) * (fee_bps + slippage_bps) / 10000) / risk
         result = dict(outcome=outcome, r=round(gross-costs, 4), entry_time=entry_time,
                       exit_time=exit_time, entry_price=entry, exit_price=exit_price)
         if signal:
@@ -57,16 +62,34 @@ def _simulate_plan(
         if not filled:
             if b.time >= plan["expires_at"]:
                 break
-            if plan.get("entry_mode")=="next_open":
-                actual=b.open
-                sign=1 if buy else -1
-                modeled_cost=plan.get("entry_cost_bps",fee_bps+slippage_bps)/10000
-                net_risk=abs(actual-stop)+(actual+stop)*modeled_cost
-                net_reward=(target-actual)*sign-(actual+target)*modeled_cost
-                cost_r=(actual+stop)*modeled_cost/max(abs(actual-stop),1e-12)
+            mode = plan.get("entry_mode")
+            if mode in ("next_open", "stop_trigger"):
+                actual = b.open
+                if mode == "stop_trigger":
+                    boundary = plan.get("pending_invalidation_price")
+                    if (b.open - stop) * sign <= 0 or (boundary is not None and (b.open - boundary) * sign < 0):
+                        return dict(outcome="cancelled", r=0, entry_time=None, exit_time=b.time,
+                                    cancel_reason="Opening quote invalidated setup before stop entry")
+                    reached = b.high >= entry if buy else b.low <= entry
+                    touched_sl = b.low <= stop if buy else b.high >= stop
+                    if not reached:
+                        if touched_sl or (boundary is not None and (b.close - boundary) * sign < 0):
+                            return dict(outcome="cancelled", r=0, entry_time=None, exit_time=b.time,
+                                        cancel_reason="Stop reached before entry trigger")
+                        continue
+                    actual = max(entry, b.open) if buy else min(entry, b.open)
+                    if actual != b.open and touched_sl:
+                        return dict(outcome="ambiguous_entry", r=0, entry_time=None, exit_time=b.time,
+                                    cancel_reason="OHLC cannot order stop entry and protective stop")
+                modeled_rate = plan.get("entry_cost_bps", fee_bps + slippage_bps) / 10000
+                stop_cost = round_trip_cost if round_trip_cost is not None else (actual + stop) * modeled_rate
+                target_cost = round_trip_cost if round_trip_cost is not None else (actual + target) * modeled_rate
+                net_risk=abs(actual-stop)+stop_cost
+                net_reward=(target-actual)*sign-target_cost
+                cost_r=stop_cost/max(abs(actual-stop),1e-12)
                 if ((actual-stop)*sign<=0 or (target-actual)*sign<=0 or net_risk<=0
                         or net_reward/net_risk<plan.get("min_net_rr",1.5) or cost_r>plan.get("max_cost_risk",float("inf"))):
-                    return {"outcome":"cancelled","r":0,"entry_time":None,"exit_time":b.time,"cancel_reason":"Next-open gap fails stop/target/netRR/cost gate"}
+                    return {"outcome":"cancelled","r":0,"entry_time":None,"exit_time":b.time,"cancel_reason":"Reference fill fails stop/target/netRR/cost gate"}
                 entry=actual;risk=abs(entry-stop)
                 filled,entry_time=True,b.time;newly_filled=True
             elif (b.open <= stop if buy else b.open >= stop):
@@ -99,7 +122,7 @@ def _simulate_plan(
                              and after_entry(s, entry_time) and s["confirmed_at"] <= b.time), None)
             if decision:
                 return resolved("structure_exit", b.open, b.time, decision)
-        if newly_filled and b.open != entry and (sl or tp):
+        if newly_filled and plan.get("entry_mode") != "stop_trigger" and b.open != entry and (sl or tp):
             # OHLC cannot tell whether the extreme preceded the first entry touch.
             # Exclude this unknowable fill path from performance metrics.
             return finish({
@@ -171,8 +194,9 @@ def run_backtest(
     wins = [t for t in closed if t["r"] > 0]
     losses = [t for t in closed if t["r"] <= 0]
     loss_sum = abs(sum(t["r"] for t in losses))
+    fixed_spreads = {p["round_trip_cost_usd_per_oz"] for p in plans if "round_trip_cost_usd_per_oz" in p}
     return {
-        "execution_model": SIMULATOR_VERSION,
+        "execution_model": STOP_ENTRY_VERSION if any(p.get("entry_mode") == "stop_trigger" for p in plans) else SIMULATOR_VERSION,
         "trades": trades,
         "equity": equity,
         "metrics": {
@@ -193,12 +217,16 @@ def run_backtest(
             "Mô phỏng TP1 / SL hoặc thoát cấu trúc, một vị thế tham chiếu tại một thời điểm",
             "Một kế hoạch chờ hoặc đang mở từ lúc xác nhận; kế hoạch khác bị bỏ qua trong thời gian đó",
             "Entry và SL/TP cùng nến với open khác Entry: không xác định thứ tự, loại khỏi chỉ số hiệu quả",
-            ("V2 vào open nến tiếp theo; kiểm tra lại phía SL/TP, R:R sau phí và chi phí/rủi ro; hết hạn sau 3 nến"
+            ("Stop-entry LPS/LPSY; hết hạn sau 3 nến. Giá gap dùng open bất lợi; nến chạm cả entry và SL không rõ thứ tự được loại."
+             if any(p.get("entry_mode") == "stop_trigger" for p in plans) else
+             "V2 vào open nến tiếp theo; kiểm tra lại phía SL/TP, R:R sau phí và chi phí/rủi ro; hết hạn sau 3 nến"
              if any(p.get("entry_mode") == "next_open" for p in plans) else
              "Không vào trước nến kế tiếp; giá phải giao mức Entry tham chiếu, hết hạn sau 12 nến"),
             "Gap xuyên SL sau khi vào: dùng giá mở cửa xấu hơn; cấu trúc vỡ trước Entry: hủy kế hoạch",
             "SL và TP cùng nến: không rõ thứ tự, tính SL trước",
-            "Phí và trượt giá tính hai chiều; báo cáo tổng là trong mẫu, xem holdout/walk-forward riêng",
+            (f"Spread khứ hồi cố định ${next(iter(fixed_spreads)):.2f}/oz; kết quả tổng là trong mẫu."
+             if len(fixed_spreads) == 1 else
+             "Phí và trượt giá tính hai chiều; báo cáo tổng là trong mẫu, xem holdout/walk-forward riêng"),
         ],
         "fee_bps": fee_bps,
         "slippage_bps": slippage_bps,

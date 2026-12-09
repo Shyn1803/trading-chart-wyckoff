@@ -1,7 +1,6 @@
 import asyncio
 import time
 import json
-from typing import Literal
 from pathlib import Path
 from urllib.parse import urlsplit
 from contextlib import asynccontextmanager
@@ -12,7 +11,7 @@ from app.analysis.backtest import SIMULATOR_VERSION
 from app.analysis.research import evaluate
 from app.analysis.policy import policy_manifest
 from app.market.service import MarketService
-from app.models import SYMBOLS, INTERVALS, AlertRequest, BacktestRequest, ReplayRequest
+from app.models import SYMBOLS, INTERVALS, AlertRequest, BacktestRequest, ReplayRequest, Strategy
 from app.storage import Storage
 
 
@@ -107,7 +106,7 @@ async def chart_payload(
             if p["status"] == "confirmed":
                 p["status"] = "data_paused"
     else:
-        analysis["summary"]["trade_gate"] = "experimental" if strategy == "retest-v2" else "ready"
+        analysis["summary"]["trade_gate"] = "experimental" if strategy != "legacy" else "ready"
     if replay_index is None and end is None and snap["status"] == "live":
         app.state.storage.record_signals(analysis["plans"])
     return {
@@ -125,7 +124,7 @@ async def chart(
     timeframe: str = "15m",
     end: int | None = Query(None, gt=0),
     replay_index: int | None = Query(None, ge=1, le=1000),
-    strategy: Literal["legacy", "retest-v2"] = "legacy",
+    strategy: Strategy = "legacy",
 ):
     return await chart_payload(symbol, timeframe, end, replay_index, strategy)
 
@@ -138,7 +137,7 @@ async def algorithm():
 
 
 @app.get("/api/context")
-async def context(symbol: str = "BTCUSDT", strategy: Literal["legacy", "retest-v2"] = "legacy"):
+async def context(symbol: str = "BTCUSDT", strategy: Strategy = "legacy"):
     validate(symbol, "1h")
 
     async def one(tf):
@@ -165,13 +164,15 @@ async def backtest(req: BacktestRequest):
     analysis = await asyncio.to_thread(
         analyze, snap["bars"], req.symbol, req.timeframe, snap["source"], True, req.strategy
     )
+    fixed_spread = req.strategy in ("confirmed-retest", "gold-retest")
     result = await asyncio.to_thread(
         evaluate,
         analysis["plans"],
         snap["bars"],
-        req.fee_bps,
-        req.slippage_bps,
-        req.min_score,
+        0 if fixed_spread else req.fee_bps,
+        0 if fixed_spread else req.slippage_bps,
+        60 if req.strategy == "gold-retest" else req.min_score,
+        tune_score=req.strategy != "gold-retest",
     )
     return {
         **result,
@@ -197,7 +198,7 @@ async def replay(req: ReplayRequest):
 
 
 @app.get("/api/signals")
-def signals(symbol: str | None = None, strategy: Literal["legacy", "retest-v2"] = "legacy"):
+def signals(symbol: str | None = None, strategy: Strategy = "legacy"):
     if symbol and symbol not in SYMBOLS:
         raise HTTPException(422, "Unsupported symbol")
     return app.state.storage.signals(symbol, strategy)
@@ -225,7 +226,7 @@ def delete_alert(alert_id: str):
 
 @app.websocket("/api/stream")
 async def stream(ws: WebSocket, symbol: str = "BTCUSDT", timeframe: str = "15m",
-                 strategy: Literal["legacy", "retest-v2"] = "legacy"):
+                 strategy: Strategy = "legacy"):
     origin = ws.headers.get("origin")
     if origin and urlsplit(origin).netloc != ws.headers.get("host"):
         await ws.close(code=1008)

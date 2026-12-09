@@ -69,23 +69,47 @@ export class WyckoffOverlay implements IPrimitive {
           right = Math.min(w, x(range.end)),
           top = y(range.high),
           bottom = y(range.low);
-        ctx.fillStyle = palette.rangeFill;
-        ctx.fillRect(left, top, right - left, bottom - top);
-        ctx.strokeStyle = palette.warning;
-        ctx.lineWidth = 1;
-        ctx.setLineDash([5, 5]);
-        for (const level of [top, bottom]) {
-          ctx.beginPath();
-          ctx.moveTo(left, level);
-          ctx.lineTo(right, level);
-          ctx.stroke();
+        if (right > left) {
+          const band =
+            Math.sign(bottom - top) * Math.min(7, Math.abs(bottom - top) / 3);
+          const levels = [
+            {
+              y: top,
+              depth: band,
+              color: palette.loss,
+              fill: palette.resistanceFill,
+              label: "TR · KHÁNG CỰ",
+              labelOffset: -10,
+            },
+            {
+              y: bottom,
+              depth: -band,
+              color: palette.profit,
+              fill: palette.supportFill,
+              label: "TR · HỖ TRỢ",
+              labelOffset: 12,
+            },
+          ];
+          ctx.lineWidth = 1;
+          for (const level of levels) {
+            ctx.fillStyle = level.fill;
+            ctx.fillRect(left, level.y, right - left, level.depth);
+            ctx.strokeStyle = level.color;
+            ctx.globalAlpha = 0.65;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(left, level.y);
+            ctx.lineTo(right, level.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1;
+            const labelY = level.y + level.labelOffset;
+            if (labelY > 8 && labelY < h - 8) {
+              ctx.fillStyle = level.color;
+              ctx.fillText(level.label, Math.max(10, left + 8), labelY);
+            }
+          }
         }
-        ctx.setLineDash([]);
-        ctx.fillStyle = palette.warning;
-        if (top > 12 && top < h - 16)
-          ctx.fillText("TR · KHÁNG CỰ", Math.max(10, left + 8), top - 10);
-        if (bottom > 12 && bottom < h - 16)
-          ctx.fillText("TR · HỖ TRỢ", Math.max(10, left + 8), bottom + 12);
       }
     }
     if (this.layers.swings) {

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import type { Context, Plan, Snapshot, WyckoffEvent } from "../lib/types";
 import { PlanLifecycle } from "./PlanLifecycle";
+import { chartTargets, lifecycle } from "../lib/planLifecycle";
 import {
   biasLabel,
   date,
@@ -53,7 +54,14 @@ export function AnalysisPanel({
   const summary = snapshot?.analysis.summary;
   const plans = snapshot?.analysis.plans ?? [];
   const risk = plan ? Math.abs(plan.entry - plan.stop) : 0;
-  const quantity = risk ? (capital * riskPercent) / 100 / risk : 0;
+  const budget = (capital * riskPercent) / 100;
+  const focused = plan?.strategy === "gold-retest";
+  const goldAnalysis = snapshot?.strategy === "gold-retest" || focused;
+  const riskPerOunce = risk + (plan?.round_trip_cost_usd_per_oz ?? 0);
+  const ounces = focused && plan && risk > 0
+    ? Math.floor(Math.min(budget / riskPerOunce, (capital * .30 * 100) / plan.entry) + 1e-12)
+    : 0;
+  const quantity = risk ? budget / risk : 0;
   const score = event?.score ?? plan?.score ?? 0;
   const evidence =
     event && event.id !== plan?.event_id
@@ -63,7 +71,7 @@ export function AnalysisPanel({
     if (!plan) return;
     try {
       await navigator.clipboard.writeText(
-        `${plan.symbol} ${plan.timeframe} ${plan.direction} · ${plan.setup}\nEntry ${plan.entry.toFixed(2)}\nSL ${plan.stop.toFixed(2)}\n${plan.targets.map((t, i) => `TP${i + 1} ${t.toFixed(2)}`).join("\n")}\n${statusLabel[plan.status] ?? plan.status}`,
+        `${plan.symbol} ${plan.timeframe} ${plan.direction} · ${plan.setup}\nEntry ${plan.entry.toFixed(2)}\nSL ${plan.stop.toFixed(2)}\n${chartTargets(plan).map((t, i) => `TP${i + 1} ${t.toFixed(2)}`).join("\n")}\n${statusLabel[plan.status] ?? plan.status}`,
       );
       onToast("Đã sao chép kế hoạch");
     } catch {
@@ -164,11 +172,7 @@ export function AnalysisPanel({
                   {plan.setup} <span className="muted">/ {plan.timeframe}</span>
                 </span>
               </div>
-              <div className="plan-status">
-                <span className="status-dot" />
-                {statusLabel[plan.status] ?? plan.status}
-                {plan.manual && <span className="manual-tag">CHỈNH TAY</span>}
-              </div>
+              {plan.manual && <span className="manual-tag">CHỈNH TAY</span>}
               <div className="entry-row">
                 <span>Vùng Entry</span>
                 <strong className="mono" data-testid="plan-entry">
@@ -187,7 +191,7 @@ export function AnalysisPanel({
                   {price(plan.stop)}
                 </b>
               </div>
-              {plan.targets.map((t, i) => (
+              {chartTargets(plan).map((t, i) => (
                 <div className="price-level" key={i}>
                   <span>
                     <i className="level-dot green" />
@@ -198,12 +202,15 @@ export function AnalysisPanel({
               ))}
               <div className="risk-reward">
                 <span>
-                  Reward / Risk <b className="mono">1 : {plan.rr.toFixed(2)}</b>
+                  {focused ? "R:R sau spread" : "Reward / Risk"}{" "}
+                  <b className="mono">1 : {(focused ? plan.net_rr ?? plan.rr : plan.rr).toFixed(2)}</b>
                 </span>
-                <span className="score-pill">{plan.score}/100</span>
+                {!focused && <span className="score-pill">{plan.score}/100</span>}
               </div>
             </div>
-            <p className="plan-reason">{plan.reason}</p>
+            {!plan.manual && plan.reason !== lifecycle(plan).action && (
+              <p className="plan-reason">{plan.reason}</p>
+            )}
             {plan.strategy === "retest-v2" && (
               <p className="muted tiny">
                 V2: Entry là open nến kế tiếp khi đã có dữ liệu đóng; trước đó
@@ -214,12 +221,17 @@ export function AnalysisPanel({
                   ` Giá dự kiến: ${price(plan.planned_entry)}.`}
               </p>
             )}
+            {(plan.strategy === "confirmed-retest" || focused) && (
+              <p className="muted tiny">
+                {plan.entry_mode === "stop_trigger" ? "Stop-entry qua cực trị nến retest." : "Entry tham chiếu tại open nến kế tiếp."}
+                {!focused && plan.net_rr !== undefined && ` R:R sau spread: 1:${plan.net_rr.toFixed(2)}.`}
+              </p>
+            )}
             <p className="muted tiny">
               {plan.exit_policy
                 ? "Chính sách tham chiếu: TP1 / SL hoặc thoát sớm khi cặp cấu trúc ngược được xác nhận."
-                : "Chính sách gốc: chốt toàn bộ tại TP1 hoặc SL."}{" "}
-              TP2 / TP3 là phương án mở rộng, không được tính là các lần chốt
-              tiếp theo.
+                : "Chính sách gốc: chốt toàn bộ tại TP1 hoặc SL."}
+              {!focused && " TP2 / TP3 là mục tiêu mở rộng để tham khảo."}
             </p>
             {plan.direction === "SHORT" && snapshot?.symbol === "BTCUSDT" && (
               <p className="muted tiny">
@@ -230,10 +242,6 @@ export function AnalysisPanel({
               {plan.version} · {sourceLabel[plan.source] ?? plan.source}
             </p>
             <div className="plan-meta">
-              <span>Xác nhận</span>
-              <span className="mono">{date(plan.confirmed_at)}</span>
-            </div>
-            <div className="plan-meta">
               <span>Hết hạn vào vùng</span>
               <span className="mono">{date(plan.expires_at)}</span>
             </div>
@@ -241,12 +249,15 @@ export function AnalysisPanel({
               <ShieldCheck size={14} />
               <span>
                 Rủi ro giả định{" "}
-                <b className="mono">${price((capital * riskPercent) / 100)}</b>
-                <small>
+                <b className="mono">${price(budget)}</b>
+                {focused ? <small data-testid="gold-lot-sizing">
+                  {ounces ? `${(ounces / 100).toFixed(2)} lot · Rủi ro dự kiến $${price(ounces * riskPerOunce)}`
+                    : `Bỏ qua · 0,01 lot cần ngân sách $${price(riskPerOunce)} và đủ ký quỹ`}
+                </small> : <small>
                   {quantity.toFixed(snapshot?.symbol === "BTCUSDT" ? 5 : 3)}{" "}
                   {snapshot?.symbol === "BTCUSDT" ? "BTC" : "oz tham chiếu"} ·{" "}
                   {riskPercent}% vốn
-                </small>
+                </small>}
               </span>
             </div>
             {plan.manual && (
@@ -263,11 +274,14 @@ export function AnalysisPanel({
         ) : (
           <div className="empty-state compact">
             <Target size={25} />
-            <b>Chờ một setup rõ ràng</b>
-            <p>
-              Engine chỉ tạo kế hoạch khi có đủ cấu trúc. Không có tín hiệu cũng
-              là một kết quả phân tích.
-            </p>
+            {snapshot?.analysis.plans.length ? (
+              <>
+                <b>Chưa chọn tín hiệu</b>
+                <p>Chọn một dòng trong bảng hoặc dấu giao dịch trên biểu đồ để xem kế hoạch.</p>
+              </>
+            ) : (
+              <b>{snapshot ? "Chưa có tín hiệu trong dữ liệu đã tải" : "Chờ dữ liệu biểu đồ"}</b>
+            )}
           </div>
         )}
       </section>
@@ -280,6 +294,10 @@ export function AnalysisPanel({
         </div>
         {evidence.length ? (
           <>
+            {goldAnalysis ? <p className="muted tiny" data-testid="gold-price-evidence">
+              {(event?.volume_confirmed ?? plan?.volume_confirmed) ? "Cấu trúc giá và volume xác nhận."
+                : "Xác nhận bằng cấu trúc giá."}
+            </p> : <>
             <div className="evidence-score">
               <span>Điểm quy tắc</span>
               <strong className="mono">
@@ -290,6 +308,7 @@ export function AnalysisPanel({
             <div className="score-track">
               <i style={{ width: `${score}%` }} />
             </div>
+            </>}
             <ul className="evidence-list">
               {evidence.map((e, i) => (
                 <li key={i}>
@@ -359,10 +378,10 @@ export function AnalysisPanel({
       </section>
       <section className="chart-legend-section">
         <p className="muted small">
-          <b>Chú giải trên chart</b>B: vào Buy · S: vào Sell/Short · XL: thoát
-          Buy · XS: thoát Sell · W: cảnh báo · E: Entry · TP1/SL: chốt/cắt · ?:
-          chưa rõ thứ tự. SP: Spring · T: Test. REF: tham chiếu · H: lịch sử ·
-          SIM: chỉnh tay · EXT: mục tiêu mở rộng.
+          <b>Chú giải trên chart</b>
+          {goldAnalysis
+            ? "?: chưa rõ thứ tự. SP: Spring · T: Test. Cảnh báo cấu trúc hiển thị khi chọn kế hoạch."
+            : "B: vào Buy · S: vào Sell/Short · XL: thoát Buy · XS: thoát Sell · W: cảnh báo · E: Entry · TP1/SL: chốt/cắt · ?: chưa rõ thứ tự. SP: Spring · T: Test. REF: tham chiếu · SIM: chỉnh tay · EXT: mục tiêu mở rộng."}
         </p>
       </section>
     </aside>

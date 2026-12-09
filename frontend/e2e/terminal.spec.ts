@@ -17,6 +17,7 @@ test("real BTC chart, overlays, indicators, plan selection and screenshot", asyn
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
+  await expect(page.getByTestId("symbol-picker")).toContainText("BTCUSDT");
   await waitForChart(page);
   await expect(page.locator(".connection-button")).toContainText("LIVE");
   await expect(page.locator(".analysis-panel")).toBeVisible();
@@ -41,13 +42,14 @@ test("real BTC chart, overlays, indicators, plan selection and screenshot", asyn
 
 test("real Gold feed and missing volume disclosure", async ({ page }) => {
   await page.goto("/");
+  await page.getByTestId("symbol-picker").click();
   await page.getByTestId("symbol-XAUUSD").click();
   await waitForChart(page);
   await expect(page.locator(".source-chip")).toContainText("Deriv");
   await expect(page.locator(".source-section")).toContainText(
     "Không có volume giao dịch",
   );
-  await expect(page.getByTestId("symbol-XAUUSD")).toHaveClass(/active/);
+  await expect(page.getByTestId("symbol-picker")).toContainText("XAUUSD");
   await page.screenshot({
     path: "../docs/screenshots/desktop-gold.png",
     fullPage: true,
@@ -171,10 +173,13 @@ test("mobile terminal has usable chart without horizontal overflow", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await waitForChart(page);
-  if (await page.locator(".analysis-panel").isVisible())
+  const tools = page.getByRole("button", { name: "Mở công cụ biểu đồ" });
+  if (await page.locator(".analysis-panel").isVisible()) {
+    await tools.click();
     await page
       .getByRole("button", { name: "Ẩn hiện phân tích", exact: true })
       .click();
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -187,6 +192,7 @@ test("mobile terminal has usable chart without horizontal overflow", async ({
     path: "../docs/screenshots/mobile.png",
     fullPage: true,
   });
+  await tools.click();
   await page
     .getByRole("button", { name: "Ẩn hiện phân tích", exact: true })
     .click();

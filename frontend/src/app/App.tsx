@@ -3,7 +3,7 @@ import { TerminalDialogs } from "./TerminalDialogs";
 import { SecondaryChart } from "../chart/SecondaryChart";
 import { loadPreferences, type Preferences } from "./preferences";
 import { useAlertNotifications } from "../features/useAlertNotifications";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Activity,
   Bell,
@@ -11,7 +11,6 @@ import {
   Camera,
   Check,
   ChevronDown,
-  Clock3,
   Columns2,
   Expand,
   FlaskConical,
@@ -39,9 +38,9 @@ import { AnalysisPanel } from "../features/AnalysisPanel";
 import { AlertsPanel } from "../features/AlertsPanel";
 import { ResearchPanel } from "../features/ResearchPanel";
 import { SignalTable } from "../features/SignalTable";
-import { tradeMarkers } from "../lib/planLifecycle";
+import { chartTargets } from "../lib/planLifecycle";
 import { api, readStorage, writeStorage } from "../lib/api";
-import { date, price, sourceLabel } from "../lib/format";
+import { date } from "../lib/format";
 import {
   TIMEFRAMES,
   type Analysis,
@@ -54,7 +53,9 @@ type Tab = "signals" | "research" | "history" | "alerts";
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
-  const { symbol, timeframe, theme, split, panel, layers, strategy } = prefs;
+  const { symbol, timeframe, theme, split, panel, layers } = prefs;
+  const gold = symbol === "XAUUSD";
+  const strategy = gold ? "gold-retest" : "legacy";
   const strategyQuery = strategy === "legacy" ? "" : `&strategy=${strategy}`;
   const setPref = <K extends keyof Preferences>(
     key: K,
@@ -63,6 +64,11 @@ export default function App() {
   const live = useMarket(symbol, timeframe, strategy);
   const [tab, setTab] = useState<Tab>("signals"),
     [bottomOpen, setBottomOpen] = useState(true);
+  const [signalExportHost, setSignalExportHost] = useState<HTMLSpanElement | null>(null);
+  const [panelHeight, setPanelHeight] = useState<number | null>(null);
+  const [resizingPanel, setResizingPanel] = useState(false);
+  const resizeStart = useRef<{ y: number; height: number } | null>(null);
+  const [alertDraft, setAlertDraft] = useState<{ symbol: typeof symbol; price: number } | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null),
     [selectedEvent, setSelectedEvent] = useState<string | null>(null);
   const [pinnedPlan, setPinnedPlan] = useState<Plan | null>(null);
@@ -78,7 +84,6 @@ export default function App() {
     [settings, setSettings] = useState(false),
     [sourceOpen, setSourceOpen] = useState(false);
   const [alertCount, setAlertCount] = useState(0),
-    [clock, setClock] = useState(new Date()),
     [chartRevision, setChartRevision] = useState(0);
   const chart = useRef<ChartHandle>(null),
     second = useRef<ChartHandle>(null);
@@ -106,14 +111,19 @@ export default function App() {
   }, [prefs, theme]);
   useEffect(() => writeStorage("wyckoff:drafts", drafts), [drafts]);
   useEffect(() => {
+    const compact = window.matchMedia("(max-width: 920px)");
+    const closeMenuOnDesktop = () => {
+      if (!compact.matches)
+        document.getElementById("chart-tools")?.hidePopover();
+    };
+    compact.addEventListener("change", closeMenuOnDesktop);
+    return () => compact.removeEventListener("change", closeMenuOnDesktop);
+  }, []);
+  useEffect(() => {
     if (!toast) return;
     const id = setTimeout(() => setToast(""), 5000);
     return () => clearTimeout(id);
   }, [toast]);
-  useEffect(() => {
-    const id = setInterval(() => setClock(new Date()), 1000);
-    return () => clearInterval(id);
-  }, []);
   useEffect(() => {
     if (
       !pinnedPlan ||
@@ -228,7 +238,7 @@ export default function App() {
     : live.snapshot;
   const analysis = snapshot?.analysis ?? null;
   const plans = (analysis?.plans ?? []).filter(
-    (p) => p.score >= prefs.minScore,
+    (p) => p.score >= (gold ? 60 : prefs.minScore),
   );
   const original = selectedId
     ? (analysis?.plans.find((p) => p.id === selectedId) ??
@@ -240,12 +250,7 @@ export default function App() {
       (pinnedPlan.strategy ?? "legacy") === strategy
         ? pinnedPlan
         : null))
-    : ([...plans]
-        .reverse()
-        .find((p) => ["confirmed", "tracking"].includes(p.status)) ??
-      [...plans].reverse().find((p) => p.eligible) ??
-      plans.at(-1) ??
-      null);
+    : null;
   const selectedPlan = original
     ? !replay && drafts[original.id]
       ? {
@@ -280,6 +285,12 @@ export default function App() {
       : 0;
   const liveStatus =
     live.connected && live.snapshot?.status === "live" && !replay;
+  const clearSelection = () => {
+    focusedSelection.current = "";
+    setSelectedId(null);
+    setSelectedEvent(null);
+    setPinnedPlan(null);
+  };
   const selectPlan = (p: Plan) => {
     if (snapshot && p.source !== snapshot.source) {
       showToast(
@@ -293,11 +304,15 @@ export default function App() {
     setSelectedEvent(p.event_id);
     chart.current?.focus(p.time);
   };
+  const togglePlan = (p: Plan) => {
+    if (p.id === selectedId) clearSelection();
+    else selectPlan(p);
+  };
   const selectEvent = (id: string) => {
     setPinnedPlan(null);
     setSelectedEvent(id);
     const p = plans.find((p) => p.event_id === id);
-    if (p) setSelectedId(p.id);
+    setSelectedId(p?.id ?? null);
   };
   const currentOpen = (analysis?.plans ?? []).filter(
     (p) => p.eligible && p.status === "tracking",
@@ -306,6 +321,22 @@ export default function App() {
     (p) => p.eligible && p.status === "confirmed",
   );
   const newestCurrent = currentOpen.at(-1) ?? currentPending.at(-1);
+  const currentPlanCounts = [
+    currentOpen.length ? `${currentOpen.length} đang mở` : "",
+    currentPending.length ? `${currentPending.length} chờ vào` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const planSummary = replay
+    ? `Replay · ${currentPlanCounts}`
+    : snapshot?.status === "live"
+      ? currentPlanCounts
+      : `Theo dữ liệu gần nhất · ${currentPlanCounts}`;
+  const planSummaryAction = replay
+    ? "Xem kế hoạch tại mốc replay"
+    : snapshot?.status === "live"
+      ? "Xem kế hoạch hiện tại"
+      : "Xem kế hoạch gần nhất";
   const stateAvailable =
     !!snapshot && !!analysis && snapshot.status !== "unavailable";
   const displayMarkerPlans = plans.filter((p) => p.id !== selectedPlan?.id);
@@ -320,7 +351,7 @@ export default function App() {
     if (!selectedPlan || !Number.isFinite(value)) return;
     const next = {
       ...selectedPlan,
-      targets: [...selectedPlan.targets],
+      targets: [...chartTargets(selectedPlan)],
       manual: true,
     };
     if (field === "entry") {
@@ -341,9 +372,13 @@ export default function App() {
       )
     )
       return;
-    next.rr =
-      ((next.targets[0] - next.entry) * sign) /
-      Math.abs(next.entry - next.stop);
+    const reward = (next.targets[0] - next.entry) * sign;
+    const risk = Math.abs(next.entry - next.stop);
+    next.rr = reward / risk;
+    if (next.strategy === "gold-retest") {
+      const spread = next.round_trip_cost_usd_per_oz ?? 0;
+      next.net_rr = (reward - spread) / (risk + spread);
+    }
     setDrafts((d) => ({ ...d, [next.id]: next }));
   };
   const resetPlan = () => {
@@ -387,7 +422,9 @@ export default function App() {
       const target = e.target as HTMLElement;
       if (target.matches("input,textarea,select") || target.isContentEditable)
         return;
-      if (e.key === "Escape") {
+      if (target.closest('dialog[open], [aria-modal="true"]')) return;
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        if (!settings && !sourceOpen) clearSelection();
         setSettings(false);
         setSourceOpen(false);
       }
@@ -469,20 +506,30 @@ export default function App() {
     markerPlans: displayMarkerPlans,
     selectedEvent,
     theme,
+    background: prefs.chartBackground,
+    onBackgroundChange: (value: Preferences["chartBackground"]) => setPref("chartBackground", value),
     replay,
+    priceCountdown: prefs.priceCountdown,
+    countdownLive: snapshot?.status === "live",
+    onPriceCountdownChange: (value: boolean) =>
+      setPref("priceCountdown", value),
     onEvent: selectEvent,
+    onPlan: togglePlan,
     onEditPlan: editPlan,
     onLoadOlder: loadOlder,
+    onAlertAtPrice: (price: number) => {
+      setAlertDraft({ symbol, price });
+      setTab("alerts");
+      setBottomOpen(true);
+    },
     onReady: () => setChartRevision((r) => r + 1),
   };
   return (
     <div className={`app ${!panel ? "panel-hidden" : ""}`}>
       <WorkspaceHeader
         symbol={symbol}
-        timeframe={timeframe}
         theme={theme}
         snapshot={snapshot}
-        analysis={analysis}
         last={last}
         change={change}
         liveStatus={liveStatus}
@@ -490,34 +537,55 @@ export default function App() {
         setPref={setPref}
         setSourceOpen={setSourceOpen}
         setSettings={setSettings}
-      />
-      <main className="workspace">
-        <section className="chart-column">
-          <div className="chart-toolbar">
-            <div
-              className="timeframes"
-              role="group"
-              aria-label="Khung thời gian"
-            >
-              {TIMEFRAMES.map((tf) => (
-                <button
-                  key={tf}
-                  className={timeframe === tf ? "active" : ""}
-                  onClick={() => setPref("timeframe", tf)}
-                  data-testid={`timeframe-${tf}`}
-                >
-                  {tf.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            <span className="toolbar-divider" />
+      >
+        <button
+          className="toolbar-menu-trigger"
+          type="button"
+          popoverTarget="chart-tools"
+          aria-label="Mở công cụ biểu đồ"
+        >
+          {timeframe} <ChevronDown size={12} />
+        </button>
+        <nav
+          className="chart-toolbar"
+          id="chart-tools"
+          popover="auto"
+          aria-label="Công cụ biểu đồ"
+          onClick={(event) => {
+            if (
+              event.target instanceof Element &&
+              event.target.closest("button") &&
+              event.currentTarget.matches(":popover-open")
+            )
+              event.currentTarget.hidePopover();
+          }}
+        >
+          <div className="timeframes" role="group" aria-label="Khung thời gian">
+            {TIMEFRAMES.map((tf) => (
+              <button
+                key={tf}
+                className={timeframe === tf ? "active" : ""}
+                aria-pressed={timeframe === tf}
+                onClick={() => setPref("timeframe", tf)}
+                data-testid={`timeframe-${tf}`}
+              >
+                {tf.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <span className="toolbar-divider" aria-hidden="true" />
+          <div
+            className="toolbar-tools"
+            role="group"
+            aria-label="Phân tích biểu đồ"
+          >
             <button
               className="tool-button"
               onClick={() => chart.current?.indicators()}
               title="Thêm indicator"
             >
               <Activity size={15} />
-              <span>Indicators</span>
+              <span>Chỉ báo</span>
             </button>
             <details className="layers-menu">
               <summary className="tool-button">
@@ -531,7 +599,7 @@ export default function App() {
                     ["ranges", "Trading range"],
                     ["events", "Sự kiện Wyckoff"],
                     ["swings", "Swing đã xác nhận"],
-                    ["plans", "Entry / SL / TP"],
+                    ["plans", "Vùng lệnh và dấu giao dịch"],
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key}>
@@ -552,26 +620,24 @@ export default function App() {
               className={`tool-button ${replay ? "active" : ""}`}
               onClick={toggleReplay}
               data-testid="toggle-replay"
+              aria-pressed={replay}
+              aria-label="Replay"
+              title="Replay (R)"
             >
               <History size={14} />
               <span>Replay</span>
             </button>
-            <div className="toolbar-spacer" />
-            <select
-              aria-label="Thuật toán"
-              value={strategy}
-              disabled={replay}
-              onChange={(e) =>
-                setPref("strategy", e.target.value as Preferences["strategy"])
-              }
-            >
-              <option value="legacy">V1 · hiện tại</option>
-              <option value="retest-v2">V2 · retest thử nghiệm</option>
-            </select>
+          </div>
+          <div
+            className="toolbar-actions"
+            role="group"
+            aria-label="Bố cục và ảnh"
+          >
             <button
               className={`icon-button ${split ? "active" : ""}`}
               title="Hai chart đồng bộ crosshair"
               aria-label="Bố cục hai chart"
+              aria-pressed={split && !replay}
               disabled={replay}
               onClick={() => setPref("split", !split)}
             >
@@ -597,6 +663,7 @@ export default function App() {
               className="icon-button"
               title="Ẩn / hiện phân tích"
               aria-label="Ẩn hiện phân tích"
+              aria-pressed={panel}
               onClick={() => setPref("panel", !panel)}
             >
               {panel ? (
@@ -606,18 +673,12 @@ export default function App() {
               )}
             </button>
           </div>
-          {strategy === "retest-v2" && (
-            <div className="replay-bar" role="status" data-testid="v2-notice">
-              V2 thử nghiệm · Retest cùng xu hướng · Vào open nến kế tiếp · Chưa
-              đạt kiểm định lợi nhuận đa khung
-            </div>
-          )}
+        </nav>
+      </WorkspaceHeader>
+      <main className="workspace">
+        <section className="chart-column">
           {replay && (
             <div className="replay-bar">
-              <span className="replay-badge">
-                <History size={13} />
-                BAR REPLAY
-              </span>
               <button
                 className="icon-button"
                 aria-label={playing ? "Tạm dừng replay" : "Phát replay"}
@@ -658,9 +719,12 @@ export default function App() {
                   setReplayIndex(Number(e.target.value));
                 }}
               />
-              <span className="mono tiny">
-                {last ? date(last.time) : "Đang tính…"} · {replayIndex}/
-                {frozen!.bars.length}
+              <span
+                className="replay-position mono tiny"
+                data-testid="replay-position"
+              >
+                {last ? date(last.time) : "Đang tải dữ liệu replay"} ·{" "}
+                {replayIndex}/{frozen!.bars.length}
               </span>
               <button className="text-button" onClick={toggleReplay}>
                 <Radio size={12} />
@@ -668,86 +732,9 @@ export default function App() {
               </button>
             </div>
           )}
-          <div className="signal-context-bar" data-testid="current-plan-state">
-            {!stateAvailable ? (
-              <span>
-                <i className="status-dot" />
-                {snapshot?.status === "unavailable" || live.error
-                  ? "Không có dữ liệu để đánh giá trạng thái"
-                  : "Đang tải dữ liệu · chưa đánh giá trạng thái"}
-              </span>
-            ) : (
-              <>
-                <span>
-                  <i
-                    className={`status-dot ${replay || snapshot.status === "live" ? "green" : ""}`}
-                  />
-                  {replay
-                    ? "Tại mốc replay"
-                    : snapshot.status === "live"
-                      ? "Hiện tại"
-                      : "Trạng thái cuối · nguồn chậm"}
-                  : <b>{currentOpen.length} đang mở</b> ·{" "}
-                  <b>{currentPending.length} chờ vào</b>
-                </span>
-                {newestCurrent ? (
-                  <button
-                    className="text-button"
-                    onClick={() => selectPlan(newestCurrent)}
-                  >
-                    Xem kế hoạch hiện tại
-                  </button>
-                ) : (
-                  <span>Chưa có kế hoạch đủ điều kiện đang hoạt động</span>
-                )}
-                <span className="reference-policy">
-                  Cửa sổ đã tải · mọi điểm số · các kịch bản độc lập
-                </span>
-              </>
-            )}
-          </div>
           <div className={`charts ${split && !replay ? "split" : ""}`}>
             <div className="primary-chart-wrap">
-              <div className="chart-caption">
-                <span
-                  className={`small-asset ${symbol === "BTCUSDT" ? "bitcoin" : "gold"}`}
-                >
-                  {symbol === "BTCUSDT" ? "₿" : "Au"}
-                </span>
-                <b>
-                  {symbol === "BTCUSDT"
-                    ? "Bitcoin / TetherUS"
-                    : "Gold / US Dollar"}
-                </b>
-                <span>
-                  · {timeframe.toUpperCase()} ·{" "}
-                  {sourceLabel[snapshot?.source ?? ""] ?? "Đang kết nối"}
-                </span>
-                <span className="ohlc mono">
-                  O <b>{price(last?.open)}</b> H <b>{price(last?.high)}</b> L{" "}
-                  <b>{price(last?.low)}</b> C{" "}
-                  <b className={change >= 0 ? "bullish" : "bearish"}>
-                    {price(last?.close)}
-                  </b>
-                </span>
-              </div>
               <ChartPane ref={chart} {...primaryProps} />
-              <div
-                className="trade-legend"
-                aria-label="Chú giải điểm vào thoát"
-              >
-                <span className="tone-entry">▲ B / S</span>
-                <span className="tone-profit">◆ TP1</span>
-                <span className="tone-loss">◆ SL</span>
-                <span className="tone-warning">XL / XS · W · ?</span>
-                <span data-testid="trade-marker-count">
-                  {tradeMarkers(displayMarkerPlans).length} điểm tham chiếu
-                </span>
-              </div>
-              <div className="chart-watermark">
-                {symbol === "BTCUSDT" ? "BTCUSDT" : "XAUUSD"}
-                <span>{timeframe.toUpperCase()} · WYCKOFF DESK</span>
-              </div>
               {live.loading && !snapshot && (
                 <div className="chart-loading">
                   <LoaderCircle className="spin" size={25} />
@@ -775,17 +762,65 @@ export default function App() {
             </div>
             {split && !replay && (
               <SecondaryChart
+                background={prefs.chartBackground}
+                onBackgroundChange={primaryProps.onBackgroundChange}
                 ref={second}
                 symbol={symbol}
                 strategy={strategy}
                 timeframe={timeframe === "1h" ? "4h" : "1h"}
                 theme={theme}
                 layers={layers}
+                priceCountdown={prefs.priceCountdown}
+                onPriceCountdownChange={(value) =>
+                  setPref("priceCountdown", value)
+                }
                 onReady={() => setChartRevision((r) => r + 1)}
               />
             )}
           </div>
-          <section className={`bottom-panel ${bottomOpen ? "" : "collapsed"}`}>
+          <section
+            className={`bottom-panel${bottomOpen ? "" : " collapsed"}${resizingPanel ? " resizing" : ""}`}
+            style={panelHeight === null ? undefined : { "--bottom-panel-height": `${panelHeight}px` } as CSSProperties}
+          >
+            <div
+              className="bottom-panel-resize"
+              role="separator"
+              aria-orientation="horizontal"
+              aria-label="Đổi chiều cao bảng"
+              tabIndex={0}
+              onPointerDown={(event) => {
+                if (event.button !== 0) return;
+                event.currentTarget.setPointerCapture(event.pointerId);
+                resizeStart.current = {
+                  y: event.clientY,
+                  height: event.currentTarget.parentElement!.clientHeight,
+                };
+                setResizingPanel(true);
+              }}
+              onPointerMove={(event) => {
+                const start = resizeStart.current;
+                if (!start || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+                const delta = start.y - event.clientY;
+                if (!bottomOpen && delta < 6) return;
+                const max = Math.max(108, event.currentTarget.parentElement!.parentElement!.clientHeight - 238);
+                setPanelHeight(Math.max(108, Math.min(max, start.height + delta)));
+                setBottomOpen(true);
+              }}
+              onLostPointerCapture={() => {
+                resizeStart.current = null;
+                setResizingPanel(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                event.preventDefault();
+                const section = event.currentTarget.parentElement!;
+                const max = Math.max(108, section.parentElement!.clientHeight - 238);
+                const delta = event.key === "ArrowUp" ? 24 : -24;
+                if (!bottomOpen && delta < 0) return;
+                setPanelHeight(Math.max(108, Math.min(max, section.clientHeight + delta)));
+                setBottomOpen(true);
+              }}
+            />
             <div className="bottom-tabs">
               <button
                 className={tab === "signals" ? "active" : ""}
@@ -835,7 +870,7 @@ export default function App() {
                 )}
               </button>
               <div className="toolbar-spacer" />
-              {tab === "signals" && (
+              {tab === "signals" && !gold && (
                 <label className="score-filter">
                   <SlidersHorizontal size={12} />
                   <span>Điểm ≥</span>
@@ -854,44 +889,67 @@ export default function App() {
                   </select>
                 </label>
               )}
+              {tab === "signals" && bottomOpen && <span className="signal-export-slot" ref={setSignalExportHost} />}
               <button
                 className="icon-button"
-                aria-label="Thu gọn bảng"
+                aria-label={bottomOpen ? "Thu gọn bảng" : "Mở rộng bảng"}
+                aria-expanded={bottomOpen}
                 onClick={() => setBottomOpen(!bottomOpen)}
               >
                 {bottomOpen ? <Minus size={15} /> : <Expand size={15} />}
               </button>
             </div>
             <div className="bottom-content">
-              {tab === "signals" && (
+              {tab === "signals" && stateAvailable && (
                 <SignalTable
                   plans={plans}
+                  spreadAdjusted={gold}
+                  exportHost={signalExportHost}
                   selected={selectedPlan?.id ?? null}
-                  onSelect={selectPlan}
+                  onSelect={togglePlan}
+                  onClear={clearSelection}
+                  summary={
+                    stateAvailable && newestCurrent ? (
+                      <button
+                        type="button"
+                        className="text-button signal-summary"
+                        data-testid="current-plan-state"
+                        aria-label={`${planSummary}. ${planSummaryAction}`}
+                        title="Tính cả tín hiệu bị ẩn bởi bộ lọc"
+                        onClick={() => selectPlan(newestCurrent)}
+                      >
+                        {planSummary}
+                      </button>
+                    ) : null
+                  }
                 />
-              )}{" "}
+              )}
               {tab === "research" && (
                 <ResearchPanel
                   key={`${symbol}:${timeframe}:${strategy}`}
                   symbol={symbol}
                   strategy={strategy}
                   timeframe={timeframe}
-                  minScore={prefs.minScore}
+                  minScore={gold ? 60 : prefs.minScore}
                   onToast={showToast}
                 />
               )}{" "}
               {tab === "history" && (
                 <SignalTable
+                  spreadAdjusted={gold}
                   plans={[...history].sort(
                     (a, b) => a.confirmed_at - b.confirmed_at,
                   )}
                   selected={selectedPlan?.id ?? null}
-                  onSelect={selectPlan}
+                  onSelect={togglePlan}
+                  onClear={clearSelection}
                   history
                 />
               )}
               {tab === "alerts" && (
                 <AlertsPanel
+                  prefill={alertDraft?.symbol === symbol ? alertDraft : null}
+                  onPrefillConsumed={() => setAlertDraft(null)}
                   source={
                     snapshot?.source ??
                     (symbol === "BTCUSDT" ? "binance" : "deriv")
@@ -913,7 +971,7 @@ export default function App() {
             contexts={contexts}
             replay={replay}
             capital={prefs.capital}
-            riskPercent={prefs.riskPercent}
+            riskPercent={gold ? 1 : prefs.riskPercent}
             onSelect={selectPlan}
             onReset={resetPlan}
             onToast={showToast}
@@ -922,36 +980,6 @@ export default function App() {
           />
         )}
       </main>
-      <footer className="statusbar">
-        <div>
-          <span className={`status-dot ${liveStatus ? "green" : ""}`} />
-          <span>
-            {replay
-              ? "Replay · dữ liệu đã đóng băng"
-              : liveStatus
-                ? "Nguồn giá đang cập nhật"
-                : "Đang kết nối lại"}
-          </span>
-          <span className="status-divider" />
-          <span>{snapshot?.bars.length ?? 0} nến</span>
-          <span className="status-divider" />
-          <span>{analysis?.events.length ?? 0} sự kiện</span>
-        </div>
-        <div>
-          <span>{analysis?.version ?? "wyckoff-rules/1.0.0"}</span>
-          <span className="status-divider" />
-          <Clock3 size={11} />
-          <span className="mono">
-            {clock.toLocaleTimeString("en-GB", {
-              timeZone: "Asia/Ho_Chi_Minh",
-            })}{" "}
-            UTC+7
-          </span>
-          <span className="shortcut-hint">
-            R <span>Replay</span>
-          </span>
-        </div>
-      </footer>
       {toast && (
         <div className="toast" role="status">
           <Check size={15} />
@@ -975,6 +1003,7 @@ export default function App() {
         showToast={showToast}
         symbol={symbol}
         live={replay ? { ...live, snapshot } : live}
+        onChartSettings={() => chart.current?.settings()}
       />
     </div>
   );

@@ -1,0 +1,2665 @@
+{
+  "capture": {
+    "source": "deriv",
+    "symbol": "frxXAUUSD",
+    "start": 1767200400,
+    "until": 1796823900,
+    "pages": [
+      {
+        "from_time": 1795751100,
+        "to_time": 1796823000,
+        "count": 756,
+        "excluded": 1
+      },
+      {
+        "from_time": 1794851100,
+        "to_time": 1795750200,
+        "count": 739,
+        "excluded": 1
+      },
+      {
+        "from_time": 1793951100,
+        "to_time": 1794850200,
+        "count": 576,
+        "excluded": 1
+      },
+      {
+        "from_time": 1793052000,
+        "to_time": 1793950200,
+        "count": 767,
+        "excluded": 0
+      },
+      {
+        "from_time": 1792148400,
+        "to_time": 1793047500,
+        "count": 576,
+        "excluded": 0
+      },
+      {
+        "from_time": 1791248400,
+        "to_time": 1792147500,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1790348400,
+        "to_time": 1791247500,
+        "count": 572,
+        "excluded": 1
+      },
+      {
+        "from_time": 1789448400,
+        "to_time": 1790347500,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1788548400,
+        "to_time": 1789447500,
+        "count": 555,
+        "excluded": 1
+      },
+      {
+        "from_time": 1787648400,
+        "to_time": 1788547500,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1786924800,
+        "to_time": 1787647500,
+        "count": 580,
+        "excluded": 0
+      },
+      {
+        "from_time": 1785841200,
+        "to_time": 1786740300,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1784854800,
+        "to_time": 1785840300,
+        "count": 668,
+        "excluded": 1
+      },
+      {
+        "from_time": 1783954800,
+        "to_time": 1784853900,
+        "count": 764,
+        "excluded": 1
+      },
+      {
+        "from_time": 1783054800,
+        "to_time": 1783953900,
+        "count": 561,
+        "excluded": 1
+      },
+      {
+        "from_time": 1782154800,
+        "to_time": 1783053900,
+        "count": 764,
+        "excluded": 1
+      },
+      {
+        "from_time": 1781254800,
+        "to_time": 1782153900,
+        "count": 561,
+        "excluded": 1
+      },
+      {
+        "from_time": 1780354800,
+        "to_time": 1781253900,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1779454800,
+        "to_time": 1780353900,
+        "count": 555,
+        "excluded": 1
+      },
+      {
+        "from_time": 1778554800,
+        "to_time": 1779453900,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1777654800,
+        "to_time": 1778553900,
+        "count": 572,
+        "excluded": 1
+      },
+      {
+        "from_time": 1776754800,
+        "to_time": 1777653900,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1776038400,
+        "to_time": 1776753900,
+        "count": 572,
+        "excluded": 0
+      },
+      {
+        "from_time": 1774954800,
+        "to_time": 1775853900,
+        "count": 676,
+        "excluded": 1
+      },
+      {
+        "from_time": 1773968400,
+        "to_time": 1774953900,
+        "count": 668,
+        "excluded": 1
+      },
+      {
+        "from_time": 1773068400,
+        "to_time": 1773967500,
+        "count": 764,
+        "excluded": 1
+      },
+      {
+        "from_time": 1772168400,
+        "to_time": 1773067500,
+        "count": 576,
+        "excluded": 1
+      },
+      {
+        "from_time": 1771286400,
+        "to_time": 1772167500,
+        "count": 748,
+        "excluded": 0
+      },
+      {
+        "from_time": 1770386400,
+        "to_time": 1771259400,
+        "count": 547,
+        "excluded": 1
+      },
+      {
+        "from_time": 1769486400,
+        "to_time": 1770385500,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1768586400,
+        "to_time": 1769485500,
+        "count": 547,
+        "excluded": 1
+      },
+      {
+        "from_time": 1767686400,
+        "to_time": 1768585500,
+        "count": 768,
+        "excluded": 1
+      },
+      {
+        "from_time": 1766966400,
+        "to_time": 1767685500,
+        "count": 480,
+        "excluded": 0
+      },
+      {
+        "from_time": 1765882800,
+        "to_time": 1766781900,
+        "count": 659,
+        "excluded": 1
+      }
+    ],
+    "sha256": "4c0a65fff12c9c7f88bba8400b99b95c3a5c048556b166993079ab04c866bcff"
+  },
+  "round_trip_cost_usd_per_oz": {
+    "base": 0.26,
+    "stress": 0.5
+  },
+  "spread_sample": {
+    "account": "Exness Standard",
+    "symbol": "XAUUSDm",
+    "commission_per_lot_side": 0,
+    "contract_size_oz": 100,
+    "min_lots": 0.01,
+    "approximation": "Each monthly ZIP first 65536 bytes, complete CSV rows only. Tick-weighted snapshot at start of the six selected months. Constant roundtrip spread charged to Deriv reference OHLC. No swaptime or incremental slippage calibrated. P90 reprices identical fills and gates.",
+    "rows": 40389,
+    "median": 0.26,
+    "p90": 0.5,
+    "sample": [
+      {
+        "month": "01",
+        "rows": 6763,
+        "first": "2026-01-01 23:05:00.141Z",
+        "last": "2026-01-01 23:53:21.224Z",
+        "median": 0.16,
+        "p90": 0.16,
+        "sha256": "1ab22827f9ef7ddd8e6288468e7703c6d93962e33333a479f9880e9fe4d51084",
+        "url": "https://ticks.ex2archive.com/ticks/XAUUSDm/2026/01/Exness_XAUUSDm_2026_01.zip"
+      },
+      {
+        "month": "03",
+        "rows": 6546,
+        "first": "2026-03-01 23:01:31.759Z",
+        "last": "2026-03-01 23:26:01.306Z",
+        "median": 0.5,
+        "p90": 0.6,
+        "sha256": "f73010ee19b86d96b5dbe8a1bc20dfa0bd3f79867f07698d9969c145148fc0e9",
+        "url": "https://ticks.ex2archive.com/ticks/XAUUSDm/2026/03/Exness_XAUUSDm_2026_03.zip"
+      },
+      {
+        "month": "05",
+        "rows": 6775,
+        "first": "2026-05-01 00:00:00.016Z",
+        "last": "2026-05-01 00:37:11.742Z",
+        "median": 0.28,
+        "p90": 0.28,
+        "sha256": "dd244b0d2e7f03eee2d7646ab1b4a54ac48b8523d4836fe33996a1c23d36d9b1",
+        "url": "https://ticks.ex2archive.com/ticks/XAUUSDm/2026/05/Exness_XAUUSDm_2026_05.zip"
+      },
+      {
+        "month": "07",
+        "rows": 6886,
+        "first": "2026-07-01 00:00:00.278Z",
+        "last": "2026-07-01 00:36:25.785Z",
+        "median": 0.24,
+        "p90": 0.24,
+        "sha256": "c245211389ea73741de8a0733dad7b297b7a4f400e2f9faa99d869973cfd7b76",
+        "url": "https://ticks.ex2archive.com/ticks/XAUUSDm/2026/07/Exness_XAUUSDm_2026_07.zip"
+      },
+      {
+        "month": "09",
+        "rows": 6855,
+        "first": "2026-09-01 00:00:00.065Z",
+        "last": "2026-09-01 00:27:10.636Z",
+        "median": 0.26,
+        "p90": 0.26,
+        "sha256": "e0e7b7f801b628328a00a2852ac71b2e565110b77e685b0f94542c3d44118c1b",
+        "url": "https://ticks.ex2archive.com/ticks/XAUUSDm/2026/09/Exness_XAUUSDm_2026_09.zip"
+      },
+      {
+        "month": "11",
+        "rows": 6564,
+        "first": "2026-11-01 23:01:30.160Z",
+        "last": "2026-11-01 23:51:51.821Z",
+        "median": 0.24,
+        "p90": 0.26,
+        "sha256": "a00e7d0959218919a01699dded3710c73fdcdf28e85970f5cb764382a485ac33",
+        "url": "https://ticks.ex2archive.com/ticks/XAUUSDm/2026/11/Exness_XAUUSDm_2026_11.zip"
+      }
+    ]
+  },
+  "windows": [
+    1767200400,
+    1777568400,
+    1788195600,
+    1796823900
+  ],
+  "results": {
+    "15m": {
+      "warmup": 200,
+      "candles": 21804,
+      "first_open": 1767200400,
+      "last_close": 1796823900,
+      "previous_cost_baseline": {
+        "trades": 27,
+        "wins": 10,
+        "win_rate": 37.0,
+        "net_r": 12.67,
+        "expectancy": 0.469,
+        "max_drawdown_r": 5.4,
+        "profit_factor": 1.59,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "candle_gaps": 243,
+      "rr_grid": {
+        "1": {
+          "eligible": 454,
+          "base": {
+            "trades": 318,
+            "net_r": 15.22,
+            "expectancy": 0.0479,
+            "win_rate": 29.87,
+            "max_drawdown_r": 17.32,
+            "profit_factor": 1.065,
+            "outcomes": {
+              "sl": 215,
+              "tp": 94,
+              "unfilled": 2,
+              "structure_exit": 9
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 318,
+            "net_r": 9.26,
+            "expectancy": 0.0291,
+            "win_rate": 29.87,
+            "max_drawdown_r": 19.13,
+            "profit_factor": 1.039,
+            "outcomes": {
+              "sl": 215,
+              "tp": 94,
+              "unfilled": 2,
+              "structure_exit": 9
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 112,
+              "net_r": 3.07,
+              "expectancy": 0.0274,
+              "win_rate": 31.25,
+              "max_drawdown_r": 10.52,
+              "profit_factor": 1.038,
+              "outcomes": {
+                "sl": 75,
+                "tp": 35,
+                "unfilled": 1,
+                "structure_exit": 2
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 110,
+              "net_r": 12.2,
+              "expectancy": 0.1109,
+              "win_rate": 32.73,
+              "max_drawdown_r": 15.76,
+              "profit_factor": 1.154,
+              "outcomes": {
+                "tp": 35,
+                "sl": 69,
+                "structure_exit": 6,
+                "unfilled": 1,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 95,
+              "net_r": -4.64,
+              "expectancy": -0.0488,
+              "win_rate": 24.21,
+              "max_drawdown_r": 17.32,
+              "profit_factor": 0.938,
+              "outcomes": {
+                "structure_exit": 2,
+                "tp": 23,
+                "sl": 70
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "1.25": {
+          "eligible": 423,
+          "base": {
+            "trades": 297,
+            "net_r": 11.7,
+            "expectancy": 0.0394,
+            "win_rate": 28.28,
+            "max_drawdown_r": 15.49,
+            "profit_factor": 1.052,
+            "outcomes": {
+              "sl": 208,
+              "tp": 83,
+              "unfilled": 1,
+              "structure_exit": 6
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 297,
+            "net_r": 5.97,
+            "expectancy": 0.0201,
+            "win_rate": 28.28,
+            "max_drawdown_r": 16.57,
+            "profit_factor": 1.026,
+            "outcomes": {
+              "sl": 208,
+              "tp": 83,
+              "unfilled": 1,
+              "structure_exit": 6
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 105,
+              "net_r": -3.16,
+              "expectancy": -0.0301,
+              "win_rate": 27.62,
+              "max_drawdown_r": 14.4,
+              "profit_factor": 0.96,
+              "outcomes": {
+                "sl": 75,
+                "tp": 29,
+                "unfilled": 1,
+                "structure_exit": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 104,
+              "net_r": 11.44,
+              "expectancy": 0.11,
+              "win_rate": 31.73,
+              "max_drawdown_r": 12.72,
+              "profit_factor": 1.149,
+              "outcomes": {
+                "tp": 32,
+                "sl": 67,
+                "structure_exit": 5,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 87,
+              "net_r": -1.17,
+              "expectancy": -0.0134,
+              "win_rate": 24.14,
+              "max_drawdown_r": 15.49,
+              "profit_factor": 0.983,
+              "outcomes": {
+                "structure_exit": 1,
+                "tp": 21,
+                "sl": 65
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "1.5": {
+          "eligible": 390,
+          "base": {
+            "trades": 273,
+            "net_r": 14.55,
+            "expectancy": 0.0533,
+            "win_rate": 27.47,
+            "max_drawdown_r": 16.55,
+            "profit_factor": 1.069,
+            "outcomes": {
+              "sl": 193,
+              "tp": 74,
+              "structure_exit": 6,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 273,
+            "net_r": 9.16,
+            "expectancy": 0.0335,
+            "win_rate": 27.47,
+            "max_drawdown_r": 17.43,
+            "profit_factor": 1.043,
+            "outcomes": {
+              "sl": 193,
+              "tp": 74,
+              "structure_exit": 6,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 97,
+              "net_r": -2.44,
+              "expectancy": -0.0251,
+              "win_rate": 26.8,
+              "max_drawdown_r": 16.55,
+              "profit_factor": 0.967,
+              "outcomes": {
+                "sl": 70,
+                "tp": 26,
+                "structure_exit": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 94,
+              "net_r": 7.02,
+              "expectancy": 0.0746,
+              "win_rate": 28.72,
+              "max_drawdown_r": 15.96,
+              "profit_factor": 1.097,
+              "outcomes": {
+                "tp": 26,
+                "sl": 63,
+                "structure_exit": 5,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 81,
+              "net_r": 5.38,
+              "expectancy": 0.0664,
+              "win_rate": 25.93,
+              "max_drawdown_r": 13.01,
+              "profit_factor": 1.086,
+              "outcomes": {
+                "structure_exit": 1,
+                "tp": 21,
+                "sl": 59,
+                "cancelled": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "2": {
+          "eligible": 337,
+          "base": {
+            "trades": 241,
+            "net_r": 18.68,
+            "expectancy": 0.0775,
+            "win_rate": 25.73,
+            "max_drawdown_r": 16.59,
+            "profit_factor": 1.101,
+            "outcomes": {
+              "sl": 175,
+              "tp": 61,
+              "structure_exit": 5
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 241,
+            "net_r": 13.66,
+            "expectancy": 0.0567,
+            "win_rate": 25.73,
+            "max_drawdown_r": 17.38,
+            "profit_factor": 1.072,
+            "outcomes": {
+              "sl": 175,
+              "tp": 61,
+              "structure_exit": 5
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 82,
+              "net_r": 2.57,
+              "expectancy": 0.0313,
+              "win_rate": 25.61,
+              "max_drawdown_r": 16.59,
+              "profit_factor": 1.04,
+              "outcomes": {
+                "sl": 60,
+                "tp": 21,
+                "structure_exit": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 85,
+              "net_r": 6.47,
+              "expectancy": 0.0761,
+              "win_rate": 25.88,
+              "max_drawdown_r": 13.71,
+              "profit_factor": 1.102,
+              "outcomes": {
+                "tp": 21,
+                "sl": 60,
+                "structure_exit": 4,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 73,
+              "net_r": 5.05,
+              "expectancy": 0.0692,
+              "win_rate": 24.66,
+              "max_drawdown_r": 11.52,
+              "profit_factor": 1.088,
+              "outcomes": {
+                "structure_exit": 1,
+                "tp": 18,
+                "sl": 54
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "2.5": {
+          "eligible": 267,
+          "base": {
+            "trades": 195,
+            "net_r": 11.24,
+            "expectancy": 0.0576,
+            "win_rate": 23.08,
+            "max_drawdown_r": 28.55,
+            "profit_factor": 1.071,
+            "outcomes": {
+              "sl": 149,
+              "tp": 43,
+              "structure_exit": 3,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 195,
+            "net_r": 6.89,
+            "expectancy": 0.0353,
+            "win_rate": 23.08,
+            "max_drawdown_r": 29.5,
+            "profit_factor": 1.042,
+            "outcomes": {
+              "sl": 149,
+              "tp": 43,
+              "structure_exit": 3,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 69,
+              "net_r": -17.24,
+              "expectancy": -0.2498,
+              "win_rate": 17.39,
+              "max_drawdown_r": 28.55,
+              "profit_factor": 0.729,
+              "outcomes": {
+                "sl": 57,
+                "tp": 12
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 65,
+              "net_r": 11.36,
+              "expectancy": 0.1748,
+              "win_rate": 27.69,
+              "max_drawdown_r": 12.15,
+              "profit_factor": 1.236,
+              "outcomes": {
+                "tp": 16,
+                "sl": 46,
+                "structure_exit": 3,
+                "cancelled": 1,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 60,
+              "net_r": 12.52,
+              "expectancy": 0.2087,
+              "win_rate": 23.33,
+              "max_drawdown_r": 8.4,
+              "profit_factor": 1.271,
+              "outcomes": {
+                "structure_exit": 1,
+                "tp": 14,
+                "sl": 45
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "3": {
+          "eligible": 219,
+          "base": {
+            "trades": 167,
+            "net_r": 11.17,
+            "expectancy": 0.0669,
+            "win_rate": 21.56,
+            "max_drawdown_r": 32.97,
+            "profit_factor": 1.08,
+            "outcomes": {
+              "sl": 130,
+              "tp": 34,
+              "structure_exit": 3,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 167,
+            "net_r": 7.29,
+            "expectancy": 0.0437,
+            "win_rate": 21.56,
+            "max_drawdown_r": 33.86,
+            "profit_factor": 1.051,
+            "outcomes": {
+              "sl": 130,
+              "tp": 34,
+              "structure_exit": 3,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 61,
+              "net_r": -20.39,
+              "expectancy": -0.3342,
+              "win_rate": 14.75,
+              "max_drawdown_r": 32.97,
+              "profit_factor": 0.651,
+              "outcomes": {
+                "sl": 52,
+                "tp": 9
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 58,
+              "net_r": 10.75,
+              "expectancy": 0.1854,
+              "win_rate": 25.86,
+              "max_drawdown_r": 11.91,
+              "profit_factor": 1.243,
+              "outcomes": {
+                "tp": 13,
+                "sl": 42,
+                "structure_exit": 3,
+                "cancelled": 1,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 48,
+              "net_r": 15.21,
+              "expectancy": 0.3169,
+              "win_rate": 22.92,
+              "max_drawdown_r": 8.22,
+              "profit_factor": 1.41,
+              "outcomes": {
+                "structure_exit": 1,
+                "tp": 11,
+                "sl": 36
+              },
+              "open_positions": 0
+            }
+          ]
+        }
+      },
+      "entries": {
+        "trigger_stop": {
+          "eligible": 70,
+          "base": {
+            "trades": 56,
+            "net_r": 11.31,
+            "expectancy": 0.202,
+            "win_rate": 33.93,
+            "max_drawdown_r": 8.9,
+            "profit_factor": 1.304,
+            "outcomes": {
+              "unfilled": 5,
+              "sl": 36,
+              "cancelled": 4,
+              "tp": 18,
+              "structure_exit": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 56,
+            "net_r": 10.48,
+            "expectancy": 0.1871,
+            "win_rate": 33.93,
+            "max_drawdown_r": 9.03,
+            "profit_factor": 1.278,
+            "outcomes": {
+              "unfilled": 5,
+              "sl": 36,
+              "cancelled": 4,
+              "tp": 18,
+              "structure_exit": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 17,
+              "net_r": -1.82,
+              "expectancy": -0.107,
+              "win_rate": 23.53,
+              "max_drawdown_r": 8.9,
+              "profit_factor": 0.862,
+              "outcomes": {
+                "unfilled": 1,
+                "sl": 13,
+                "cancelled": 1,
+                "tp": 4
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 24,
+              "net_r": 7.09,
+              "expectancy": 0.2955,
+              "win_rate": 37.5,
+              "max_drawdown_r": 4.85,
+              "profit_factor": 1.478,
+              "outcomes": {
+                "tp": 8,
+                "unfilled": 3,
+                "sl": 14,
+                "structure_exit": 2,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 15,
+              "net_r": 1.23,
+              "expectancy": 0.0817,
+              "win_rate": 33.33,
+              "max_drawdown_r": 5.63,
+              "profit_factor": 1.132,
+              "outcomes": {
+                "structure_exit": 1,
+                "tp": 5,
+                "unfilled": 1,
+                "cancelled": 3,
+                "sl": 9
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "structural_levels": {
+          "eligible": 61,
+          "base": {
+            "trades": 56,
+            "net_r": -32.99,
+            "expectancy": -0.5891,
+            "win_rate": 26.79,
+            "max_drawdown_r": 39.07,
+            "profit_factor": 0.478,
+            "outcomes": {
+              "sl": 41,
+              "tp": 15
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 56,
+            "net_r": -35.45,
+            "expectancy": -0.633,
+            "win_rate": 26.79,
+            "max_drawdown_r": 40.82,
+            "profit_factor": 0.456,
+            "outcomes": {
+              "sl": 41,
+              "tp": 15
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 22,
+              "net_r": 0.84,
+              "expectancy": 0.0383,
+              "win_rate": 36.36,
+              "max_drawdown_r": 6.22,
+              "profit_factor": 1.058,
+              "outcomes": {
+                "sl": 14,
+                "tp": 8
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 19,
+              "net_r": -26.97,
+              "expectancy": -1.4194,
+              "win_rate": 21.05,
+              "max_drawdown_r": 31.4,
+              "profit_factor": 0.25,
+              "outcomes": {
+                "sl": 15,
+                "tp": 4
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 15,
+              "net_r": -6.86,
+              "expectancy": -0.4574,
+              "win_rate": 20.0,
+              "max_drawdown_r": 7.72,
+              "profit_factor": 0.462,
+              "outcomes": {
+                "sl": 12,
+                "tp": 3
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "combined": {
+          "eligible": 1,
+          "base": {
+            "trades": 1,
+            "net_r": -1.03,
+            "expectancy": -1.0294,
+            "win_rate": 0.0,
+            "max_drawdown_r": 1.03,
+            "profit_factor": 0.0,
+            "outcomes": {
+              "sl": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 1,
+            "net_r": -1.06,
+            "expectancy": -1.0565,
+            "win_rate": 0.0,
+            "max_drawdown_r": 1.06,
+            "profit_factor": 0.0,
+            "outcomes": {
+              "sl": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 0,
+              "net_r": 0,
+              "expectancy": null,
+              "win_rate": null,
+              "max_drawdown_r": 0,
+              "profit_factor": null,
+              "outcomes": {},
+              "open_positions": 0
+            },
+            {
+              "trades": 1,
+              "net_r": -1.03,
+              "expectancy": -1.0294,
+              "win_rate": 0.0,
+              "max_drawdown_r": 1.03,
+              "profit_factor": 0.0,
+              "outcomes": {
+                "sl": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 0,
+              "net_r": 0,
+              "expectancy": null,
+              "win_rate": null,
+              "max_drawdown_r": 0,
+              "profit_factor": null,
+              "outcomes": {},
+              "open_positions": 0
+            }
+          ]
+        }
+      },
+      "exit_portfolio": {
+        "current": {
+          "eligible": 390,
+          "base": {
+            "trades": 273,
+            "net_r": 14.55,
+            "expectancy": 0.0533,
+            "win_rate": 27.47,
+            "max_drawdown_r": 16.55,
+            "profit_factor": 1.069,
+            "outcomes": {
+              "sl": 193,
+              "tp": 74,
+              "structure_exit": 6,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 273,
+            "net_r": 9.16,
+            "expectancy": 0.0335,
+            "win_rate": 27.47,
+            "max_drawdown_r": 17.43,
+            "profit_factor": 1.043,
+            "outcomes": {
+              "sl": 193,
+              "tp": 74,
+              "structure_exit": 6,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 97,
+              "net_r": -2.44,
+              "expectancy": -0.0251,
+              "win_rate": 26.8,
+              "max_drawdown_r": 16.55,
+              "profit_factor": 0.967,
+              "outcomes": {
+                "sl": 70,
+                "tp": 26,
+                "structure_exit": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 94,
+              "net_r": 7.02,
+              "expectancy": 0.0746,
+              "win_rate": 28.72,
+              "max_drawdown_r": 15.96,
+              "profit_factor": 1.097,
+              "outcomes": {
+                "tp": 26,
+                "sl": 63,
+                "structure_exit": 5,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 81,
+              "net_r": 5.38,
+              "expectancy": 0.0664,
+              "win_rate": 25.93,
+              "max_drawdown_r": 13.01,
+              "profit_factor": 1.086,
+              "outcomes": {
+                "structure_exit": 1,
+                "tp": 21,
+                "sl": 59,
+                "cancelled": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "fixed": {
+          "eligible": 390,
+          "base": {
+            "trades": 265,
+            "net_r": 9.41,
+            "expectancy": 0.0355,
+            "win_rate": 26.79,
+            "max_drawdown_r": 26.41,
+            "profit_factor": 1.046,
+            "outcomes": {
+              "sl": 194,
+              "tp": 71,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 265,
+            "net_r": 4.15,
+            "expectancy": 0.0157,
+            "win_rate": 26.79,
+            "max_drawdown_r": 27.36,
+            "profit_factor": 1.02,
+            "outcomes": {
+              "sl": 194,
+              "tp": 71,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 90,
+              "net_r": 3.25,
+              "expectancy": 0.0361,
+              "win_rate": 27.78,
+              "max_drawdown_r": 12.72,
+              "profit_factor": 1.049,
+              "outcomes": {
+                "sl": 65,
+                "tp": 25
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 93,
+              "net_r": -3.81,
+              "expectancy": -0.0409,
+              "win_rate": 25.81,
+              "max_drawdown_r": 26.41,
+              "profit_factor": 0.95,
+              "outcomes": {
+                "tp": 24,
+                "sl": 69,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 81,
+              "net_r": 4.38,
+              "expectancy": 0.0541,
+              "win_rate": 25.93,
+              "max_drawdown_r": 13.01,
+              "profit_factor": 1.069,
+              "outcomes": {
+                "sl": 60,
+                "tp": 21,
+                "cancelled": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "range_failure": {
+          "eligible": 390,
+          "base": {
+            "trades": 284,
+            "net_r": -0.52,
+            "expectancy": -0.0018,
+            "win_rate": 23.24,
+            "max_drawdown_r": 23.78,
+            "profit_factor": 0.997,
+            "outcomes": {
+              "sl": 93,
+              "range_failure": 121,
+              "tp": 65,
+              "structure_exit": 5,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 284,
+            "net_r": -6.17,
+            "expectancy": -0.0217,
+            "win_rate": 23.24,
+            "max_drawdown_r": 24.85,
+            "profit_factor": 0.968,
+            "outcomes": {
+              "sl": 93,
+              "range_failure": 121,
+              "tp": 65,
+              "structure_exit": 5,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 98,
+              "net_r": -1.48,
+              "expectancy": -0.0151,
+              "win_rate": 22.45,
+              "max_drawdown_r": 12.19,
+              "profit_factor": 0.976,
+              "outcomes": {
+                "sl": 35,
+                "range_failure": 40,
+                "tp": 22,
+                "structure_exit": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 101,
+              "net_r": 1.17,
+              "expectancy": 0.0116,
+              "win_rate": 24.75,
+              "max_drawdown_r": 23.78,
+              "profit_factor": 1.017,
+              "outcomes": {
+                "tp": 24,
+                "sl": 28,
+                "range_failure": 46,
+                "structure_exit": 3
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 85,
+              "net_r": -0.21,
+              "expectancy": -0.0025,
+              "win_rate": 22.35,
+              "max_drawdown_r": 20.83,
+              "profit_factor": 0.996,
+              "outcomes": {
+                "structure_exit": 1,
+                "tp": 19,
+                "range_failure": 35,
+                "cancelled": 1,
+                "sl": 30
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "profit_reversal": {
+          "eligible": 390,
+          "base": {
+            "trades": 303,
+            "net_r": -25.0,
+            "expectancy": -0.0825,
+            "win_rate": 39.6,
+            "max_drawdown_r": 25.54,
+            "profit_factor": 0.874,
+            "outcomes": {
+              "profit_reversal": 82,
+              "sl": 180,
+              "tp": 39,
+              "structure_exit": 2,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 303,
+            "net_r": -31.05,
+            "expectancy": -0.1025,
+            "win_rate": 39.27,
+            "max_drawdown_r": 31.57,
+            "profit_factor": 0.846,
+            "outcomes": {
+              "profit_reversal": 82,
+              "sl": 180,
+              "tp": 39,
+              "structure_exit": 2,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 103,
+              "net_r": -4.83,
+              "expectancy": -0.0469,
+              "win_rate": 39.81,
+              "max_drawdown_r": 14.84,
+              "profit_factor": 0.93,
+              "outcomes": {
+                "profit_reversal": 22,
+                "sl": 62,
+                "tp": 19
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 107,
+              "net_r": -13.19,
+              "expectancy": -0.1233,
+              "win_rate": 39.25,
+              "max_drawdown_r": 23.12,
+              "profit_factor": 0.812,
+              "outcomes": {
+                "profit_reversal": 31,
+                "sl": 62,
+                "tp": 12,
+                "structure_exit": 2
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 93,
+              "net_r": -6.97,
+              "expectancy": -0.075,
+              "win_rate": 39.78,
+              "max_drawdown_r": 18.42,
+              "profit_factor": 0.883,
+              "outcomes": {
+                "profit_reversal": 29,
+                "sl": 56,
+                "tp": 8,
+                "cancelled": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "cost_breakeven": {
+          "eligible": 390,
+          "base": {
+            "trades": 281,
+            "net_r": -2.4,
+            "expectancy": -0.0086,
+            "win_rate": 21.71,
+            "max_drawdown_r": 20.49,
+            "profit_factor": 0.986,
+            "outcomes": {
+              "managed_stop": 57,
+              "sl": 161,
+              "tp": 60,
+              "structure_exit": 3,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 281,
+            "net_r": -7.94,
+            "expectancy": -0.0283,
+            "win_rate": 21.71,
+            "max_drawdown_r": 21.86,
+            "profit_factor": 0.956,
+            "outcomes": {
+              "managed_stop": 57,
+              "sl": 161,
+              "tp": 60,
+              "structure_exit": 3,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 98,
+              "net_r": -6.17,
+              "expectancy": -0.063,
+              "win_rate": 21.43,
+              "max_drawdown_r": 16.77,
+              "profit_factor": 0.9,
+              "outcomes": {
+                "managed_stop": 20,
+                "sl": 57,
+                "tp": 21
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 100,
+              "net_r": 1.0,
+              "expectancy": 0.01,
+              "win_rate": 23.0,
+              "max_drawdown_r": 20.49,
+              "profit_factor": 1.015,
+              "outcomes": {
+                "tp": 22,
+                "sl": 57,
+                "managed_stop": 18,
+                "structure_exit": 3
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 83,
+              "net_r": 2.77,
+              "expectancy": 0.0333,
+              "win_rate": 20.48,
+              "max_drawdown_r": 10.35,
+              "profit_factor": 1.054,
+              "outcomes": {
+                "managed_stop": 19,
+                "tp": 17,
+                "sl": 47,
+                "cancelled": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        }
+      },
+      "paired_exit": {
+        "current": {
+          "paired_closed": 273,
+          "baseline_net_r": 14.55,
+          "variant_net_r": 14.55,
+          "loss_to_profit": 0,
+          "losses_reduced": 0,
+          "winners_cut": 0,
+          "outcomes": {
+            "sl": 193,
+            "tp": 74,
+            "structure_exit": 6
+          }
+        },
+        "fixed": {
+          "paired_closed": 273,
+          "baseline_net_r": 14.55,
+          "variant_net_r": 9.96,
+          "loss_to_profit": 0,
+          "losses_reduced": 0,
+          "winners_cut": 1,
+          "outcomes": {
+            "sl": 199,
+            "tp": 74
+          }
+        },
+        "range_failure": {
+          "paired_closed": 273,
+          "baseline_net_r": 14.55,
+          "variant_net_r": -0.58,
+          "loss_to_profit": 0,
+          "losses_reduced": 104,
+          "winners_cut": 12,
+          "outcomes": {
+            "sl": 89,
+            "range_failure": 118,
+            "tp": 62,
+            "structure_exit": 4
+          }
+        },
+        "profit_reversal": {
+          "paired_closed": 273,
+          "baseline_net_r": 14.55,
+          "variant_net_r": -13.99,
+          "loss_to_profit": 36,
+          "losses_reduced": 36,
+          "winners_cut": 38,
+          "outcomes": {
+            "profit_reversal": 75,
+            "sl": 160,
+            "tp": 36,
+            "structure_exit": 2
+          }
+        },
+        "cost_breakeven": {
+          "paired_closed": 273,
+          "baseline_net_r": 14.55,
+          "variant_net_r": -1.68,
+          "loss_to_profit": 0,
+          "losses_reduced": 38,
+          "winners_cut": 16,
+          "outcomes": {
+            "managed_stop": 55,
+            "sl": 157,
+            "tp": 58,
+            "structure_exit": 3
+          }
+        }
+      },
+      "sl_giveback_1r": 49
+    },
+    "30m": {
+      "warmup": 200,
+      "candles": 10898,
+      "first_open": 1767200400,
+      "last_close": 1796823000,
+      "previous_cost_baseline": {
+        "trades": 32,
+        "wins": 8,
+        "win_rate": 25.0,
+        "net_r": -8.92,
+        "expectancy": -0.279,
+        "max_drawdown_r": 12.19,
+        "profit_factor": 0.69,
+        "ambiguous": 0,
+        "ambiguous_entry": 0
+      },
+      "candle_gaps": 243,
+      "rr_grid": {
+        "1": {
+          "eligible": 216,
+          "base": {
+            "trades": 151,
+            "net_r": -3.86,
+            "expectancy": -0.0255,
+            "win_rate": 27.81,
+            "max_drawdown_r": 21.53,
+            "profit_factor": 0.965,
+            "outcomes": {
+              "structure_exit": 6,
+              "sl": 104,
+              "tp": 41,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 151,
+            "net_r": -5.82,
+            "expectancy": -0.0385,
+            "win_rate": 27.81,
+            "max_drawdown_r": 22.2,
+            "profit_factor": 0.948,
+            "outcomes": {
+              "structure_exit": 6,
+              "sl": 104,
+              "tp": 41,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 50,
+              "net_r": 10.73,
+              "expectancy": 0.2146,
+              "win_rate": 36.0,
+              "max_drawdown_r": 5.36,
+              "profit_factor": 1.344,
+              "outcomes": {
+                "structure_exit": 2,
+                "sl": 30,
+                "tp": 18,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 55,
+              "net_r": -3.31,
+              "expectancy": -0.0601,
+              "win_rate": 27.27,
+              "max_drawdown_r": 12.56,
+              "profit_factor": 0.918,
+              "outcomes": {
+                "sl": 39,
+                "tp": 14,
+                "unfilled": 1,
+                "structure_exit": 2,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 46,
+              "net_r": -18.7,
+              "expectancy": -0.4065,
+              "win_rate": 17.39,
+              "max_drawdown_r": 21.53,
+              "profit_factor": 0.524,
+              "outcomes": {
+                "sl": 36,
+                "tp": 8,
+                "structure_exit": 2
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "1.25": {
+          "eligible": 205,
+          "base": {
+            "trades": 144,
+            "net_r": -5.25,
+            "expectancy": -0.0364,
+            "win_rate": 26.39,
+            "max_drawdown_r": 22.54,
+            "profit_factor": 0.951,
+            "outcomes": {
+              "structure_exit": 6,
+              "sl": 101,
+              "tp": 37,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 144,
+            "net_r": -7.17,
+            "expectancy": -0.0498,
+            "win_rate": 26.39,
+            "max_drawdown_r": 23.21,
+            "profit_factor": 0.934,
+            "outcomes": {
+              "structure_exit": 6,
+              "sl": 101,
+              "tp": 37,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 46,
+              "net_r": 10.46,
+              "expectancy": 0.2275,
+              "win_rate": 34.78,
+              "max_drawdown_r": 5.36,
+              "profit_factor": 1.358,
+              "outcomes": {
+                "structure_exit": 2,
+                "sl": 28,
+                "tp": 16,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 53,
+              "net_r": -3.42,
+              "expectancy": -0.0645,
+              "win_rate": 26.42,
+              "max_drawdown_r": 12.67,
+              "profit_factor": 0.913,
+              "outcomes": {
+                "sl": 38,
+                "unfilled": 1,
+                "tp": 13,
+                "structure_exit": 2,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 45,
+              "net_r": -19.72,
+              "expectancy": -0.4381,
+              "win_rate": 15.56,
+              "max_drawdown_r": 22.54,
+              "profit_factor": 0.498,
+              "outcomes": {
+                "sl": 36,
+                "tp": 7,
+                "structure_exit": 2
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "1.5": {
+          "eligible": 192,
+          "base": {
+            "trades": 139,
+            "net_r": -3.04,
+            "expectancy": -0.0219,
+            "win_rate": 25.9,
+            "max_drawdown_r": 20.03,
+            "profit_factor": 0.971,
+            "outcomes": {
+              "structure_exit": 6,
+              "sl": 98,
+              "tp": 35,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 139,
+            "net_r": -4.95,
+            "expectancy": -0.0356,
+            "win_rate": 25.9,
+            "max_drawdown_r": 20.7,
+            "profit_factor": 0.953,
+            "outcomes": {
+              "structure_exit": 6,
+              "sl": 98,
+              "tp": 35,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 45,
+              "net_r": 11.48,
+              "expectancy": 0.2551,
+              "win_rate": 35.56,
+              "max_drawdown_r": 4.35,
+              "profit_factor": 1.407,
+              "outcomes": {
+                "structure_exit": 2,
+                "sl": 27,
+                "tp": 16,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 50,
+              "net_r": -4.74,
+              "expectancy": -0.0948,
+              "win_rate": 24.0,
+              "max_drawdown_r": 12.16,
+              "profit_factor": 0.876,
+              "outcomes": {
+                "sl": 37,
+                "unfilled": 1,
+                "tp": 11,
+                "structure_exit": 2,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 44,
+              "net_r": -17.2,
+              "expectancy": -0.3909,
+              "win_rate": 15.91,
+              "max_drawdown_r": 20.03,
+              "profit_factor": 0.551,
+              "outcomes": {
+                "sl": 35,
+                "tp": 7,
+                "structure_exit": 2
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "2": {
+          "eligible": 166,
+          "base": {
+            "trades": 119,
+            "net_r": 1.01,
+            "expectancy": 0.0085,
+            "win_rate": 24.37,
+            "max_drawdown_r": 18.37,
+            "profit_factor": 1.011,
+            "outcomes": {
+              "structure_exit": 6,
+              "tp": 28,
+              "sl": 85,
+              "unfilled": 2,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 119,
+            "net_r": -0.72,
+            "expectancy": -0.0061,
+            "win_rate": 24.37,
+            "max_drawdown_r": 18.93,
+            "profit_factor": 0.992,
+            "outcomes": {
+              "structure_exit": 6,
+              "tp": 28,
+              "sl": 85,
+              "unfilled": 2,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 38,
+              "net_r": 13.64,
+              "expectancy": 0.3589,
+              "win_rate": 34.21,
+              "max_drawdown_r": 5.07,
+              "profit_factor": 1.565,
+              "outcomes": {
+                "structure_exit": 2,
+                "tp": 13,
+                "sl": 23,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 44,
+              "net_r": -4.56,
+              "expectancy": -0.1037,
+              "win_rate": 22.73,
+              "max_drawdown_r": 9.42,
+              "profit_factor": 0.867,
+              "outcomes": {
+                "sl": 33,
+                "unfilled": 1,
+                "tp": 9,
+                "structure_exit": 2,
+                "cancelled": 1,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 37,
+              "net_r": -15.49,
+              "expectancy": -0.4186,
+              "win_rate": 13.51,
+              "max_drawdown_r": 18.37,
+              "profit_factor": 0.534,
+              "outcomes": {
+                "sl": 30,
+                "tp": 5,
+                "structure_exit": 2
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "2.5": {
+          "eligible": 132,
+          "base": {
+            "trades": 96,
+            "net_r": -6.02,
+            "expectancy": -0.0627,
+            "win_rate": 20.83,
+            "max_drawdown_r": 16.71,
+            "profit_factor": 0.921,
+            "outcomes": {
+              "structure_exit": 6,
+              "tp": 19,
+              "sl": 71,
+              "cancelled": 2,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 96,
+            "net_r": -7.47,
+            "expectancy": -0.0778,
+            "win_rate": 20.83,
+            "max_drawdown_r": 17.45,
+            "profit_factor": 0.904,
+            "outcomes": {
+              "structure_exit": 6,
+              "tp": 19,
+              "sl": 71,
+              "cancelled": 2,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 29,
+              "net_r": 2.46,
+              "expectancy": 0.0849,
+              "win_rate": 24.14,
+              "max_drawdown_r": 11.87,
+              "profit_factor": 1.117,
+              "outcomes": {
+                "structure_exit": 2,
+                "tp": 7,
+                "sl": 20,
+                "cancelled": 1,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 34,
+              "net_r": -4.5,
+              "expectancy": -0.1322,
+              "win_rate": 20.59,
+              "max_drawdown_r": 10.37,
+              "profit_factor": 0.834,
+              "outcomes": {
+                "sl": 26,
+                "unfilled": 1,
+                "tp": 6,
+                "structure_exit": 2,
+                "cancelled": 1,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 33,
+              "net_r": -11.41,
+              "expectancy": -0.3457,
+              "win_rate": 15.15,
+              "max_drawdown_r": 15.32,
+              "profit_factor": 0.609,
+              "outcomes": {
+                "sl": 26,
+                "tp": 5,
+                "structure_exit": 2
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "3": {
+          "eligible": 99,
+          "base": {
+            "trades": 74,
+            "net_r": -18.52,
+            "expectancy": -0.2502,
+            "win_rate": 14.86,
+            "max_drawdown_r": 26.77,
+            "profit_factor": 0.712,
+            "outcomes": {
+              "structure_exit": 4,
+              "sl": 60,
+              "tp": 10,
+              "unfilled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 74,
+            "net_r": -19.66,
+            "expectancy": -0.2657,
+            "win_rate": 14.86,
+            "max_drawdown_r": 27.17,
+            "profit_factor": 0.699,
+            "outcomes": {
+              "structure_exit": 4,
+              "sl": 60,
+              "tp": 10,
+              "unfilled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 24,
+              "net_r": -11.88,
+              "expectancy": -0.4952,
+              "win_rate": 8.33,
+              "max_drawdown_r": 15.2,
+              "profit_factor": 0.445,
+              "outcomes": {
+                "structure_exit": 1,
+                "sl": 21,
+                "tp": 2,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 26,
+              "net_r": -4.75,
+              "expectancy": -0.1828,
+              "win_rate": 19.23,
+              "max_drawdown_r": 11.57,
+              "profit_factor": 0.779,
+              "outcomes": {
+                "sl": 20,
+                "structure_exit": 2,
+                "tp": 4,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 24,
+              "net_r": -9.3,
+              "expectancy": -0.3875,
+              "win_rate": 12.5,
+              "max_drawdown_r": 12.26,
+              "profit_factor": 0.586,
+              "outcomes": {
+                "sl": 20,
+                "tp": 3,
+                "structure_exit": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        }
+      },
+      "entries": {
+        "trigger_stop": {
+          "eligible": 32,
+          "base": {
+            "trades": 23,
+            "net_r": 1.02,
+            "expectancy": 0.0443,
+            "win_rate": 30.43,
+            "max_drawdown_r": 7.73,
+            "profit_factor": 1.068,
+            "outcomes": {
+              "structure_exit": 2,
+              "sl": 14,
+              "tp": 7,
+              "cancelled": 1,
+              "unfilled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 23,
+            "net_r": 0.8,
+            "expectancy": 0.0346,
+            "win_rate": 30.43,
+            "max_drawdown_r": 7.88,
+            "profit_factor": 1.052,
+            "outcomes": {
+              "structure_exit": 2,
+              "sl": 14,
+              "tp": 7,
+              "cancelled": 1,
+              "unfilled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 9,
+              "net_r": 5.2,
+              "expectancy": 0.578,
+              "win_rate": 44.44,
+              "max_drawdown_r": 3.02,
+              "profit_factor": 2.238,
+              "outcomes": {
+                "structure_exit": 1,
+                "sl": 4,
+                "tp": 4
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 8,
+              "net_r": -1.67,
+              "expectancy": -0.2089,
+              "win_rate": 25.0,
+              "max_drawdown_r": 4.06,
+              "profit_factor": 0.712,
+              "outcomes": {
+                "sl": 5,
+                "structure_exit": 1,
+                "cancelled": 1,
+                "tp": 2,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 6,
+              "net_r": -2.51,
+              "expectancy": -0.4185,
+              "win_rate": 16.67,
+              "max_drawdown_r": 3.04,
+              "profit_factor": 0.504,
+              "outcomes": {
+                "sl": 5,
+                "tp": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "structural_levels": {
+          "eligible": 36,
+          "base": {
+            "trades": 34,
+            "net_r": -17.23,
+            "expectancy": -0.5068,
+            "win_rate": 14.71,
+            "max_drawdown_r": 21.87,
+            "profit_factor": 0.439,
+            "outcomes": {
+              "tp": 5,
+              "sl": 29,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 34,
+            "net_r": -18.38,
+            "expectancy": -0.5405,
+            "win_rate": 14.71,
+            "max_drawdown_r": 22.97,
+            "profit_factor": 0.421,
+            "outcomes": {
+              "tp": 5,
+              "sl": 29,
+              "cancelled": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 7,
+              "net_r": -0.48,
+              "expectancy": -0.0692,
+              "win_rate": 28.57,
+              "max_drawdown_r": 5.12,
+              "profit_factor": 0.905,
+              "outcomes": {
+                "tp": 2,
+                "sl": 5
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 18,
+              "net_r": -12.88,
+              "expectancy": -0.7158,
+              "win_rate": 11.11,
+              "max_drawdown_r": 13.69,
+              "profit_factor": 0.254,
+              "outcomes": {
+                "sl": 16,
+                "tp": 2
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 9,
+              "net_r": -3.86,
+              "expectancy": -0.4293,
+              "win_rate": 11.11,
+              "max_drawdown_r": 8.33,
+              "profit_factor": 0.536,
+              "outcomes": {
+                "tp": 1,
+                "sl": 8,
+                "cancelled": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "combined": {
+          "eligible": 0,
+          "base": {
+            "trades": 0,
+            "net_r": 0,
+            "expectancy": null,
+            "win_rate": null,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "outcomes": {},
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 0,
+            "net_r": 0,
+            "expectancy": null,
+            "win_rate": null,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "outcomes": {},
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 0,
+              "net_r": 0,
+              "expectancy": null,
+              "win_rate": null,
+              "max_drawdown_r": 0,
+              "profit_factor": null,
+              "outcomes": {},
+              "open_positions": 0
+            },
+            {
+              "trades": 0,
+              "net_r": 0,
+              "expectancy": null,
+              "win_rate": null,
+              "max_drawdown_r": 0,
+              "profit_factor": null,
+              "outcomes": {},
+              "open_positions": 0
+            },
+            {
+              "trades": 0,
+              "net_r": 0,
+              "expectancy": null,
+              "win_rate": null,
+              "max_drawdown_r": 0,
+              "profit_factor": null,
+              "outcomes": {},
+              "open_positions": 0
+            }
+          ]
+        }
+      },
+      "exit_portfolio": {
+        "current": {
+          "eligible": 192,
+          "base": {
+            "trades": 139,
+            "net_r": -3.04,
+            "expectancy": -0.0219,
+            "win_rate": 25.9,
+            "max_drawdown_r": 20.03,
+            "profit_factor": 0.971,
+            "outcomes": {
+              "structure_exit": 6,
+              "sl": 98,
+              "tp": 35,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 139,
+            "net_r": -4.95,
+            "expectancy": -0.0356,
+            "win_rate": 25.9,
+            "max_drawdown_r": 20.7,
+            "profit_factor": 0.953,
+            "outcomes": {
+              "structure_exit": 6,
+              "sl": 98,
+              "tp": 35,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 45,
+              "net_r": 11.48,
+              "expectancy": 0.2551,
+              "win_rate": 35.56,
+              "max_drawdown_r": 4.35,
+              "profit_factor": 1.407,
+              "outcomes": {
+                "structure_exit": 2,
+                "sl": 27,
+                "tp": 16,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 50,
+              "net_r": -4.74,
+              "expectancy": -0.0948,
+              "win_rate": 24.0,
+              "max_drawdown_r": 12.16,
+              "profit_factor": 0.876,
+              "outcomes": {
+                "sl": 37,
+                "unfilled": 1,
+                "tp": 11,
+                "structure_exit": 2,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 44,
+              "net_r": -17.2,
+              "expectancy": -0.3909,
+              "win_rate": 15.91,
+              "max_drawdown_r": 20.03,
+              "profit_factor": 0.551,
+              "outcomes": {
+                "sl": 35,
+                "tp": 7,
+                "structure_exit": 2
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "fixed": {
+          "eligible": 192,
+          "base": {
+            "trades": 136,
+            "net_r": -0.1,
+            "expectancy": -0.0007,
+            "win_rate": 26.47,
+            "max_drawdown_r": 20.03,
+            "profit_factor": 0.999,
+            "outcomes": {
+              "sl": 100,
+              "tp": 36,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 136,
+            "net_r": -1.95,
+            "expectancy": -0.0143,
+            "win_rate": 26.47,
+            "max_drawdown_r": 20.68,
+            "profit_factor": 0.981,
+            "outcomes": {
+              "sl": 100,
+              "tp": 36,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 43,
+              "net_r": 12.36,
+              "expectancy": 0.2874,
+              "win_rate": 37.21,
+              "max_drawdown_r": 4.35,
+              "profit_factor": 1.453,
+              "outcomes": {
+                "sl": 27,
+                "tp": 16,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 50,
+              "net_r": -2.67,
+              "expectancy": -0.0534,
+              "win_rate": 24.0,
+              "max_drawdown_r": 10.98,
+              "profit_factor": 0.931,
+              "outcomes": {
+                "sl": 38,
+                "unfilled": 1,
+                "tp": 12,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 43,
+              "net_r": -17.2,
+              "expectancy": -0.4001,
+              "win_rate": 16.28,
+              "max_drawdown_r": 20.03,
+              "profit_factor": 0.551,
+              "outcomes": {
+                "sl": 36,
+                "tp": 7
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "range_failure": {
+          "eligible": 192,
+          "base": {
+            "trades": 145,
+            "net_r": -20.83,
+            "expectancy": -0.1437,
+            "win_rate": 20.0,
+            "max_drawdown_r": 24.36,
+            "profit_factor": 0.791,
+            "outcomes": {
+              "structure_exit": 4,
+              "range_failure": 51,
+              "sl": 62,
+              "tp": 28,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 145,
+            "net_r": -22.83,
+            "expectancy": -0.1574,
+            "win_rate": 20.0,
+            "max_drawdown_r": 25.97,
+            "profit_factor": 0.775,
+            "outcomes": {
+              "structure_exit": 4,
+              "range_failure": 51,
+              "sl": 62,
+              "tp": 28,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 46,
+              "net_r": 2.7,
+              "expectancy": 0.0587,
+              "win_rate": 26.09,
+              "max_drawdown_r": 5.0,
+              "profit_factor": 1.094,
+              "outcomes": {
+                "structure_exit": 2,
+                "range_failure": 12,
+                "sl": 20,
+                "tp": 12,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 55,
+              "net_r": -8.5,
+              "expectancy": -0.1545,
+              "win_rate": 20.0,
+              "max_drawdown_r": 13.27,
+              "profit_factor": 0.775,
+              "outcomes": {
+                "sl": 24,
+                "range_failure": 20,
+                "unfilled": 1,
+                "tp": 10,
+                "structure_exit": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 44,
+              "net_r": -15.04,
+              "expectancy": -0.3417,
+              "win_rate": 13.64,
+              "max_drawdown_r": 18.07,
+              "profit_factor": 0.549,
+              "outcomes": {
+                "sl": 18,
+                "tp": 6,
+                "range_failure": 19,
+                "structure_exit": 1
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "profit_reversal": {
+          "eligible": 192,
+          "base": {
+            "trades": 160,
+            "net_r": 0.63,
+            "expectancy": 0.0039,
+            "win_rate": 43.75,
+            "max_drawdown_r": 17.26,
+            "profit_factor": 1.007,
+            "outcomes": {
+              "profit_reversal": 50,
+              "sl": 90,
+              "tp": 20,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 160,
+            "net_r": -1.52,
+            "expectancy": -0.0095,
+            "win_rate": 42.5,
+            "max_drawdown_r": 17.67,
+            "profit_factor": 0.984,
+            "outcomes": {
+              "profit_reversal": 50,
+              "sl": 90,
+              "tp": 20,
+              "unfilled": 2
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 53,
+              "net_r": 3.56,
+              "expectancy": 0.0671,
+              "win_rate": 47.17,
+              "max_drawdown_r": 4.62,
+              "profit_factor": 1.126,
+              "outcomes": {
+                "profit_reversal": 14,
+                "sl": 28,
+                "tp": 11,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 60,
+              "net_r": 6.69,
+              "expectancy": 0.1114,
+              "win_rate": 46.67,
+              "max_drawdown_r": 8.12,
+              "profit_factor": 1.201,
+              "outcomes": {
+                "sl": 32,
+                "profit_reversal": 21,
+                "unfilled": 1,
+                "tp": 7
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 47,
+              "net_r": -9.61,
+              "expectancy": -0.2045,
+              "win_rate": 36.17,
+              "max_drawdown_r": 17.26,
+              "profit_factor": 0.701,
+              "outcomes": {
+                "profit_reversal": 15,
+                "sl": 30,
+                "tp": 2
+              },
+              "open_positions": 0
+            }
+          ]
+        },
+        "cost_breakeven": {
+          "eligible": 192,
+          "base": {
+            "trades": 144,
+            "net_r": -1.44,
+            "expectancy": -0.01,
+            "win_rate": 21.53,
+            "max_drawdown_r": 15.9,
+            "profit_factor": 0.983,
+            "outcomes": {
+              "managed_stop": 32,
+              "sl": 81,
+              "tp": 30,
+              "unfilled": 2,
+              "structure_exit": 1
+            },
+            "open_positions": 0
+          },
+          "spread_stress": {
+            "trades": 144,
+            "net_r": -3.4,
+            "expectancy": -0.0236,
+            "win_rate": 21.53,
+            "max_drawdown_r": 16.6,
+            "profit_factor": 0.961,
+            "outcomes": {
+              "managed_stop": 32,
+              "sl": 81,
+              "tp": 30,
+              "unfilled": 2,
+              "structure_exit": 1
+            },
+            "open_positions": 0
+          },
+          "windows": [
+            {
+              "trades": 46,
+              "net_r": 12.82,
+              "expectancy": 0.2787,
+              "win_rate": 32.61,
+              "max_drawdown_r": 3.34,
+              "profit_factor": 1.528,
+              "outcomes": {
+                "managed_stop": 7,
+                "sl": 24,
+                "tp": 15,
+                "unfilled": 1
+              },
+              "open_positions": 0
+            },
+            {
+              "trades": 51,
+              "net_r": -2.2,
+              "expectancy": -0.043,
+              "win_rate": 19.61,
+              "max_drawdown_r": 12.34,
+              "profit_factor": 0.927,
+              "outcomes": {
+                "sl": 29,
+                "managed_stop": 12,
+                "unfilled": 1,
+                "tp": 9,
+                "structure_exit": 1,
+                "open": 1
+              },
+              "open_positions": 1
+            },
+            {
+              "trades": 46,
+              "net_r": -12.07,
+              "expectancy": -0.2623,
+              "win_rate": 13.04,
+              "max_drawdown_r": 15.9,
+              "profit_factor": 0.6,
+              "outcomes": {
+                "managed_stop": 12,
+                "tp": 6,
+                "sl": 28
+              },
+              "open_positions": 0
+            }
+          ]
+        }
+      },
+      "paired_exit": {
+        "current": {
+          "paired_closed": 139,
+          "baseline_net_r": -3.04,
+          "variant_net_r": -3.04,
+          "loss_to_profit": 0,
+          "losses_reduced": 0,
+          "winners_cut": 0,
+          "outcomes": {
+            "structure_exit": 6,
+            "sl": 98,
+            "tp": 35
+          }
+        },
+        "fixed": {
+          "paired_closed": 139,
+          "baseline_net_r": -3.04,
+          "variant_net_r": -3.16,
+          "loss_to_profit": 0,
+          "losses_reduced": 0,
+          "winners_cut": 0,
+          "outcomes": {
+            "sl": 103,
+            "tp": 36
+          }
+        },
+        "range_failure": {
+          "paired_closed": 139,
+          "baseline_net_r": -3.04,
+          "variant_net_r": -22.9,
+          "loss_to_profit": 0,
+          "losses_reduced": 38,
+          "winners_cut": 9,
+          "outcomes": {
+            "structure_exit": 4,
+            "range_failure": 49,
+            "sl": 60,
+            "tp": 26
+          }
+        },
+        "profit_reversal": {
+          "paired_closed": 139,
+          "baseline_net_r": -3.04,
+          "variant_net_r": 3.89,
+          "loss_to_profit": 25,
+          "losses_reduced": 25,
+          "winners_cut": 17,
+          "outcomes": {
+            "profit_reversal": 43,
+            "sl": 78,
+            "tp": 18
+          }
+        },
+        "cost_breakeven": {
+          "paired_closed": 139,
+          "baseline_net_r": -3.04,
+          "variant_net_r": -4.39,
+          "loss_to_profit": 0,
+          "losses_reduced": 24,
+          "winners_cut": 7,
+          "outcomes": {
+            "managed_stop": 31,
+            "sl": 79,
+            "tp": 28,
+            "structure_exit": 1
+          }
+        }
+      },
+      "sl_giveback_1r": 29
+    }
+  }
+}

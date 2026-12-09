@@ -21,6 +21,20 @@ export const date = (n: number, full = false) =>
     hour: "2-digit",
     minute: "2-digit",
   });
+const dayFormat = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  dateStyle: "short",
+});
+const timeFormat = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+export function dateWithinSession(time: number, reference: number): string {
+  return dayFormat.format(time * 1000) === dayFormat.format(reference * 1000)
+    ? timeFormat.format(time * 1000)
+    : date(time);
+}
 export const statusLabel: Record<string, string> = {
   manual: "Kịch bản chỉnh tay",
   structure_exit: "Đã thoát cấu trúc",

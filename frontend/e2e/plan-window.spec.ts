@@ -1,5 +1,6 @@
 import { test, expect } from "./fixtures";
 import { PlanWindow } from "../src/chart/PlanWindow";
+import { positionStyle } from "../src/chart/positionStyle";
 import type { Chart, PrimitiveRenderContext } from "openalgo-charts";
 import type { Plan } from "../src/lib/types";
 
@@ -15,14 +16,14 @@ const plan = {
   reference_outcome: { exit_time: 35 },
 } as Plan;
 
-function window() {
+function window(activePlan = plan) {
   const visible = { from: 25, to: 32 };
   const chart = {
     timeScale: { getVisibleLogicalRange: () => visible },
     dataLayer: { timeToIndexFloat: (t: number) => t },
   } as unknown as Chart;
   const bracket = new PlanWindow(chart);
-  bracket.update(plan, "dark", 0, 100);
+  bracket.update(activePlan, "dark", 0, 100);
   return { bracket, visible };
 }
 
@@ -32,6 +33,44 @@ test("historical bracket stops contributing to auto-fit outside the visible inte
   visible.from = 60;
   visible.to = 100;
   expect(bracket.autoscaleInfo()).toBeNull();
+});
+
+test("Gold retest auto-fit uses the executable target", () => {
+  const { bracket } = window({ ...plan, strategy: "gold-retest" });
+  expect(bracket.autoscaleInfo()).toEqual({ min: 90, max: 120 });
+});
+
+test("Gold algorithm zones use the position tool badge colors only on hover", () => {
+  const { bracket } = window({ ...plan, strategy: "gold-retest", net_rr: 2.4 });
+  const colors: unknown[] = [];
+  const labels: string[] = [];
+  const surface = { fillStyle: "" };
+  const ctx = new Proxy(surface, {
+    get(target, key) {
+      if (key === "fill") return () => colors.push(target.fillStyle);
+      if (key === "fillText") return (label: string) => labels.push(label);
+      if (key === "measureText") return (label: string) => ({ width: 6 * label.length });
+      if (key in target) return target[key as keyof typeof target];
+      return () => {};
+    },
+  }) as unknown as CanvasRenderingContext2D;
+  const context = {
+    timeScale: { indexToX: (i: number) => i * 10 },
+    dataLayer: { timeToIndexFloat: (t: number) => t },
+    priceScale: { priceToY: (p: number) => 450 - p * 3 },
+    plotWidth: 400,
+    plotHeight: 400,
+    priceAxisWidth: 62,
+    dpr: 1,
+  } as unknown as PrimitiveRenderContext;
+  bracket.draw(ctx, context);
+  expect(colors).toEqual([]);
+  expect(labels).not.toContain("R:R sau spread");
+  bracket.setHover({ x: 320, y: 150 });
+  bracket.draw(ctx, context);
+  expect(colors).toContain(positionStyle.target.badge);
+  expect(colors).toContain(positionStyle.stop.badge);
+  expect(labels).toContain("R:R sau spread");
 });
 
 test("an offscreen exit does not fabricate a vertical boundary at the viewport edge", () => {

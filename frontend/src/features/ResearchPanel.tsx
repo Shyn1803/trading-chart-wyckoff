@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FlaskConical, LoaderCircle, Play } from "lucide-react";
 import { api } from "../lib/api";
-import type { BacktestReport, SymbolCode } from "../lib/types";
+import type { BacktestReport, Strategy, SymbolCode } from "../lib/types";
 import { date, price } from "../lib/format";
 import { ResearchValidation } from "./ResearchValidation";
 import { AlgorithmValidation } from "./AlgorithmValidation";
@@ -15,7 +15,7 @@ export function ResearchPanel({
 }: {
   symbol: SymbolCode;
   timeframe: string;
-  strategy: "legacy" | "retest-v2";
+  strategy: Strategy;
   minScore: number;
   onToast: (s: string) => void;
 }) {
@@ -67,6 +67,9 @@ export function ResearchPanel({
           </span>
         </div>
         <div>
+          {strategy === "confirmed-retest" || strategy === "gold-retest" ? (
+            <span className="muted small">Spread tham chiếu $0,26/oz khứ hồi</span>
+          ) : <>
           <label>
             Phí / chiều{" "}
             <input
@@ -91,6 +94,7 @@ export function ResearchPanel({
             />
             <span>bps</span>
           </label>
+          </>}
           <button className="primary-button" onClick={run} disabled={busy}>
             {busy ? (
               <LoaderCircle className="spin" size={13} />

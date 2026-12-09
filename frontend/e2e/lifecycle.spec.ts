@@ -1,10 +1,14 @@
 import { test, expect } from "./fixtures";
+import { chartTheme, overlayPalette } from "../src/chart/theme";
 import type { Plan, Snapshot } from "../src/lib/types";
 
 declare global {
   interface Window {
     tradePaints: { text: string; x: number; y: number }[];
-    planRects: { right: number }[];
+    planRects: { right: number; centerX: number; centerY: number }[];
+    planDetailPaints: number;
+    countdownPaints: string[];
+    countdownInk: string | null;
   }
 }
 
@@ -12,19 +16,30 @@ async function terminal(
   page: import("@playwright/test").Page,
   edgeCases = false,
   updates?: (send: (plans: Plan[]) => void) => void,
+  forming = false,
 ) {
-  await page.addInitScript(() => {
+  const rewardFills = (["dark", "light"] as const).map((theme) =>
+    overlayPalette(theme).rewardFill.replace(/\s/g, ""),
+  );
+  await page.addInitScript((fills) => {
     window.tradePaints = [];
     window.planRects = [];
+    window.planDetailPaints = 0;
+    window.countdownPaints = [];
+    window.countdownInk = null;
     const fill = CanvasRenderingContext2D.prototype.fillRect;
     CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) {
-      if (
-        String(this.fillStyle).replace(/\s/g, "").startsWith("rgba(64,195,151,")
-      ) {
+      if (fills.includes(String(this.fillStyle).replace(/\s/g, ""))) {
         const r = this.canvas.getBoundingClientRect();
         const pt = this.getTransform().transformPoint({ x: x + w, y });
+        const middle = this.getTransform().transformPoint({
+          x: x + w / 2,
+          y: y + h / 2,
+        });
         window.planRects.push({
           right: r.x + (pt.x * r.width) / this.canvas.width,
+          centerX: r.x + (middle.x * r.width) / this.canvas.width,
+          centerY: r.y + (middle.y * r.height) / this.canvas.height,
         });
       }
       fill.call(this, x, y, w, h);
@@ -36,6 +51,11 @@ async function terminal(
       y,
       maxWidth,
     ) {
+      if (text === "R:R") window.planDetailPaints++;
+      if (/^00:03:5[78]$/.test(text)) {
+        window.countdownPaints.push(text);
+        window.countdownInk = String(this.fillStyle);
+      }
       if (
         ["B", "S", "XL", "XS", "W", "TP1", "SL", "?", "?"].includes(text) &&
         this.font.includes("600 11px")
@@ -52,7 +72,7 @@ async function terminal(
       if (maxWidth === undefined) original.call(this, text, x, y);
       else original.call(this, text, x, y, maxWidth);
     };
-  });
+  }, rewardFills);
   const start = 1796756400;
   const bars = Array.from({ length: 100 }, (_, i) => ({
     time: start + i * 900,
@@ -61,7 +81,7 @@ async function terminal(
     low: 97,
     close: 101 + Math.sin(i / 3),
     volume: 100,
-    closed: true,
+    closed: !forming || i < 99,
   }));
   const base = {
     symbol: "BTCUSDT",
@@ -210,6 +230,64 @@ async function terminal(
   await expect(page.getByTestId("signal-row")).toHaveCount(plans.length);
   return plans;
 }
+
+test("the plan zone shows its metrics only while hovered", async ({ page }) => {
+  await terminal(page);
+  await page.getByTestId("signal-row").nth(4).click();
+  await expect(page.getByTestId("plan-lifecycle")).toContainText("Đã cắt SL");
+  await expect
+    .poll(() => page.evaluate(() => window.planRects.length))
+    .toBeGreaterThan(0);
+  const point = await page.evaluate(() => window.planRects.at(-1)!);
+  expect(await page.evaluate(() => window.planDetailPaints)).toBe(0);
+  await page.mouse.move(point.centerX, point.centerY);
+  await expect
+    .poll(() => page.evaluate(() => window.planDetailPaints))
+    .toBeGreaterThan(0);
+  await page.getByRole("navigation", { name: "Công cụ biểu đồ" }).hover();
+  await page.evaluate(() => {
+    window.planDetailPaints = 0;
+  });
+  await page.setViewportSize({ width: 1580, height: 1000 });
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  );
+  expect(await page.evaluate(() => window.planDetailPaints)).toBe(0);
+});
+
+test("forming candle countdown is drawn and the workspace setting persists", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date((1796756400 + 99 * 900 + 662) * 1000));
+  await terminal(page, false, undefined, true);
+  await expect
+    .poll(() => page.evaluate(() => window.countdownPaints))
+    .toContain("00:03:58");
+  expect(await page.evaluate(() => window.countdownInk)).toBe(
+    chartTheme("dark").lastPriceText,
+  );
+  await page.clock.setFixedTime(new Date((1796756400 + 99 * 900 + 663) * 1000));
+  await expect
+    .poll(() => page.evaluate(() => window.countdownPaints))
+    .toContain("00:03:57");
+  const trigger = page.getByRole("button", { name: "Cài đặt workspace" });
+  await trigger.click();
+  const settings = page.getByRole("dialog", { name: "Cài đặt workspace" });
+  const countdown = settings.getByRole("checkbox", {
+    name: "Đếm ngược đóng nến cạnh giá",
+  });
+  await expect(countdown).toBeChecked();
+  await countdown.uncheck();
+  await settings.getByRole("button", { name: "Lưu cài đặt" }).click();
+  await page.reload();
+  await expect(page.getByTestId("signal-row").first()).toBeVisible();
+  await trigger.click();
+  await expect(countdown).not.toBeChecked();
+  expect(await page.evaluate(() => window.countdownPaints)).toHaveLength(0);
+});
 
 test("structure warnings and compact XL/XS exits retain evidence and bounded windows", async ({
   page,
@@ -438,8 +516,8 @@ test("current state counts all evaluated plans when the score filter hides rows"
   await expect(page.getByTestId("current-plan-state")).toContainText(
     "1 đang mở",
   );
-  await expect(page.getByTestId("current-plan-state")).toContainText(
-    "mọi điểm số",
+  await expect(page.getByTestId("current-plan-state")).toHaveAccessibleName(
+    /1 đang mở.*Xem kế hoạch hiện tại/,
   );
   await page.getByRole("button", { name: "Xem kế hoạch hiện tại" }).click();
   await expect(page.getByTestId("plan-lifecycle")).toContainText(
@@ -455,6 +533,12 @@ test("past exits and present actions have distinct lifecycle, times and policy",
   await rows.nth(5).click(); // oldest: TP
   const life = page.getByTestId("plan-lifecycle");
   await expect(life).toContainText("Đã chốt TP1");
+  await expect(life.getByText("Xác nhận setup", { exact: true })).toHaveCount(
+    1,
+  );
+  await expect(
+    life.getByRole("listitem").filter({ hasText: "Vào tham chiếu" }),
+  ).toHaveText(/^Vào tham chiếu\d{2}:\d{2}$/);
   await expect(life).toContainText("120.00");
   await expect(life).toContainText("UTC+7");
   await expect(
@@ -489,40 +573,69 @@ test("dark and light text contrast, chart action markers and mobile remain reada
 }) => {
   await terminal(page);
   await page.getByTestId("signal-row").nth(5).click();
-  await expect(page.getByTestId("trade-marker-count")).toContainText("7");
   for (const theme of ["dark", "light"]) {
     if (theme === "light")
       await page.getByRole("button", { name: "Đổi giao diện" }).click();
-    const contrast = await page.evaluate(() => {
-      const s = getComputedStyle(document.documentElement);
-      const lum = (hex: string) => {
-        const rgb = hex
-          .trim()
-          .replace("#", "")
-          .match(/../g)!
-          .map((x) => parseInt(x, 16) / 255)
-          .map((v) =>
-            v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
-          );
-        return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-      };
-      const bg = lum(s.getPropertyValue("--surface"));
-      return [
-        "--text",
-        "--muted",
-        "--faint",
-        "--mint",
-        "--red",
-        "--amber",
-        "--blue",
-      ].map((k) => {
-        const l = lum(s.getPropertyValue(k));
-        return {
-          k,
-          ratio: (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05),
+    const contrast = await page.evaluate(
+      (palette) => {
+        const s = getComputedStyle(document.documentElement);
+        const lum = (hex: string) => {
+          const rgb = hex
+            .trim()
+            .replace("#", "")
+            .match(/../g)!
+            .map((x) => parseInt(x, 16) / 255)
+            .map((v) =>
+              v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+            );
+          return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
         };
-      });
-    });
+        const bg = lum(s.getPropertyValue("--surface"));
+        const readings = [
+          "--text",
+          "--muted",
+          "--faint",
+          "--mint",
+          "--red",
+          "--amber",
+          "--blue",
+        ].map((k) => {
+          const l = lum(s.getPropertyValue(k));
+          return {
+            k,
+            ratio: (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05),
+          };
+        });
+        const primary = lum(s.getPropertyValue("--mint"));
+        const primaryText = lum(s.getPropertyValue("--on-mint"));
+        const ratio = (a: number, b: number) =>
+          (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        readings.push({
+          k: "primary button text",
+          ratio: ratio(primary, primaryText),
+        });
+        for (const [name, foreground, background] of [
+          ["chart axis", palette.axisText, palette.background],
+          ["rising last-price tag", palette.lastPriceText, palette.lastPriceUp],
+          [
+            "falling last-price tag",
+            palette.lastPriceText,
+            palette.lastPriceDown,
+          ],
+          [
+            "selected timeframe",
+            s.getPropertyValue("--text"),
+            s.getPropertyValue("--control-active"),
+          ],
+        ])
+          readings.push({
+            k: name,
+            ratio: ratio(lum(foreground), lum(background)),
+          });
+        return readings;
+      },
+      chartTheme(theme as "dark" | "light"),
+    );
     for (const color of contrast)
       expect(color.ratio, `${theme} ${color.k}`).toBeGreaterThanOrEqual(4.5);
     await page.screenshot({
@@ -572,7 +685,6 @@ test("canvas exit markers select their historical plan and manual drafts do not 
   await expect(life.getByRole("button", { name: "Xem nến vào" })).toHaveCount(
     0,
   );
-  await expect(page.getByTestId("trade-marker-count")).toContainText("6 điểm");
   await page.getByRole("button", { name: "Khôi phục gợi ý gốc" }).click();
   await expect(life).toContainText("Đang mở theo giá tham chiếu");
 });

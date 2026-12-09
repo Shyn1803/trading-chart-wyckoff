@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import type { Strategy } from "../lib/types";
 
 interface Receipt {
   engine: string;
@@ -16,7 +17,7 @@ interface Receipt {
 export function AlgorithmValidation({
   strategy = "legacy",
 }: {
-  strategy?: "legacy" | "retest-v2";
+  strategy?: Strategy;
 }) {
   const [data, setData] = useState<Receipt | null>(null);
   useEffect(() => {
@@ -39,7 +40,7 @@ export function AlgorithmValidation({
       data-testid="algorithm-validation"
     >
       <summary>
-        {strategy === "retest-v2" && "Hồ sơ V1 tham chiếu · "}
+        {strategy !== "legacy" && "Hồ sơ V1 tham chiếu · "}
         {v.promotion.promote
           ? "Đã qua điều kiện kiểm định đã công bố"
           : "Thuật toán thử nghiệm · chưa có lợi thế được kiểm chứng"}

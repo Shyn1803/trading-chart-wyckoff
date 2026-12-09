@@ -5,7 +5,8 @@ from app.models import Candle
 
 
 def evaluate(
-    plans: list[dict], bars: list[Candle], fee: float, slippage: float, min_score: int
+    plans: list[dict], bars: list[Candle], fee: float, slippage: float, min_score: int,
+    *, tune_score: bool = True,
 ) -> dict:
     full = run_backtest(plans, bars, fee, slippage, min_score)
     if len(bars) < 100:
@@ -27,6 +28,7 @@ def evaluate(
         min_score,
     )
     folds = []
+    thresholds = (50, 60, 70, 80) if tune_score else ()
     for fraction in (0.4, 0.6, 0.8):
         cutoff = int(len(bars) * fraction)
         end = min(len(bars), cutoff + int(len(bars) * 0.2))
@@ -34,7 +36,7 @@ def evaluate(
         end_time = bars[end - 1].time
         train_plans = [p for p in plans if p["confirmed_at"] < start_time]
         choices = []
-        for threshold in (50, 60, 70, 80):
+        for threshold in thresholds:
             metrics = run_backtest(
                 train_plans, bars[:cutoff], fee, slippage, threshold
             )["metrics"]
@@ -64,7 +66,7 @@ def evaluate(
             }
         )
     sensitivity = []
-    for threshold in (50, 60, 70, 80):
+    for threshold in thresholds:
         metrics = run_backtest(plans, bars, fee, slippage, threshold)["metrics"]
         sensitivity.append({"min_score": threshold, "metrics": metrics})
     return {
@@ -78,5 +80,9 @@ def evaluate(
         },
         "walk_forward": folds,
         "sensitivity": sensitivity,
-        "research_note": "Holdout 70/30 theo thời gian, cùng ngưỡng điểm do người dùng chọn. Walk-forward chọn ngưỡng 50/60/70/80 trên tập train bằng Net R − 0.5 × drawdown (cần ít nhất 3 lệnh), rồi đánh giá đoạn tương lai; mỗi fold bắt đầu không có vị thế. Mẫu ít không đủ kết luận lợi thế.",
+        "research_note": (
+            "Holdout 70/30 theo thời gian, cùng ngưỡng điểm do người dùng chọn. Walk-forward chọn ngưỡng 50/60/70/80 trên tập train bằng Net R − 0.5 × drawdown (cần ít nhất 3 lệnh), rồi đánh giá đoạn tương lai; mỗi fold bắt đầu không có vị thế. Mẫu ít không đủ kết luận lợi thế."
+            if tune_score else
+            "Holdout 70/30 và các cửa sổ walk-forward dùng cùng bộ quy tắc Gold đã chốt. Mỗi cửa sổ bắt đầu khi chưa có vị thế."
+        ),
     }

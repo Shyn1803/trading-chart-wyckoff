@@ -1,11 +1,13 @@
 import type { Layers, SymbolCode } from "../lib/types";
 import { TIMEFRAMES } from "../lib/types";
 import { readStorage } from "../lib/api";
+import { isChartBackground, type ChartBackground } from "../chart/theme";
 export interface Preferences {
-  strategy: "legacy" | "retest-v2";
   symbol: SymbolCode;
   timeframe: string;
   theme: "dark" | "light";
+  chartBackground: ChartBackground;
+  priceCountdown: boolean;
   split: boolean;
   panel: boolean;
   capital: number;
@@ -14,14 +16,15 @@ export interface Preferences {
   layers: Layers;
 }
 const defaults: Preferences = {
-  strategy: "legacy",
-  symbol: "BTCUSDT",
+  symbol: "XAUUSD",
   timeframe: "15m",
   theme: "dark",
+  chartBackground: "default",
+  priceCountdown: true,
   split: false,
   panel: true,
-  capital: 10000,
-  riskPercent: 0.5,
+  capital: 1000,
+  riskPercent: 1,
   minScore: 50,
   layers: { ranges: true, events: true, swings: false, plans: true },
 };
@@ -34,14 +37,14 @@ export function loadPreferences(): Preferences {
   const raw =
     readStorage<Partial<Preferences> | null>("wyckoff:preferences", null) ?? {};
   const result = { ...defaults, panel: window.innerWidth >= 700 };
-  if (raw.strategy === "legacy" || raw.strategy === "retest-v2")
-    result.strategy = raw.strategy;
   if (raw.symbol === "BTCUSDT" || raw.symbol === "XAUUSD")
     result.symbol = raw.symbol;
   if (typeof raw.timeframe === "string" && TIMEFRAMES.includes(raw.timeframe))
     result.timeframe = raw.timeframe;
   if (raw.theme === "dark" || raw.theme === "light") result.theme = raw.theme;
-  for (const key of ["split", "panel"] as const)
+  if (isChartBackground(raw.chartBackground))
+    result.chartBackground = raw.chartBackground;
+  for (const key of ["split", "panel", "priceCountdown"] as const)
     if (typeof raw[key] === "boolean") result[key] = raw[key];
   for (const [key, min, max] of [
     ["capital", 1, 1e9],
@@ -51,6 +54,11 @@ export function loadPreferences(): Preferences {
     const value = raw[key];
     if (typeof value === "number" && Number.isFinite(value))
       result[key] = Math.min(max, Math.max(min, value));
+  }
+  if ("strategy" in raw) {
+    result.symbol = "XAUUSD";
+    result.timeframe = "15m";
+    if (raw.capital === 10000) result.capital = defaults.capital;
   }
   result.layers = { ...defaults.layers };
   for (const key of Object.keys(result.layers) as (keyof Layers)[])

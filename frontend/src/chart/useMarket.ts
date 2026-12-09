@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import type { Snapshot, SymbolCode } from "../lib/types";
+import type { Snapshot, Strategy, SymbolCode } from "../lib/types";
 
 export function useMarket(
   symbol: SymbolCode,
   timeframe: string,
-  strategy: "legacy" | "retest-v2" = "legacy",
+  strategy: Strategy = "legacy",
 ) {
   const query = strategy === "legacy" ? "" : `&strategy=${strategy}`;
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);

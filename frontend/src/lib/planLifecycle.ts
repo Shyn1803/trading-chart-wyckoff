@@ -1,6 +1,10 @@
 import type { Plan } from "./types";
 
 export type Tone = "profit" | "loss" | "entry" | "warning" | "neutral";
+export function chartTargets(plan: Plan): number[] {
+  return plan.strategy === "gold-retest" ? plan.targets.slice(0, 1) : plan.targets;
+}
+
 export function planEnded(p: Plan, lastTime: number): boolean {
   return (
     !p.manual &&
@@ -42,7 +46,7 @@ export function lifecycle(p: Plan) {
       ...empty,
       title: "Chỉ theo dõi",
       action:
-        p.strategy === "retest-v2"
+        p.strategy === "retest-v2" || p.strategy === "confirmed-retest" || p.strategy === "gold-retest"
           ? p.reason
           : "Chưa có tín hiệu vào lệnh. Điều kiện R:R, điểm số hoặc khoảng SL chưa đạt.",
     };
@@ -107,6 +111,8 @@ export function lifecycle(p: Plan) {
             : "Chốt toàn bộ tại TP1; cắt lỗ tại SL. Chưa có nến đóng xác nhận thoát.",
       };
     case "confirmed":
+      if (p.entry_mode === "stop_trigger")
+        return { ...result, title: "Chờ kích hoạt stop-entry", action: "Giá cần vượt cực trị nến retest trước khi hết hạn hoặc bị vô hiệu." };
       return {
         ...result,
         title:
@@ -133,7 +139,7 @@ export function lifecycle(p: Plan) {
         tone: "warning" as Tone,
         title: "Hủy trước Entry",
         action:
-          p.entry_mode === "next_open"
+          p.entry_mode === "next_open" || p.entry_mode === "stop_trigger"
             ? p.reason
             : "Cấu trúc bị vô hiệu trước khi giá chạm Entry. Không có vị thế tham chiếu.",
       };

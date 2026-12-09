@@ -2,20 +2,36 @@ import { CandlestickChart, LoaderCircle } from "lucide-react";
 import { ChartPane, type ChartHandle } from "./ChartPane";
 import { useMarket } from "./useMarket";
 import { biasLabel } from "../lib/format";
-import type { SymbolCode, Layers } from "../lib/types";
+import type { SymbolCode, Layers, Strategy } from "../lib/types";
 import { forwardRef } from "react";
+import type { ChartBackground } from "./theme";
 export const SecondaryChart = forwardRef<
   ChartHandle,
   {
     symbol: SymbolCode;
-    strategy: "legacy" | "retest-v2";
+    strategy: Strategy;
     timeframe: string;
     theme: "dark" | "light";
+    background: ChartBackground;
+    onBackgroundChange: (value: ChartBackground) => void;
     layers: Layers;
+    priceCountdown: boolean;
+    onPriceCountdownChange: (value: boolean) => void;
     onReady: () => void;
   }
 >(function SecondaryChart(
-  { symbol, timeframe, strategy, theme, layers, onReady },
+  {
+    symbol,
+    timeframe,
+    strategy,
+    theme,
+    background,
+    onBackgroundChange,
+    layers,
+    priceCountdown,
+    onPriceCountdownChange,
+    onReady,
+  },
   ref,
 ) {
   const { snapshot, loading } = useMarket(symbol, timeframe, strategy);
@@ -23,9 +39,7 @@ export const SecondaryChart = forwardRef<
     <div className="secondary-chart-wrap">
       <div className="secondary-caption">
         <CandlestickChart size={13} />
-        <b>
-          {symbol} · {timeframe.toUpperCase()}
-        </b>
+        <b>{timeframe.toUpperCase()}</b>
         <span className="muted">
           {snapshot
             ? biasLabel[snapshot.analysis.summary.bias]
@@ -43,7 +57,12 @@ export const SecondaryChart = forwardRef<
         plan={null}
         selectedEvent={null}
         theme={theme}
+        background={background}
+        onBackgroundChange={onBackgroundChange}
         replay={false}
+        priceCountdown={priceCountdown}
+        countdownLive={snapshot?.status === "live"}
+        onPriceCountdownChange={onPriceCountdownChange}
         onEvent={() => {}}
         onEditPlan={() => {}}
         onLoadOlder={() => {}}

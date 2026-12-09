@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { RefreshCw, ShieldCheck, X } from "lucide-react";
-import { date, sourceLabel } from "../lib/format";
+import { ChevronRight, RefreshCw, X } from "lucide-react";
+import { compact, date, price, sourceLabel } from "../lib/format";
 import type { Snapshot, SymbolCode } from "../lib/types";
 import type { Preferences, SetPreference } from "./preferences";
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
   showToast: (s: string) => void;
   symbol: SymbolCode;
   live: { snapshot: Snapshot | null; retry: () => void };
+  onChartSettings: () => void;
 }
 export function TerminalDialogs({
   prefs,
@@ -24,6 +25,7 @@ export function TerminalDialogs({
   showToast,
   symbol,
   live,
+  onChartSettings,
 }: Props) {
   useEffect(() => {
     if (!settings && !sourceOpen) return;
@@ -69,80 +71,115 @@ export function TerminalDialogs({
       {" "}
       {settings && (
         <div className="modal-backdrop" onClick={() => setSettings(false)}>
-          <section
-            className="modal"
+          <form
+            className="modal workspace-settings"
             role="dialog"
             aria-modal="true"
-            aria-label="Cài đặt phân tích"
+            aria-labelledby="workspace-settings-title"
             onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const values = new FormData(e.currentTarget);
+              setPref(
+                "theme",
+                values.get("theme") === "light" ? "light" : "dark",
+              );
+              setPref("priceCountdown", values.has("priceCountdown"));
+              setPref("capital", Number(values.get("capital")));
+              if (symbol !== "XAUUSD")
+                setPref("riskPercent", Number(values.get("riskPercent")));
+              setSettings(false);
+              showToast("Đã lưu cài đặt workspace");
+            }}
           >
             <div className="modal-heading">
-              <div>
-                <span className="eyebrow">WORKSPACE SETTINGS</span>
-                <h2>Cài đặt phân tích</h2>
-              </div>
+              <h2 id="workspace-settings-title">Cài đặt workspace</h2>
               <button
                 className="icon-button"
+                type="button"
                 aria-label="Đóng cài đặt"
                 onClick={() => setSettings(false)}
               >
                 <X size={17} />
               </button>
             </div>
-            <label className="setting-field">
-              Vốn giả định (USD)
-              <input
-                aria-label="Vốn giả định"
-                type="number"
-                min="1"
-                max="1000000000"
-                value={prefs.capital}
-                onChange={(e) =>
-                  setPref("capital", Math.max(1, Number(e.target.value)))
-                }
-              />
-            </label>
-            <label className="setting-field">
-              Rủi ro mỗi kế hoạch (%)
-              <input
-                aria-label="Rủi ro mỗi kế hoạch"
-                type="number"
-                min="0.1"
-                max="5"
-                step="0.1"
-                value={prefs.riskPercent}
-                onChange={(e) =>
-                  setPref(
-                    "riskPercent",
-                    Math.min(5, Math.max(0.1, Number(e.target.value))),
-                  )
-                }
-              />
-            </label>
-            <p className="notice">
-              Khối lượng chỉ là quy đổi BTC hoặc ounce tham chiếu. Không phải
-              lot của broker; không tính margin hay giá khớp thực.
-            </p>
-            <div className="settings-info">
-              <ShieldCheck size={18} />
-              <div>
-                <b>Không có chức năng đặt lệnh</b>
-                <p>
-                  Ứng dụng chỉ đọc dữ liệu, phân tích và hiển thị kế hoạch.
-                  Không cần khóa giao dịch.
-                </p>
-              </div>
+            <fieldset className="settings-group">
+              <legend>Biểu đồ</legend>
+              <label className="setting-row">
+                Giao diện
+                <select name="theme" defaultValue={prefs.theme}>
+                  <option value="dark">Tối</option>
+                  <option value="light">Sáng</option>
+                </select>
+              </label>
+              <label className="setting-row">
+                Đếm ngược đóng nến cạnh giá
+                <input
+                  type="checkbox"
+                  name="priceCountdown"
+                  defaultChecked={prefs.priceCountdown}
+                />
+              </label>
+              <button
+                type="button"
+                className="setting-row advanced-chart"
+                onClick={() => {
+                  setSettings(false);
+                  requestAnimationFrame(onChartSettings);
+                }}
+              >
+                Cài đặt Canvas và thang giá <ChevronRight size={15} />
+              </button>
+            </fieldset>
+            <fieldset className="settings-group">
+              <legend>Mô phỏng {symbol === "XAUUSD" ? "Gold" : "BTC"}</legend>
+              <label className="setting-row">
+                Vốn giả định (USD)
+                <input
+                  aria-label="Vốn giả định"
+                  name="capital"
+                  type="number"
+                  min="1"
+                  max="1000000000"
+                  step="any"
+                  required
+                  defaultValue={prefs.capital}
+                />
+              </label>
+              {symbol !== "XAUUSD" && (
+                <label className="setting-row">
+                  Rủi ro mỗi kế hoạch (%)
+                  <input
+                    aria-label="Rủi ro mỗi kế hoạch"
+                    name="riskPercent"
+                    type="number"
+                    min="0.1"
+                    max="5"
+                    step="any"
+                    required
+                    defaultValue={prefs.riskPercent}
+                  />
+                </label>
+              )}
+              <p className="notice">
+                {symbol === "XAUUSD"
+                  ? "Gold dùng ngân sách 1% vốn, bước 0,01 lot, spread tham chiếu $0,26/oz và giả định đòn bẩy 1:100, trần ký quỹ 30%."
+                  : "Khối lượng BTC là quy đổi tham chiếu."}
+              </p>
+            </fieldset>
+            <div className="settings-actions">
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => setSettings(false)}
+              >
+                Hủy
+              </button>
+              <button className="primary-button" type="submit">
+                Lưu cài đặt
+              </button>
             </div>
-            <button
-              className="primary-button full"
-              onClick={() => {
-                setSettings(false);
-                showToast("Đã lưu cấu hình trên trình duyệt");
-              }}
-            >
-              Hoàn tất
-            </button>
-          </section>
+          </form>
         </div>
       )}
       {sourceOpen && (
@@ -188,6 +225,16 @@ export function TerminalDialogs({
                 live.snapshot ? date(live.snapshot.received_at, true) : "—",
               ],
               ["Nến thiếu / gap", String(live.snapshot?.gap_count ?? "—")],
+              ["ATR", price(live.snapshot?.analysis.summary.atr)],
+              ...(symbol === "BTCUSDT"
+                ? [
+                    [
+                      "Volume nến mới nhất",
+                      compact(live.snapshot?.bars.at(-1)?.volume),
+                    ],
+                  ]
+                : []),
+              ["Phiên bản phân tích", live.snapshot?.analysis.version ?? "—"],
             ].map(([k, v]) => (
               <div className="diagnostic-row" key={k}>
                 <span>{k}</span>

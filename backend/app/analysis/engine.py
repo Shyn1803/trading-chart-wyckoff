@@ -31,6 +31,10 @@ def analyze(
     if strategy=="retest-v2":
         from app.analysis.v2 import analyze_retest
         return analyze_retest(bars,symbol,timeframe,source,full_history)
+    if strategy in ("confirmed-retest", "gold-retest"):
+        from app.analysis.confirmed_retest import analyze_confirmed_retest
+        return analyze_confirmed_retest(bars, symbol, timeframe, source, full_history,
+                                        focused=strategy == "gold-retest")
     if strategy!="legacy":raise ValueError("Unsupported strategy")
     bars = [b for b in bars if b.closed]
     seconds = INTERVALS[timeframe]

@@ -1,4 +1,5 @@
 export type SymbolCode = "BTCUSDT" | "XAUUSD";
+export type Strategy = "legacy" | "retest-v2" | "confirmed-retest" | "gold-retest";
 export type Bias = "bullish" | "bearish" | "neutral";
 export interface Candle {
   time: number;
@@ -20,6 +21,7 @@ export interface WyckoffEvent {
   range_low: number;
   range_high: number;
   score: number;
+  volume_confirmed?: boolean;
   evidence: string[];
   parent_id: string | null;
   version: string;
@@ -34,9 +36,12 @@ export interface StructureSignal {
   confirming_ids: string[];
 }
 export interface Plan {
-  strategy?: "legacy" | "retest-v2";
-  entry_mode?: "next_open";
+  strategy?: Strategy;
+  volume_available?: boolean | null;
+  volume_confirmed?: boolean;
+  entry_mode?: "next_open" | "stop_trigger";
   planned_entry?: number;
+  round_trip_cost_usd_per_oz?: number;
   gate_failures?: string[];
   net_rr?: number;
   id: string;
@@ -111,7 +116,7 @@ export interface Analysis {
   summary: Summary;
 }
 export interface Snapshot {
-  strategy?: "legacy" | "retest-v2";
+  strategy?: Strategy;
   symbol: SymbolCode;
   timeframe: string;
   source: string;
