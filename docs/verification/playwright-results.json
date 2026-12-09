@@ -4,7 +4,7 @@
       "C:\\Program Files\\nodejs\\node.exe",
       "D:\\vnpt-projects\\trading-chart-wyckoff\\frontend\\node_modules\\@playwright\\test\\cli.js",
       "test",
-      "--reporter=list,html,json"
+      "--reporter=line,json"
     ],
     "configFile": "D:\\vnpt-projects\\trading-chart-wyckoff\\frontend\\playwright.config.ts",
     "rootDir": "D:/vnpt-projects/trading-chart-wyckoff/frontend/e2e",
@@ -82,10 +82,7 @@
     "quiet": false,
     "reporter": [
       [
-        "list"
-      ],
-      [
-        "html"
+        "line"
       ],
       [
         "json"
@@ -126,12 +123,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2276,
+                  "duration": 751,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:22.885Z",
+                  "startTime": "2026-12-09T07:19:59.154Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -160,12 +157,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5828,
+                  "duration": 5834,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:26.206Z",
+                  "startTime": "2026-12-09T07:20:00.009Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -194,12 +191,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2094,
+                  "duration": 1837,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:32.046Z",
+                  "startTime": "2026-12-09T07:20:05.854Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -228,12 +225,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2468,
+                  "duration": 1384,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:34.153Z",
+                  "startTime": "2026-12-09T07:20:07.704Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -262,12 +259,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1966,
+                  "duration": 1173,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:36.640Z",
+                  "startTime": "2026-12-09T07:20:09.101Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -278,6 +275,328 @@
           "id": "e3a1181bd00640addebc-fa35137eefb033c9895d",
           "file": "interactions.spec.ts",
           "line": 151,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "lifecycle.spec.ts",
+      "file": "lifecycle.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "vertical plot dragging moves prices and closed risk zones end at the exit candle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 967,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:10.318Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f1785dee40219527314-c9656a249cb4ce8d3aaa",
+          "file": "lifecycle.spec.ts",
+          "line": 220,
+          "column": 1
+        },
+        {
+          "title": "streamed early SL terminates an already displayed open plan before expiry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 684,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:11.297Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f1785dee40219527314-e13a552b8cb0154da524",
+          "file": "lifecycle.spec.ts",
+          "line": 260,
+          "column": 1
+        },
+        {
+          "title": "uncertain entry and cancellation never fabricate a priced trade exit",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1242,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:11.995Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f1785dee40219527314-5c507dd441c0b7662782",
+          "file": "lifecycle.spec.ts",
+          "line": 297,
+          "column": 1
+        },
+        {
+          "title": "current state counts all evaluated plans when the score filter hides rows",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 900,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:13.248Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f1785dee40219527314-d1c80df9217426bd5cd0",
+          "file": "lifecycle.spec.ts",
+          "line": 343,
+          "column": 1
+        },
+        {
+          "title": "past exits and present actions have distinct lifecycle, times and policy",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1072,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:14.160Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f1785dee40219527314-78eb4b1d0f2b648d225f",
+          "file": "lifecycle.spec.ts",
+          "line": 370,
+          "column": 1
+        },
+        {
+          "title": "dark and light text contrast, chart action markers and mobile remain readable",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1034,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:15.243Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f1785dee40219527314-7303036b0049af703f43",
+          "file": "lifecycle.spec.ts",
+          "line": 407,
+          "column": 1
+        },
+        {
+          "title": "canvas exit markers select their historical plan and manual drafts do not inherit exits",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1122,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:16.288Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1f1785dee40219527314-e08d97d37a04d686d04f",
+          "file": "lifecycle.spec.ts",
+          "line": 462,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "plan-window.spec.ts",
+      "file": "plan-window.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "historical bracket stops contributing to auto-fit outside the visible interval",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 136,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:17.483Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "92e3a774e46e0c8fbad3-b68b97e4968d8fe70966",
+          "file": "plan-window.spec.ts",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "an offscreen exit does not fabricate a vertical boundary at the viewport edge",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 137,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T07:20:17.634Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "92e3a774e46e0c8fbad3-a2ada298e3a1c5e639f1",
+          "file": "plan-window.spec.ts",
+          "line": 37,
           "column": 1
         }
       ]
@@ -304,12 +623,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1620,
+                  "duration": 1020,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:38.650Z",
+                  "startTime": "2026-12-09T07:20:17.803Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -338,12 +657,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2996,
+                  "duration": 3271,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:40.282Z",
+                  "startTime": "2026-12-09T07:20:18.835Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -353,7 +672,7 @@
           ],
           "id": "12f883ce49bb8436c3d7-0a09c5c1005d2d2d5d7c",
           "file": "review.spec.ts",
-          "line": 39,
+          "line": 45,
           "column": 1
         },
         {
@@ -372,12 +691,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1884,
+                  "duration": 1071,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:43.290Z",
+                  "startTime": "2026-12-09T07:20:22.118Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -387,7 +706,7 @@
           ],
           "id": "12f883ce49bb8436c3d7-eb57d4cac355a0b14114",
           "file": "review.spec.ts",
-          "line": 64,
+          "line": 70,
           "column": 1
         },
         {
@@ -406,12 +725,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1406,
+                  "duration": 1021,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:45.188Z",
+                  "startTime": "2026-12-09T07:20:23.202Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -421,7 +740,7 @@
           ],
           "id": "12f883ce49bb8436c3d7-7df30712f3b40e6c63c7",
           "file": "review.spec.ts",
-          "line": 94,
+          "line": 100,
           "column": 1
         }
       ]
@@ -448,12 +767,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1560,
+                  "duration": 1398,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:46.630Z",
+                  "startTime": "2026-12-09T07:20:24.247Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -482,12 +801,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1216,
+                  "duration": 998,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:48.202Z",
+                  "startTime": "2026-12-09T07:20:25.657Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -516,12 +835,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2308,
+                  "duration": 1788,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:49.427Z",
+                  "startTime": "2026-12-09T07:20:26.667Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -550,12 +869,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1570,
+                  "duration": 1349,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:51.745Z",
+                  "startTime": "2026-12-09T07:20:28.469Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -584,12 +903,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1446,
+                  "duration": 1306,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:53.326Z",
+                  "startTime": "2026-12-09T07:20:29.835Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -618,12 +937,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1691,
+                  "duration": 1453,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:54.782Z",
+                  "startTime": "2026-12-09T07:20:31.153Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -652,12 +971,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1692,
+                  "duration": 1080,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:56.489Z",
+                  "startTime": "2026-12-09T07:20:32.621Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -686,12 +1005,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1270,
+                  "duration": 874,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:40:58.193Z",
+                  "startTime": "2026-12-09T07:20:33.718Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -709,9 +1028,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-09T05:40:22.291Z",
-    "duration": 37321.662000000004,
-    "expected": 17,
+    "startTime": "2026-12-09T07:19:58.673Z",
+    "duration": 36081.914,
+    "expected": 26,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

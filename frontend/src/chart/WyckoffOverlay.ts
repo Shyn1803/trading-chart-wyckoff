@@ -5,6 +5,7 @@ import type {
   PrimitiveHit,
 } from "openalgo-charts";
 import type { Analysis, Layers, Plan } from "../lib/types";
+import { overlayPalette } from "./theme";
 
 type HitBox = {
   id: string;
@@ -18,10 +19,11 @@ type HitBox = {
 export class WyckoffOverlay implements IPrimitive {
   private host: PrimitiveHost | null = null;
   private hits: HitBox[] = [];
+  private theme: "dark" | "light" = "dark";
   constructor(
     private analysis: Analysis | null,
     private layers: Layers,
-    private plan: Plan | null,
+    _plan: Plan | null,
     private selectedEvent: string | null,
   ) {}
   zOrder() {
@@ -37,13 +39,14 @@ export class WyckoffOverlay implements IPrimitive {
   update(
     analysis: Analysis | null,
     layers: Layers,
-    plan: Plan | null,
+    _plan: Plan | null,
     event: string | null,
+    theme: "dark" | "light",
   ) {
     this.analysis = analysis;
     this.layers = layers;
-    this.plan = plan;
     this.selectedEvent = event;
+    this.theme = theme;
     this.host?.requestUpdate();
   }
   draw(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
@@ -54,7 +57,8 @@ export class WyckoffOverlay implements IPrimitive {
     const y = (p: number) => rc.priceScale.priceToY(p);
     ctx.save();
     ctx.scale(rc.dpr, rc.dpr);
-    ctx.font = '10px "IBM Plex Mono", monospace';
+    const palette = overlayPalette(this.theme);
+    ctx.font = '11px "IBM Plex Mono", monospace';
     ctx.textBaseline = "middle";
     const w = rc.plotWidth,
       h = rc.plotHeight;
@@ -65,9 +69,9 @@ export class WyckoffOverlay implements IPrimitive {
           right = Math.min(w, x(range.end)),
           top = y(range.high),
           bottom = y(range.low);
-        ctx.fillStyle = "rgba(222,177,93,.035)";
+        ctx.fillStyle = palette.rangeFill;
         ctx.fillRect(left, top, right - left, bottom - top);
-        ctx.strokeStyle = "rgba(222,177,93,.45)";
+        ctx.strokeStyle = palette.warning;
         ctx.lineWidth = 1;
         ctx.setLineDash([5, 5]);
         for (const level of [top, bottom]) {
@@ -77,44 +81,15 @@ export class WyckoffOverlay implements IPrimitive {
           ctx.stroke();
         }
         ctx.setLineDash([]);
-        ctx.fillStyle = "#c9aa72";
+        ctx.fillStyle = palette.warning;
         if (top > 12 && top < h - 16)
           ctx.fillText("TR · KHÁNG CỰ", Math.max(10, left + 8), top - 10);
         if (bottom > 12 && bottom < h - 16)
           ctx.fillText("TR · HỖ TRỢ", Math.max(10, left + 8), bottom + 12);
       }
     }
-    if (this.layers.plans && this.plan) {
-      const p = this.plan,
-        entry = y(p.entry),
-        stop = y(p.stop),
-        target = y(p.targets[0]);
-      const start = Math.min(w * 0.7, Math.max(0, x(p.confirmed_at))),
-        end = w - 4;
-      ctx.fillStyle = "rgba(64,195,151,.055)";
-      ctx.fillRect(
-        start,
-        Math.min(entry, target),
-        end - start,
-        Math.abs(entry - target),
-      );
-      ctx.fillStyle = "rgba(237,112,121,.065)";
-      ctx.fillRect(
-        start,
-        Math.min(entry, stop),
-        end - start,
-        Math.abs(entry - stop),
-      );
-      ctx.fillStyle = "rgba(111,162,231,.13)";
-      ctx.fillRect(
-        start,
-        Math.min(y(p.entry_high), y(p.entry_low)),
-        end - start,
-        Math.abs(y(p.entry_high) - y(p.entry_low)),
-      );
-    }
     if (this.layers.swings) {
-      ctx.fillStyle = "#7a879a";
+      ctx.fillStyle = palette.neutral;
       for (const swing of this.analysis.swings) {
         const px = x(swing.time),
           py = y(swing.price);
@@ -130,7 +105,7 @@ export class WyckoffOverlay implements IPrimitive {
         const px = x(event.time);
         if (px < 10 || px > w - 25) continue;
         const bull = event.direction === "bullish",
-          color = bull ? "#70ddba" : "#ee9299";
+          color = bull ? palette.profit : palette.loss;
         const py = y(event.price);
         if (py < 5 || py > h - 10) continue;
         let labelY = py + (bull ? 25 : -25);
@@ -153,15 +128,14 @@ export class WyckoffOverlay implements IPrimitive {
           width = ctx.measureText(text).width + 14,
           left = px - width / 2;
         ctx.strokeStyle = color;
-        ctx.globalAlpha = 0.6;
+        ctx.globalAlpha = 0.9;
         ctx.beginPath();
         ctx.moveTo(px, py + (bull ? 4 : -4));
         ctx.lineTo(px, labelY + (bull ? -9 : 9));
         ctx.stroke();
         ctx.globalAlpha = 1;
-        ctx.fillStyle = bull ? "#152f2b" : "#322128";
-        ctx.strokeStyle =
-          event.id === this.selectedEvent ? "#ffffff" : color + "70";
+        ctx.fillStyle = bull ? palette.bullBg : palette.bearBg;
+        ctx.strokeStyle = event.id === this.selectedEvent ? palette.ink : color;
         ctx.lineWidth = event.id === this.selectedEvent ? 1.5 : 0.7;
         ctx.beginPath();
         ctx.roundRect(left, labelY - 9, width, 18, 3);

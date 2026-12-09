@@ -46,3 +46,10 @@ User authorizes implementation, Docker execution, Playwright verification and pu
 - Earlier workflow runs failed during checkout because the remote uses SHA-256. Setting `GIT_DEFAULT_HASH=sha256` and fetching the named ref resolved checkout; application checks then passed.
 - Final live deployment verification at 2026-12-09 06:31 UTC reconfirmed both Binance BTC and Deriv Gold WebSocket feeds, healthy API and disabled execution. Updated receipt: `docs/verification/deployment.json`.
 - Implementation and acceptance completed within the three-hour window. Final evidence-only publication uses `[skip ci]`; executable code and workflow are the same as the successful run above.
+
+## User feedback: signal clarity and chart navigation
+
+- Design/plan: `docs/superpowers/specs/2026-12-09-signal-clarity-design.md`, `docs/superpowers/plans/2026-12-09-signal-clarity.md`. Preserved autonomous execution authorization.
+- Delivered higher contrast, larger labels, real reference entry/exit markers, lifecycle timeline and exports, scope-aware current counts, two-axis mouse pan and bounded historical plan windows ending at the actual exit candle.
+- Independent initial review and additional review of the user-added termination scope produced six material findings; all fixed with regressions. Full record: `docs/verification/signal-clarity.md`.
+- Final follow-up verification: 33 backend tests, 26 Playwright checks, production build and Docker rebuild/up passed. Screenshots and machine receipts refreshed. No new deferred minor findings.

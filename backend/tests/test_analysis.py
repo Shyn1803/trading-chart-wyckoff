@@ -1,6 +1,7 @@
 from app.analysis.engine import analyze
 from app.analysis.backtest import simulate_plan
 from app.models import Candle
+import pytest
 
 
 def bar(i, o=100, h=102, l=98, c=100, volume=100):
@@ -79,6 +80,16 @@ def plan():
 def test_backtest_never_fills_on_signal_bar():
     result = simulate_plan(plan(), [bar(0, h=105, l=97)], fee_bps=0, slippage_bps=0)
     assert result["outcome"] == "unfilled"
+
+
+@pytest.mark.parametrize("outcome, high, low", [("tp", 105, 99), ("sl", 101, 97)])
+def test_observed_exit_ends_plan_before_entry_expiry(outcome, high, low):
+    p = plan()
+    result = simulate_plan(p, [bar(1, h=101, l=99), bar(2, h=high, l=low)],
+                           fee_bps=0, slippage_bps=0)
+    assert result["outcome"] == outcome
+    assert result["entry_time"] == bar(1).time
+    assert result["exit_time"] == bar(2).time < p["expires_at"]
 
 
 def test_same_bar_stop_and_target_is_explicitly_ambiguous_and_conservative():

@@ -50,6 +50,21 @@ export interface Plan {
   recorded_at?: number;
   updated_at?: number;
   manual?: boolean;
+  reference_outcome?: {
+    outcome:
+      | "unfilled"
+      | "open"
+      | "tp"
+      | "sl"
+      | "cancelled"
+      | "ambiguous"
+      | "ambiguous_entry";
+    r: number;
+    entry_time: number | null;
+    exit_time: number | null;
+    entry_price?: number | null;
+    exit_price?: number | null;
+  };
 }
 export interface TradingRange {
   id: string;

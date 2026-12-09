@@ -45,6 +45,9 @@ Pha A/B/C/D và bias đa khung là diễn giải quy tắc từ các sự kiện
 - Kế hoạch đủ điều kiện khi R:R tới TP1 ≥ 1.5, risk không quá 5 ATR và điểm ≥ 60. Kế hoạch chưa đạt được giữ ở trạng thái theo dõi với lý do.
 - Chờ vào tối đa 12 độ dài timeframe theo thời gian UTC sau xác nhận, kể cả giờ nghỉ thị trường; UI hiển thị timestamp hết hạn. Nếu cấu trúc vỡ trước khi Entry giao dịch thì hủy. Dữ liệu stale/delayed/unavailable chặn trạng thái tín hiệu mới.
 - Kéo đường giá chỉ tạo bản chỉnh tay trong browser; không sửa kết quả nghiên cứu hoặc kế hoạch gốc.
+- Vòng đời trên chart đánh giá từng kế hoạch đủ điều kiện độc lập, nên có thể có nhiều kịch bản đang mở/ngược hướng đồng thời. Backtest danh mục bên dưới áp dụng một kế hoạch tại một thời điểm. Nhãn BUY/SELL và TP1/SL là các điểm chạm tham chiếu từ nến đã đóng, không phải fill thực.
+- UI chốt toàn bộ tại TP1 trong mô phỏng, TP2/TP3 là các phương án mở rộng. `ambiguous_entry` chỉ hiện chú thích tại thời gian nến, không đặt điểm thoát ở một giá suy đoán. Hủy trước Entry có timestamp hủy riêng, không có thời gian thoát giao dịch.
+- Vùng lịch sử kết thúc ở mép phải cột nến chứa `reference_outcome.exit_time`, không ở `expires_at`. Hết hạn chỉ chặn một Entry chưa xảy ra, không trì hoãn thoát TP/SL và không đóng một kế hoạch đã vào. Các đoạn giá đóng không có nhãn kéo tới trục giá hiện tại; chỉ tham gia auto-fit khi khoảng thời gian của chúng đang được xem.
 - BTC Spot không cung cấp short: các nhãn SHORT là kịch bản phân tích giảm, không tuyên bố có thể thực thi trên tài khoản Spot.
 
 ## Backtest và kiểm định

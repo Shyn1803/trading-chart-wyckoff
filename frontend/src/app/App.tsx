@@ -39,6 +39,7 @@ import { AnalysisPanel } from "../features/AnalysisPanel";
 import { AlertsPanel } from "../features/AlertsPanel";
 import { ResearchPanel } from "../features/ResearchPanel";
 import { SignalTable } from "../features/SignalTable";
+import { tradeMarkers } from "../lib/planLifecycle";
 import { api, readStorage, writeStorage } from "../lib/api";
 import { date, price, sourceLabel } from "../lib/format";
 import {
@@ -237,6 +238,7 @@ export default function App() {
     : ([...plans]
         .reverse()
         .find((p) => ["confirmed", "tracking"].includes(p.status)) ??
+      [...plans].reverse().find((p) => p.eligible) ??
       plans.at(-1) ??
       null);
   const selectedPlan = original
@@ -291,6 +293,23 @@ export default function App() {
     setSelectedEvent(id);
     const p = plans.find((p) => p.event_id === id);
     if (p) setSelectedId(p.id);
+  };
+  const currentOpen = (analysis?.plans ?? []).filter(
+    (p) => p.eligible && p.status === "tracking",
+  );
+  const currentPending = (analysis?.plans ?? []).filter(
+    (p) => p.eligible && p.status === "confirmed",
+  );
+  const newestCurrent = currentOpen.at(-1) ?? currentPending.at(-1);
+  const stateAvailable =
+    !!snapshot && !!analysis && snapshot.status !== "unavailable";
+  const displayMarkerPlans = plans.filter((p) => p.id !== selectedPlan?.id);
+  if (selectedPlan) displayMarkerPlans.push(selectedPlan);
+  const focusTime = (time: number) => {
+    if (!chart.current?.focus(time))
+      showToast(
+        "Nến này chưa có trong cửa sổ dữ liệu đã tải. Hãy tải thêm lịch sử hoặc chọn đúng khung thời gian.",
+      );
   };
   const editPlan = (field: string, value: number) => {
     if (!selectedPlan || !Number.isFinite(value)) return;
@@ -442,6 +461,7 @@ export default function App() {
     analysis,
     layers,
     plan: selectedPlan,
+    markerPlans: displayMarkerPlans,
     selectedEvent,
     theme,
     replay,
@@ -626,6 +646,44 @@ export default function App() {
               </button>
             </div>
           )}
+          <div className="signal-context-bar" data-testid="current-plan-state">
+            {!stateAvailable ? (
+              <span>
+                <i className="status-dot" />
+                {snapshot?.status === "unavailable" || live.error
+                  ? "Không có dữ liệu để đánh giá trạng thái"
+                  : "Đang tải dữ liệu · chưa đánh giá trạng thái"}
+              </span>
+            ) : (
+              <>
+                <span>
+                  <i
+                    className={`status-dot ${replay || snapshot.status === "live" ? "green" : ""}`}
+                  />
+                  {replay
+                    ? "Tại mốc replay"
+                    : snapshot.status === "live"
+                      ? "Hiện tại"
+                      : "Trạng thái cuối · nguồn chậm"}
+                  : <b>{currentOpen.length} đang mở</b> ·{" "}
+                  <b>{currentPending.length} chờ vào</b>
+                </span>
+                {newestCurrent ? (
+                  <button
+                    className="text-button"
+                    onClick={() => selectPlan(newestCurrent)}
+                  >
+                    Xem kế hoạch hiện tại
+                  </button>
+                ) : (
+                  <span>Chưa có kế hoạch đủ điều kiện đang hoạt động</span>
+                )}
+                <span className="reference-policy">
+                  Cửa sổ đã tải · mọi điểm số · các kịch bản độc lập
+                </span>
+              </>
+            )}
+          </div>
           <div className={`charts ${split && !replay ? "split" : ""}`}>
             <div className="primary-chart-wrap">
               <div className="chart-caption">
@@ -652,6 +710,18 @@ export default function App() {
                 </span>
               </div>
               <ChartPane ref={chart} {...primaryProps} />
+              <div
+                className="trade-legend"
+                aria-label="Chú giải điểm vào thoát"
+              >
+                <span className="tone-entry">▲ BUY / SELL: vào</span>
+                <span className="tone-profit">◆ TP1: chốt</span>
+                <span className="tone-loss">◆ SL: cắt</span>
+                <span className="tone-warning">?: thứ tự chưa rõ</span>
+                <span data-testid="trade-marker-count">
+                  {tradeMarkers(displayMarkerPlans).length} điểm tham chiếu
+                </span>
+              </div>
               <div className="chart-watermark">
                 {symbol === "BTCUSDT" ? "BTCUSDT" : "XAUUSD"}
                 <span>{timeframe.toUpperCase()} · WYCKOFF DESK</span>
@@ -824,6 +894,7 @@ export default function App() {
             onReset={resetPlan}
             onToast={showToast}
             onClose={() => setPref("panel", false)}
+            onFocus={focusTime}
           />
         )}
       </main>

@@ -2,13 +2,16 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { createWidget, type Widget } from "openalgo-charts/widget";
 import {
   darkTheme,
-  lightTheme,
   type Bar,
   type PriceLine,
   type Chart,
 } from "openalgo-charts";
 import "openalgo-charts/indicators";
 import { WyckoffOverlay } from "./WyckoffOverlay";
+import { TradeOverlay } from "./TradeOverlay";
+import { PlanWindow } from "./PlanWindow";
+import { planEnded } from "../lib/planLifecycle";
+import { chartTheme, overlayPalette } from "./theme";
 import type { Analysis, Candle, Layers, Plan, SymbolCode } from "../lib/types";
 import { price } from "../lib/format";
 
@@ -17,7 +20,7 @@ export interface ChartHandle {
   settings: () => void;
   fit: () => void;
   capture: () => void;
-  focus: (time: number) => void;
+  focus: (time: number) => boolean;
   getChart: () => Chart | null;
 }
 interface Props {
@@ -28,6 +31,7 @@ interface Props {
   analysis: Analysis | null;
   layers: Layers;
   plan: Plan | null;
+  markerPlans?: Plan[];
   selectedEvent: string | null;
   theme: "dark" | "light";
   replay: boolean;
@@ -51,6 +55,8 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
     const host = useRef<HTMLDivElement>(null),
       widget = useRef<Widget | null>(null),
       overlay = useRef<WyckoffOverlay | null>(null);
+    const trades = useRef<TradeOverlay | null>(null);
+    const bracket = useRef<PlanWindow | null>(null);
     const latest = useRef(props);
     latest.current = props;
     const previousBars = useRef<Candle[]>([]),
@@ -65,6 +71,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         fit: () => {
           const w = widget.current;
           if (w) {
+            w.chart.setAutoScale(true);
             const n = w.series.getData().length;
             w.chart.setVisibleLogicalRange({
               from: Math.max(0, n - 130),
@@ -97,14 +104,17 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         },
         focus: (time) => {
           const w = widget.current;
-          if (!w) return;
+          if (!w) return false;
           const bars = w.series.getData();
-          const index = bars.findIndex((b) => b.time >= time);
-          if (index >= 0)
+          const index = bars.findIndex((b) => b.time === time);
+          if (index >= 0) {
             w.chart.setVisibleLogicalRange({
               from: Math.max(0, index - 65),
               to: index + 35,
             });
+            return true;
+          }
+          return false;
         },
         getChart: () => widget.current?.chart ?? null,
       }),
@@ -139,7 +149,21 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       const layer = new WyckoffOverlay(null, latest.current.layers, null, null);
       overlay.current = layer;
       w.chart.addPrimitive(layer);
+      const tradeLayer = new TradeOverlay();
+      trades.current = tradeLayer;
+      w.chart.addPrimitive(tradeLayer);
+      const planWindow = new PlanWindow(w.chart);
+      bracket.current = planWindow;
+      w.chart.addPrimitive(planWindow);
+      w.chart.setNavigationOptions({ mousePan: "both", panEnabled: true });
       const offClick = w.chart.on("click", (e) => {
+        if (e.id?.startsWith("trade:")) {
+          const plan = latest.current.analysis?.plans.find(
+            (p) => p.id === e.id!.slice(6),
+          );
+          if (plan) latest.current.onEvent(plan.event_id);
+          return;
+        }
         if (e.id?.includes(":") && !e.id.startsWith("plan-line:"))
           latest.current.onEvent(e.id);
       });
@@ -156,22 +180,8 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       });
       w.ready.then(() => {
         if (w.isDestroyed) return;
-        w.setTheme(
-          latest.current.theme === "dark"
-            ? {
-                ...darkTheme,
-                background: "#0c1118",
-                grid: "#19212c",
-                axisText: "#7e8b9f",
-                axisLine: "#222c39",
-                upColor: "#64cfaf",
-                downColor: "#dd7c89",
-                wickUpColor: "#64cfaf",
-                wickDownColor: "#dd7c89",
-                lineColor: "#70ddba",
-              }
-            : lightTheme,
-        );
+        w.setTheme(chartTheme(latest.current.theme));
+        w.chart.setNavigationOptions({ mousePan: "both", panEnabled: true });
         if (!w.chart.indicators().length) {
           w.chart.addIndicator("ema", { period: 20 });
         }
@@ -184,6 +194,8 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         w.destroy();
         widget.current = null;
         overlay.current = null;
+        trades.current = null;
+        bracket.current = null;
         lines.current = [];
         linePlanId.current = null;
       };
@@ -197,22 +209,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
     useEffect(() => {
       const w = widget.current;
       if (!w) return;
-      w.setTheme(
-        props.theme === "dark"
-          ? {
-              ...darkTheme,
-              background: "#0c1118",
-              grid: "#19212c",
-              axisText: "#7e8b9f",
-              axisLine: "#222c39",
-              upColor: "#64cfaf",
-              downColor: "#dd7c89",
-              wickUpColor: "#64cfaf",
-              wickDownColor: "#dd7c89",
-              lineColor: "#70ddba",
-            }
-          : lightTheme,
-      );
+      w.setTheme(chartTheme(props.theme));
     }, [props.theme, props.symbol, props.timeframe]);
     useEffect(() => {
       const w = widget.current;
@@ -289,26 +286,75 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         props.layers,
         props.plan,
         props.selectedEvent,
+        props.theme,
       );
+      const actionPlans = (
+        props.markerPlans ??
+        props.analysis?.plans ??
+        []
+      ).filter((p) => p.id !== props.plan?.id);
+      if (props.plan) actionPlans.push(props.plan);
+      trades.current?.update(
+        props.layers.plans ? actionPlans : [],
+        props.plan,
+        props.theme,
+        props.bars[0]?.time ?? Infinity,
+        props.bars.at(-1)?.time ?? -Infinity,
+      );
+      bracket.current?.update(
+        props.layers.plans ? props.plan : null,
+        props.theme,
+        props.bars[0]?.time ?? Infinity,
+        props.bars.at(-1)?.time ?? -Infinity,
+      );
+      const ended = props.plan
+        ? planEnded(props.plan, props.bars.at(-1)?.time ?? -Infinity)
+        : false;
       if (
         !props.plan ||
         !props.layers.plans ||
-        linePlanId.current !== props.plan.id
+        linePlanId.current !== props.plan.id ||
+        ended
       ) {
         for (const line of lines.current) w.chart.removePrimitive(line);
         lines.current = [];
         linePlanId.current = null;
       }
-      if (props.plan && props.layers.plans) {
+      if (props.plan && props.layers.plans && !ended) {
         const p = props.plan;
+        const palette = overlayPalette(props.theme);
+        const stateLabel = p.manual
+          ? "Chỉnh tay"
+          : !p.eligible
+            ? "Theo dõi"
+            : [
+                  "target_hit",
+                  "invalidated",
+                  "ambiguous",
+                  "ambiguous_entry",
+                  "expired",
+                  "cancelled",
+                ].includes(p.status)
+              ? "Lịch sử"
+              : "Tham chiếu";
         const levels = [
-          { field: "entry", value: p.entry, color: "#82b6f3", label: "ENTRY" },
-          { field: "stop", value: p.stop, color: "#ed8b97", label: "SL" },
+          {
+            field: "entry",
+            value: p.entry,
+            color: palette.entry,
+            label: "ENTRY",
+          },
+          {
+            field: "stop",
+            value: p.stop,
+            color: palette.loss,
+            label: "CẮT SL",
+          },
           ...p.targets.map((value, i) => ({
             field: `target${i}`,
             value,
-            color: "#65d2ac",
-            label: `TP${i + 1}`,
+            color: palette.profit,
+            label: i === 0 ? "CHỐT TP1" : `TP${i + 1}`,
           })),
         ];
         for (const [index, level] of levels.entries()) {
@@ -317,7 +363,8 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
             existing.setPrice(level.value);
             existing.setOptions({
               label: price(level.value),
-              leftLabel: p.manual ? "Tùy chỉnh" : "Gợi ý",
+              leftLabel: index > 2 ? "Mở rộng" : stateLabel,
+              color: level.color,
             });
             continue;
           }
@@ -327,7 +374,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
             color: level.color,
             label: price(level.value),
             badge: level.label,
-            leftLabel: p.manual ? "Tùy chỉnh" : "Gợi ý",
+            leftLabel: index > 2 ? "Mở rộng" : stateLabel,
             lineStyle: "dashed",
             extentFromRight: 0.37,
             cursor: "ns-resize",
@@ -345,6 +392,9 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       props.symbol,
       props.timeframe,
       props.source,
+      props.theme,
+      props.markerPlans,
+      props.bars,
     ]);
     return (
       <div

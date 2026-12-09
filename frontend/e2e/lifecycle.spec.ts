@@ -1,0 +1,500 @@
+import { test, expect } from "./fixtures";
+import type { Plan, Snapshot } from "../src/lib/types";
+
+declare global {
+  interface Window {
+    tradePaints: { text: string; x: number; y: number }[];
+    planRects: { right: number }[];
+  }
+}
+
+async function terminal(
+  page: import("@playwright/test").Page,
+  edgeCases = false,
+  updates?: (send: (plans: Plan[]) => void) => void,
+) {
+  await page.addInitScript(() => {
+    window.tradePaints = [];
+    window.planRects = [];
+    const fill = CanvasRenderingContext2D.prototype.fillRect;
+    CanvasRenderingContext2D.prototype.fillRect = function (x, y, w, h) {
+      if (
+        String(this.fillStyle).replace(/\s/g, "").startsWith("rgba(64,195,151,")
+      ) {
+        const r = this.canvas.getBoundingClientRect();
+        const pt = this.getTransform().transformPoint({ x: x + w, y });
+        window.planRects.push({
+          right: r.x + (pt.x * r.width) / this.canvas.width,
+        });
+      }
+      fill.call(this, x, y, w, h);
+    };
+    const original = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (
+      text,
+      x,
+      y,
+      maxWidth,
+    ) {
+      if (
+        [
+          "BUY",
+          "SELL",
+          "CHỐT TP1",
+          "CẮT SL",
+          "THỨ TỰ ?",
+          "ENTRY / THOÁT ?",
+        ].includes(text)
+      ) {
+        const r = this.canvas.getBoundingClientRect();
+        const pt = this.getTransform().transformPoint({ x, y });
+        window.tradePaints.push({
+          text,
+          x: r.x + (pt.x * r.width) / this.canvas.width,
+          y: r.y + (pt.y * r.height) / this.canvas.height,
+        });
+        if (window.tradePaints.length > 500) window.tradePaints.splice(0, 250);
+      }
+      if (maxWidth === undefined) original.call(this, text, x, y);
+      else original.call(this, text, x, y, maxWidth);
+    };
+  });
+  const start = 1796756400;
+  const bars = Array.from({ length: 100 }, (_, i) => ({
+    time: start + i * 900,
+    open: 100,
+    high: 104,
+    low: 97,
+    close: 101 + Math.sin(i / 3),
+    volume: 100,
+    closed: true,
+  }));
+  const base = {
+    symbol: "BTCUSDT",
+    source: "binance",
+    timeframe: "15m",
+    setup: "SOS",
+    direction: "BUY",
+    entry: 100,
+    entry_low: 99,
+    entry_high: 101,
+    stop: 90,
+    targets: [120, 125, 135],
+    rr: 2,
+    score: 80,
+    eligible: true,
+    reason: "Fixture",
+    evidence: ["Cấu trúc xác nhận"],
+    version: "fixture",
+  };
+  const plans = [
+    { name: "tp", i: 30, status: "target_hit", outcome: "tp", exit: 120 },
+    { name: "sl", i: 45, status: "invalidated", outcome: "sl", exit: 89 },
+    {
+      name: "ambiguous",
+      i: 60,
+      status: "ambiguous",
+      outcome: "ambiguous",
+      exit: 90,
+    },
+    { name: "open", i: 80, status: "tracking", outcome: "open", exit: null },
+    {
+      name: "pending",
+      i: 90,
+      status: "confirmed",
+      outcome: "unfilled",
+      exit: null,
+    },
+    { name: "watch", i: 95, status: "watching", outcome: null, exit: null },
+  ].map(({ name, i, status, outcome, exit }) => ({
+    ...base,
+    id: `plan:${name}`,
+    event_id: `event:${name}`,
+    time: bars[i].time,
+    confirmed_at: bars[i + 1].time,
+    expires_at: bars[i + 1].time + 12 * 900,
+    status,
+    eligible: name !== "watch",
+    ...(outcome
+      ? {
+          reference_outcome: {
+            outcome,
+            r: 0,
+            entry_time: outcome === "unfilled" ? null : bars[i + 2].time,
+            exit_time: exit === null ? null : bars[i + 5].time,
+            entry_price: 100,
+            exit_price: exit,
+          },
+        }
+      : {}),
+  })) as Plan[];
+  if (edgeCases) {
+    plans.push({
+      ...plans[0],
+      id: "plan:uncertain",
+      event_id: "event:uncertain",
+      status: "ambiguous_entry",
+      reference_outcome: {
+        outcome: "ambiguous_entry",
+        r: 0,
+        entry_time: bars[72].time,
+        exit_time: bars[72].time,
+        exit_price: null,
+      },
+    });
+    plans.push({
+      ...plans[0],
+      id: "plan:cancelled",
+      event_id: "event:cancelled",
+      status: "cancelled",
+      reference_outcome: {
+        outcome: "cancelled",
+        r: 0,
+        entry_time: null,
+        exit_time: bars[75].time,
+      },
+    });
+    plans.push({
+      ...plans[0],
+      id: "plan:outside",
+      event_id: "event:outside",
+      reference_outcome: {
+        outcome: "tp",
+        r: 2,
+        entry_time: bars[0].time - 900,
+        exit_time: bars[0].time - 1,
+        exit_price: 120,
+      },
+    });
+  }
+  const snapshot = {
+    symbol: "BTCUSDT",
+    source: "binance",
+    timeframe: "15m",
+    status: "live",
+    transport: "WebSocket · fixture",
+    received_at: start + 100 * 900,
+    latency_ms: 1,
+    last_bar_age: 0,
+    volume_type: "exchange",
+    message: "",
+    gap_count: 0,
+    error: null,
+    replay: false,
+    bars,
+    analysis: {
+      version: "fixture",
+      plans,
+      events: [],
+      ranges: [],
+      swings: [],
+      summary: {
+        bias: "neutral",
+        phase: "Fixture",
+        volume_available: true,
+        atr: 3,
+        closed_bars: 100,
+        score: 70,
+        alternative: "Fixture",
+      },
+    },
+  } as Snapshot;
+  await page.route("**/api/chart?**", (r) => r.fulfill({ json: snapshot }));
+  await page.route("**/api/signals?**", (r) => r.fulfill({ json: plans }));
+  await page.route("**/api/context?**", (r) => r.fulfill({ json: [] }));
+  await page.routeWebSocket("**/api/stream?**", (ws) => {
+    updates?.((plans) =>
+      ws.send(
+        JSON.stringify({
+          ...snapshot,
+          analysis: { ...snapshot.analysis, plans },
+        }),
+      ),
+    );
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("signal-row")).toHaveCount(plans.length);
+  return plans;
+}
+
+test("vertical plot dragging moves prices and closed risk zones end at the exit candle", async ({
+  page,
+}) => {
+  await terminal(page);
+  await page.getByTestId("signal-row").nth(4).click();
+  await expect(page.getByTestId("plan-lifecycle")).toContainText("Đã cắt SL");
+  const sl = await page.evaluate(() =>
+    window.tradePaints.filter((p) => p.text === "CẮT SL" && p.x < 740).at(-1)!,
+  );
+  await expect
+    .poll(() => page.evaluate(() => window.planRects.at(-1)?.right))
+    .toBeLessThan(sl.x + 100);
+  const before = await page.evaluate(() =>
+    window.tradePaints.filter((p) => p.text === "CẮT SL" && p.x < 740).at(-1)!,
+  );
+  const plot = await page.getByTestId("primary-chart").boundingBox();
+  await page.mouse.move(
+    plot!.x + plot!.width * 0.35,
+    plot!.y + plot!.height * 0.25,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    plot!.x + plot!.width * 0.35,
+    plot!.y + plot!.height * 0.25 + 65,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+  await expect
+    .poll(() =>
+      page.evaluate((old) => {
+        const p = window.tradePaints
+          .filter((p) => p.text === "CẮT SL" && p.x < 740)
+          .at(-1)!;
+        return Math.abs(p.y - old.y);
+      }, before),
+    )
+    .toBeGreaterThan(30);
+  await page.getByRole("button", { name: "Về vùng giá mới nhất" }).click();
+});
+
+test("streamed early SL terminates an already displayed open plan before expiry", async ({
+  page,
+}) => {
+  let send!: (plans: Plan[]) => void;
+  const plans = await terminal(page, false, (update) => (send = update));
+  await page.getByTestId("signal-row").nth(2).click();
+  await expect(page.getByTestId("plan-lifecycle")).toContainText(
+    "Đang mở theo giá tham chiếu",
+  );
+  const updated = plans.map((p) =>
+    p.id !== "plan:open"
+      ? p
+      : {
+          ...p,
+          status: "invalidated",
+          reference_outcome: {
+            outcome: "sl" as const,
+            r: -1,
+            entry_time: p.reference_outcome!.entry_time,
+            exit_time: p.confirmed_at + 1800,
+            exit_price: p.stop,
+          },
+        },
+  );
+  send(updated);
+  await expect(page.getByTestId("plan-lifecycle")).toContainText("Đã cắt SL");
+  const sl = await page.evaluate(
+    () =>
+      window.tradePaints
+        .filter((p) => p.text === "CẮT SL")
+        .sort((a, b) => b.x - a.x)[0],
+  );
+  await expect
+    .poll(() => page.evaluate(() => window.planRects.at(-1)?.right))
+    .toBeLessThan(sl.x + 100);
+});
+
+test("uncertain entry and cancellation never fabricate a priced trade exit", async ({
+  page,
+}) => {
+  await terminal(page, true);
+  const rows = page.getByTestId("signal-row");
+  await rows.nth(2).click();
+  const life = page.getByTestId("plan-lifecycle");
+  await expect(life).toContainText("Không rõ thứ tự Entry / thoát");
+  await expect(life.getByRole("button", { name: "Xem nến thoát" })).toHaveCount(
+    0,
+  );
+  await expect(life.getByRole("button", { name: "Xem nến vào" })).toHaveCount(
+    0,
+  );
+  await expect(
+    life.getByRole("button", { name: "Xem nến chưa rõ" }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.tradePaints.some((p) => p.text === "ENTRY / THOÁT ?"),
+      ),
+    )
+    .toBe(true);
+  await rows.nth(1).click();
+  await expect(life).toContainText("Hủy trước Entry");
+  await expect(life).toContainText("Thời điểm hủy");
+  await expect(life.getByRole("button", { name: "Xem nến thoát" })).toHaveCount(
+    0,
+  );
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Xuất CSV" }).click();
+  const file = await (await download).createReadStream();
+  let csv = "";
+  for await (const chunk of file!) csv += chunk.toString();
+  const headers = csv.split("\n")[0].split(",");
+  const cancelled = csv.split("\n").at(-2)!.split(",");
+  expect(cancelled[headers.indexOf("reference_exit_at")]).toBe("");
+  expect(cancelled[headers.indexOf("cancelled_at")]).not.toBe("");
+  await rows.nth(0).click();
+  await life.getByRole("button", { name: "Xem nến thoát" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Nến này chưa có" }),
+  ).toContainText("Nến này chưa có trong cửa sổ dữ liệu đã tải");
+});
+
+test("current state counts all evaluated plans when the score filter hides rows", async ({
+  page,
+}) => {
+  await terminal(page);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "wyckoff:preferences",
+      JSON.stringify({
+        ...JSON.parse(localStorage.getItem("wyckoff:preferences")!),
+        minScore: 100,
+      }),
+    ),
+  );
+  await page.reload();
+  await expect(page.getByTestId("signal-row")).toHaveCount(0);
+  await expect(page.getByTestId("current-plan-state")).toContainText(
+    "1 đang mở",
+  );
+  await expect(page.getByTestId("current-plan-state")).toContainText(
+    "mọi điểm số",
+  );
+  await page.getByRole("button", { name: "Xem kế hoạch hiện tại" }).click();
+  await expect(page.getByTestId("plan-lifecycle")).toContainText(
+    "Đang mở theo giá tham chiếu",
+  );
+});
+
+test("past exits and present actions have distinct lifecycle, times and policy", async ({
+  page,
+}) => {
+  await terminal(page);
+  const rows = page.getByTestId("signal-row");
+  await rows.nth(5).click(); // oldest: TP
+  const life = page.getByTestId("plan-lifecycle");
+  await expect(life).toContainText("Đã chốt TP1");
+  await expect(life).toContainText("120.00");
+  await expect(life).toContainText("UTC+7");
+  await expect(
+    life.getByRole("button", { name: "Xem nến thoát" }),
+  ).toBeVisible();
+  await expect(page.getByTestId("current-plan-state")).toContainText(
+    "1 đang mở",
+  );
+  await expect(page.getByTestId("current-plan-state")).toContainText(
+    "1 chờ vào",
+  );
+  await rows.nth(4).click();
+  await expect(life).toContainText("Đã cắt SL");
+  await expect(life).toContainText("89.00");
+  await rows.nth(3).click();
+  await expect(life).toContainText("Không rõ thứ tự SL / TP");
+  await rows.nth(2).click();
+  await expect(life).toContainText("Đang mở theo giá tham chiếu");
+  await expect(life).toContainText("Chốt toàn bộ tại TP1");
+  await rows.nth(1).click();
+  await expect(life).toContainText("Chờ giá chạm Entry");
+  await rows.nth(0).click();
+  await expect(life).toContainText("Chỉ theo dõi");
+  await expect(life).toContainText("Chưa có tín hiệu vào lệnh");
+  await expect(life.getByRole("button", { name: "Xem nến vào" })).toHaveCount(
+    0,
+  );
+});
+
+test("dark and light text contrast, chart action markers and mobile remain readable", async ({
+  page,
+}) => {
+  await terminal(page);
+  await page.getByTestId("signal-row").nth(5).click();
+  await expect(page.getByTestId("trade-marker-count")).toContainText("7");
+  for (const theme of ["dark", "light"]) {
+    if (theme === "light")
+      await page.getByRole("button", { name: "Đổi giao diện" }).click();
+    const contrast = await page.evaluate(() => {
+      const s = getComputedStyle(document.documentElement);
+      const lum = (hex: string) => {
+        const rgb = hex
+          .trim()
+          .replace("#", "")
+          .match(/../g)!
+          .map((x) => parseInt(x, 16) / 255)
+          .map((v) =>
+            v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+          );
+        return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+      };
+      const bg = lum(s.getPropertyValue("--surface"));
+      return [
+        "--text",
+        "--muted",
+        "--faint",
+        "--mint",
+        "--red",
+        "--amber",
+        "--blue",
+      ].map((k) => {
+        const l = lum(s.getPropertyValue(k));
+        return {
+          k,
+          ratio: (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05),
+        };
+      });
+    });
+    for (const color of contrast)
+      expect(color.ratio, `${theme} ${color.k}`).toBeGreaterThanOrEqual(4.5);
+    await page.screenshot({
+      path: `../docs/screenshots/lifecycle-${theme}.png`,
+    });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByTestId("plan-lifecycle")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({ path: "../docs/screenshots/lifecycle-mobile.png" });
+});
+
+test("canvas exit markers select their historical plan and manual drafts do not inherit exits", async ({
+  page,
+}) => {
+  const plans = await terminal(page);
+  await page.getByTestId("signal-row").nth(4).click(); // SL selected
+  await expect(page.getByTestId("plan-lifecycle")).toContainText("Đã cắt SL");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.tradePaints.some((p) => p.text === "CHỐT TP1" && p.x < 740),
+      ),
+    )
+    .toBe(true);
+  const marker = await page.evaluate(() =>
+    window.tradePaints
+      .filter((p) => p.text === "CHỐT TP1" && p.x < 740)
+      .at(-1)!,
+  );
+  await page.mouse.click(marker.x, marker.y);
+  await expect(page.getByTestId("plan-lifecycle")).toContainText("Đã chốt TP1");
+  await page.evaluate(
+    (p) =>
+      localStorage.setItem(
+        "wyckoff:drafts",
+        JSON.stringify({ [p.id]: { ...p, manual: true } }),
+      ),
+    plans[3],
+  );
+  await page.reload();
+  await page.getByTestId("signal-row").nth(2).click();
+  const life = page.getByTestId("plan-lifecycle");
+  await expect(life).toContainText("Kịch bản chỉnh tay");
+  await expect(life.getByRole("button", { name: "Xem nến vào" })).toHaveCount(
+    0,
+  );
+  await expect(page.getByTestId("trade-marker-count")).toContainText("6 điểm");
+  await page.getByRole("button", { name: "Khôi phục gợi ý gốc" }).click();
+  await expect(life).toContainText("Đang mở theo giá tham chiếu");
+});

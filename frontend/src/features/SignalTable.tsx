@@ -1,6 +1,7 @@
 import { Crosshair, Download } from "lucide-react";
 import type { Plan } from "../lib/types";
-import { date, price, statusLabel } from "../lib/format";
+import { date, price } from "../lib/format";
+import { lifecycle } from "../lib/planLifecycle";
 
 export function SignalTable({
   plans,
@@ -28,6 +29,12 @@ export function SignalTable({
         "score",
         "status",
         "confirmed_at",
+        "reference_entry_at",
+        "reference_exit_at",
+        "reference_exit_price",
+        "reference_outcome",
+        "cancelled_at",
+        "uncertain_bar_at",
       ],
       ...plans.map((p) => [
         p.symbol,
@@ -42,6 +49,20 @@ export function SignalTable({
         p.score,
         p.status,
         new Date(p.confirmed_at * 1000).toISOString(),
+        lifecycle(p).entryTime
+          ? new Date(lifecycle(p).entryTime! * 1000).toISOString()
+          : "",
+        lifecycle(p).exitTime
+          ? new Date(lifecycle(p).exitTime! * 1000).toISOString()
+          : "",
+        lifecycle(p).exitPrice ?? "",
+        p.eligible && !p.manual ? (p.reference_outcome?.outcome ?? "") : "",
+        lifecycle(p).cancelledTime
+          ? new Date(lifecycle(p).cancelledTime! * 1000).toISOString()
+          : "",
+        lifecycle(p).uncertainTime
+          ? new Date(lifecycle(p).uncertainTime! * 1000).toISOString()
+          : "",
       ]),
     ];
     const a = document.createElement("a");
@@ -60,7 +81,7 @@ export function SignalTable({
         <span>
           {history
             ? "Lịch sử được lưu bền vững · bản gốc và thay đổi trạng thái"
-            : "Kế hoạch theo giá tham chiếu · chọn một dòng để xem trên chart"}
+            : "Chọn dòng để xem điểm vào / thoát trên chart · TP1 = chốt toàn bộ · UTC+7"}
         </span>
         <button
           className="text-button"
@@ -85,6 +106,9 @@ export function SignalTable({
                 <th>R:R</th>
                 <th>Điểm</th>
                 <th>Trạng thái</th>
+                <th>Vào tham chiếu</th>
+                <th>Thoát / Giá / Thời gian</th>
+                <th>Hủy / Nến chưa rõ</th>
                 <th />
               </tr>
             </thead>
@@ -127,8 +151,32 @@ export function SignalTable({
                       <span
                         className={`table-status ${p.status === "confirmed" ? "active" : ""}`}
                       >
-                        {statusLabel[p.status] ?? p.status}
+                        {lifecycle(p).title}
                       </span>
+                    </td>
+                    <td className="mono">
+                      {lifecycle(p).entryTime
+                        ? `${price(p.entry)} · ${date(lifecycle(p).entryTime!)}`
+                        : "Chưa vào"}
+                    </td>
+                    <td className={`mono tone-${lifecycle(p).tone}`}>
+                      {lifecycle(p).exitTime ? (
+                        <>
+                          {lifecycle(p).exitPrice === null
+                            ? "Chưa rõ giá"
+                            : price(lifecycle(p).exitPrice)}{" "}
+                          · {date(lifecycle(p).exitTime!)}
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="mono tone-warning">
+                      {lifecycle(p).cancelledTime
+                        ? `Hủy · ${date(lifecycle(p).cancelledTime!)}`
+                        : lifecycle(p).uncertainTime
+                          ? `Chưa rõ · ${date(lifecycle(p).uncertainTime!)}`
+                          : "—"}
                     </td>
                     <td>
                       <Crosshair size={12} />

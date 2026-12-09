@@ -73,9 +73,9 @@ test("drag Entry creates a separate draft, persists and restores original", asyn
         ) {
           const index = (y * canvas.width + x) * 4;
           if (
-            Math.abs(image.data[index] - 130) < 4 &&
-            Math.abs(image.data[index + 1] - 182) < 4 &&
-            Math.abs(image.data[index + 2] - 243) < 4
+            Math.abs(image.data[index] - 163) < 4 &&
+            Math.abs(image.data[index + 1] - 204) < 4 &&
+            Math.abs(image.data[index + 2] - 255) < 4
           )
             count++;
         }

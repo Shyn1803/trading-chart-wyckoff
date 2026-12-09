@@ -29,16 +29,25 @@
 
 Files: lib/types.ts, lib/planLifecycle.ts, chart/TradeOverlay.ts, chart/ChartPane.tsx, app/App.tsx, features/PlanLifecycle.tsx, features/AnalysisPanel.tsx, features/SignalTable.tsx, e2e/lifecycle.spec.ts.
 
-- [ ] Add deterministic Playwright fixtures for open, TP, SL, pending, watching and ambiguous/manual states; run to observe missing UI.
-- [ ] Type the existing backend reference outcome and centralize lifecycle labels and action markers.
-- [ ] Draw selectable entry/exit actions with selected trade connector; add lifecycle timeline, current-state summary, focus controls and table/CSV outcome columns.
-- [ ] Verify lifecycle fixtures and existing interaction regressions.
+- [x] Add deterministic Playwright fixtures for open, TP, SL, pending, watching and ambiguous/manual states; run to observe missing UI.
+- [x] Type the existing backend reference outcome and centralize lifecycle labels and action markers.
+- [x] Draw selectable entry/exit actions with selected trade connector; add lifecycle timeline, current-state summary, focus controls and table/CSV outcome columns.
+- [x] Verify lifecycle fixtures and existing interaction regressions.
 
 ### Task 2: Contrast and delivery
 
 Files: app/styles.css, chart/theme.ts, chart/WyckoffOverlay.ts, e2e/lifecycle.spec.ts, docs/verification/signal-clarity.md.
 
-- [ ] Increase neutral contrast, small text and candle/axis clarity; make event badges theme-aware.
-- [ ] Test dark/light contrast, mobile, selected marker interaction and screenshots.
-- [ ] Run backend suite, frontend build, full Playwright suite against rebuilt Docker; inspect screenshots.
-- [ ] Review diff independently, fix material findings, document, commit and push; confirm GitHub CI.
+- [x] Increase neutral contrast, small text and candle/axis clarity; make event badges theme-aware.
+- [x] Test dark/light contrast, mobile, selected marker interaction and screenshots.
+- [x] Run backend suite, frontend build, full Playwright suite against rebuilt Docker; inspect screenshots.
+- [ ] Publish reviewed changes and confirm GitHub CI (all local verification complete).
+
+### Task 3: User follow-up on vertical pan and plan termination
+
+Files: chart/PlanWindow.ts, chart/ChartPane.tsx, chart/WyckoffOverlay.ts, lib/planLifecycle.ts, e2e/lifecycle.spec.ts.
+
+- [x] Reproduce with pointer-drag and canvas-boundary tests; confirm current failures.
+- [x] Enable OpenAlgo `mousePan: both`, preserve user scaling through feed updates and reset to auto-fit on the fit action.
+- [x] Draw finite historical Entry/SL/TP segments and risk zones ending at the actual outcome candle; remove right-axis native lines for ended plans.
+- [x] Verify earlier-than-expiry TP/SL, replay and all prior flows on Docker, then publish the same reviewed change.

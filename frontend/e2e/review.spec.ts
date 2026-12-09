@@ -32,6 +32,12 @@ test("replay hides live journal/research and never exposes pending rewind data",
   const slider = page.getByRole("slider", { name: "Vị trí replay" });
   await slider.fill("100");
   await expect(page.getByTestId("last-price")).toHaveText("—");
+  await expect(page.getByTestId("current-plan-state")).toContainText(
+    "Đang tải dữ liệu",
+  );
+  await expect(page.getByTestId("current-plan-state")).not.toContainText(
+    "0 đang mở",
+  );
   release();
   await expect(page.getByTestId("last-price")).not.toHaveText("—");
 });

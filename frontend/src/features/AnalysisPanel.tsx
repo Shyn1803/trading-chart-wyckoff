@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { Context, Plan, Snapshot, WyckoffEvent } from "../lib/types";
+import { PlanLifecycle } from "./PlanLifecycle";
 import {
   biasLabel,
   date,
@@ -33,6 +34,7 @@ interface Props {
   onReset: () => void;
   onToast: (s: string) => void;
   onClose: () => void;
+  onFocus: (time: number) => void;
 }
 export function AnalysisPanel({
   snapshot,
@@ -46,6 +48,7 @@ export function AnalysisPanel({
   onReset,
   onToast,
   onClose,
+  onFocus,
 }: Props) {
   const summary = snapshot?.analysis.summary;
   const plans = snapshot?.analysis.plans ?? [];
@@ -139,6 +142,7 @@ export function AnalysisPanel({
         </div>
         {plan ? (
           <>
+            <PlanLifecycle plan={plan} onFocus={onFocus} />
             <div
               className={`plan-card ${plan.direction === "BUY" ? "long" : "short"}`}
             >
@@ -184,7 +188,7 @@ export function AnalysisPanel({
                 <div className="price-level" key={i}>
                   <span>
                     <i className="level-dot green" />
-                    Take Profit {i + 1}
+                    {i === 0 ? "TP1 · Chốt toàn bộ" : `TP${i + 1} · Mở rộng`}
                   </span>
                   <b className="mono bullish">{price(t)}</b>
                 </div>
@@ -197,6 +201,10 @@ export function AnalysisPanel({
               </div>
             </div>
             <p className="plan-reason">{plan.reason}</p>
+            <p className="muted tiny">
+              Chính sách tham chiếu: thoát toàn bộ tại TP1 hoặc SL. TP2 / TP3 là
+              phương án mở rộng, không được tính là các lần chốt tiếp theo.
+            </p>
             {plan.direction === "SHORT" && snapshot?.symbol === "BTCUSDT" && (
               <p className="muted tiny">
                 Kịch bản giảm tham chiếu; BTC Spot không hỗ trợ mở vị thế short.
