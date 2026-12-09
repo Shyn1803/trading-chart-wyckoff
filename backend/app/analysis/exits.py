@@ -10,7 +10,7 @@ def build_exit_signals(plan: dict, events: list[dict], seconds: int) -> list[dic
     known, signals = [], []
     for e in sorted(events, key=lambda e: (e["confirmed_at"], e["id"])):
         if (e["direction"] != opposite or e["kind"] not in kinds
-                or e["score"] < 65 or e["time"] < plan["confirmed_at"]):
+                or e.get("structure_score", e["score"]) < 65 or e["time"] < plan["confirmed_at"]):
             continue
         support = None
         if e["kind"] == breakout:
@@ -23,9 +23,13 @@ def build_exit_signals(plan: dict, events: list[dict], seconds: int) -> list[dic
         action = "exit" if support else "warn"
         reason = (f"{support['kind']} → {e['kind']} ngược hướng, xác nhận trên nến đóng"
                   if support else f"{e['kind']} ngược hướng; chưa đủ cặp xác nhận để thoát")
+        price_only = not e.get("volume_confirmed", False) or (support is not None and not support.get("volume_confirmed", False))
+        if price_only:
+            reason += " · cấu trúc giá, không có xác nhận volume"
         signals.append(dict(event_id=e["id"], kind=e["kind"], time=e["time"],
                             confirmed_at=e["confirmed_at"], action=action, reason=reason,
                             supporting_time=support["time"] if support else None,
+                            score_basis="price_structure" if "structure_score" in e else "legacy_score", volume_confirmed=not price_only,
                             confirming_ids=[support["id"], e["id"]] if support else [e["id"]]))
         known.append(e)
     return signals

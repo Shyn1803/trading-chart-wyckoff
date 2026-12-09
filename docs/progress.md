@@ -62,3 +62,9 @@ User authorizes implementation, Docker execution, Playwright verification and pu
 - TradingView documented candle colors #089981/#F23645 applied with neutral canvas/grid and high-contrast semantic text. Existing two-axis navigation and finite brackets preserved.
 - Independent review found two material evidence-selection cases. Both received failing-then-passing regressions; full backend suite 42 passed, Ruff fatal checks passed. Docker build/up and production frontend build passed; 27 Playwright checks passed. No new deferred minors.
 - Code `725df45` pushed and remote SHA verified. GitHub CI backend/frontend/Docker all green: https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48254695421. Live deployment receipt confirms both real WebSocket sources and disabled execution. Details and policy limits: `docs/verification/structure-exits.md`.
+
+## Gold actual-data missed-exit correction
+
+- User's Gold 15m example exposed exit filtering by volume-adjusted scores; missing Deriv volume suppressed Spring/SOS evidence. Engine 1.2.1 separates price structure scores and explicitly preserves missing-volume limitations. Entry eligibility unchanged.
+- Captured real dataset regression: SHORT 3764.98 entered03:30 exits3782.79 at11:15 UTC+7 via Spring/SOS; BUY3783.28 entered11:45 has UT warning only. Browser test uses recorded actual bars and shared backend replay, screenshot `gold-real-structure-exit.png`.
+- Independent reviewer identified volume-availability/corroboration metadata confusion and a weak pre-confirmation test. Fixed metadata conservatively and added both pre/post confirming-candle assertions. Full backend45 pass, fatal Ruff pass; Docker backend healthy. Detailed evidence: `docs/verification/gold-real-exit.md`.

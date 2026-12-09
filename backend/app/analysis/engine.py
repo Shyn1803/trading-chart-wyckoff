@@ -3,7 +3,7 @@
 from statistics import median
 from app.models import Candle, INTERVALS
 
-VERSION = "wyckoff-rules/1.2.0"
+VERSION = "wyckoff-rules/1.2.1"
 
 
 def atr_at(bars: list[Candle], end: int, length: int = 14) -> float:
@@ -245,12 +245,15 @@ def analyze(
             emitted.add((kind, direction))
             parent = next((x[7:] for x in evidence if x.startswith("parent:")), None)
             evidence = [x for x in evidence if not x.startswith("parent:")]
+            structure_score = min(score, 95)
+            volume_confirmed = False
             if rvol is not None:
                 evidence.append(f"RVOL {rvol:.2f}x so với trung vị 20 nến")
                 if (kind in ("Test", "LPS", "LPSY") and rvol < 0.9) or (
                     kind in ("SOS", "SOW") and rvol > 1.2
                 ):
                     score += 8
+                    volume_confirmed = True
                     evidence.append("Volume xác nhận theo quy tắc setup")
             else:
                 score -= 10
@@ -268,6 +271,9 @@ def analyze(
                 "range_low": low,
                 "range_high": high,
                 "score": min(score, 95),
+                "structure_score": structure_score,
+                "volume_available": rvol is not None,
+                "volume_confirmed": volume_confirmed,
                 "evidence": evidence,
                 "parent_id": parent,
                 "version": VERSION,
@@ -332,7 +338,7 @@ def analyze(
     for p in plans:
         if not p["eligible"]:
             continue
-        p["exit_policy"] = "structure-v1"
+        p["exit_policy"] = "structure-v1.1"
         p["exit_signals"] = build_exit_signals(p, events, seconds)
         outcome = simulate_plan(p, bars, fee_bps=0, slippage_bps=0)
         p["status"] = {

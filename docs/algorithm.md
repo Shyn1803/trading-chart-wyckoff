@@ -1,8 +1,10 @@
 # Quy tắc phân tích có thể tái lập
 
-Phiên bản hiện tại: `wyckoff-rules/1.2.0`. Đây là bộ heuristic để nghiên cứu cấu trúc giá/volume, không mô phỏng toàn bộ phán đoán chủ quan của một chuyên gia Wyckoff.
+Phiên bản hiện tại: `wyckoff-rules/1.2.1`. Đây là bộ heuristic để nghiên cứu cấu trúc giá/volume, không mô phỏng toàn bộ phán đoán chủ quan của một chuyên gia Wyckoff.
 
 ## Thoát sớm theo cấu trúc (thử nghiệm)
+
+Từ 1.2.1, ngưỡng 65 dùng `structure_score` trước điều chỉnh volume, không dùng điểm tổng đã trừ vì thiếu volume. Điểm/điều kiện Entry không thay đổi. Metadata phân biệt volume khả dụng với volume thực sự xác nhận mẫu; dữ liệu cũ thiếu metadata không được gán volume xác nhận. Trường hợp Gold thật được kiểm chứng trong `docs/verification/gold-real-exit.md`.
 
 - Sự kiện ngược hướng điểm >=65 sau Entry tạo W: BUY theo dõi UT/UTAD/SOW/LPSY, SHORT theo dõi Spring/SOS/LPS.
 - BUY gợi ý XL khi UT/UTAD rồi SOW trong tối đa 12 độ dài timeframe, hoặc SOW rồi LPSY liên kết đúng parent. SHORT gợi ý XS với Spring rồi SOS, hoặc SOS rồi LPS đúng parent. Cả hai sự kiện phải xảy ra sau Entry; bằng chứng trước Entry chỉ cho phép hạ xuống cảnh báo, không xác nhận thoát.

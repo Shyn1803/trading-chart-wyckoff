@@ -16,8 +16,8 @@ Delivery target: personal Gold/BTC analysis terminal on OpenAlgo Charts, package
 | Replay/backtest share causal rules | Same `analyze` function used by live/replay/research; closed-prefix and future-selection regressions; frozen replay UI, holdout/walk-forward browser tests |
 | Durable history and in-app alerts | SQLite signal/revision/alert tests, API/notification browser tests, `persistence.json` confirms alert survives Docker backend restart |
 | Docker packaging and local operation | `compose.yaml`, Dockerfiles/nginx; both containers healthy on loopback port 4180; `health.json`, `deployment.json` |
-| Browser verification | `playwright-results.json`: 27 expected (25 browser flows, 2 isolated geometry checks), 0 unexpected, 0 flaky, 0 skipped. Auto runtime guard checks uncaught page errors |
-| Backend verification | `pytest.xml`: 42 tests, 0 failures; backend fatal/undefined-name Ruff checks pass |
+| Browser verification | `playwright-results.json`: 28 expected (26 browser flows, 2 isolated geometry checks), 0 unexpected, 0 flaky, 0 skipped. Auto runtime guard checks uncaught page errors |
+| Backend verification | `pytest.xml`: 45 tests, 0 failures; backend fatal/undefined-name Ruff checks pass |
 | Frontend production build | `frontend-build.txt`; build completed, npm runtime dependency audit reports 0 vulnerabilities. Large-chunk message is an advisory |
 | Review and documented limits | Independent baseline review plus regression-driven fixes in `docs/review.md`; algorithm and sources documented in README and `docs/algorithm.md` |
 | GitHub publication | Remote branch/SHA verification is recorded in the final delivery message and `docs/progress.md` after push |

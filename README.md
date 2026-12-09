@@ -97,7 +97,7 @@ Frontend không giữ API key nhà cung cấp. Cùng engine tạo kết quả ch
 
 Xem [quy tắc thuật toán](docs/algorithm.md) và [thiết kế sản phẩm](docs/product-design.md).
 
-Các ngưỡng hiện tại là heuristic có phiên bản `wyckoff-rules/1.2.0`, chưa phải mô hình được chứng minh có lợi thế giao dịch. Thoát cấu trúc là quy tắc thử nghiệm: cặp bằng chứng ngược hướng sau Entry, quyết định lúc đóng nến và thoát tham chiếu tại open nến tiếp theo. Không phải mọi UTAD/Spring đều đóng lệnh. Điểm setup không phải xác suất thắng. Gold thiếu volume sẽ không được gán bằng chứng volume xác nhận.
+Các ngưỡng hiện tại là heuristic có phiên bản `wyckoff-rules/1.2.1`, chưa phải mô hình được chứng minh có lợi thế giao dịch. Thoát cấu trúc là quy tắc thử nghiệm: cặp bằng chứng ngược hướng sau Entry, quyết định lúc đóng nến và thoát tham chiếu tại open nến tiếp theo. Không phải mọi UTAD/Spring đều đóng lệnh. Điểm setup không phải xác suất thắng. Gold thiếu volume sẽ không được gán bằng chứng volume xác nhận.
 
 Nến lịch sử tải ban đầu tối đa 1.000; chart có thể tải thêm tới 6.000 nến để xem, nhưng Strategy Lab đánh giá cửa sổ tối đa 1.000 nến do backend cung cấp. Backtest chưa có tick/bid/ask hoặc mô hình order book: mô phỏng TP1, một vị thế tham chiếu, SL trước nếu cùng nến chạm cả hai mức. Holdout/walk-forward mẫu nhỏ chỉ là công cụ nghiên cứu.
 
