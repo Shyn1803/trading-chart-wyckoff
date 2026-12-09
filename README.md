@@ -153,6 +153,8 @@ Tests UI gồm luồng dùng dữ liệu thật và fixtures xác định cho v�
 
 Chọn **Thuật toán → V2 · retest thử nghiệm** để xem bản retest cùng xu hướng, Entry tại open nến tiếp theo và kiểm tra R:R sau phí. Chart, WebSocket, context, lịch sử, replay và backtest dùng cùng lựa chọn (`strategy=retest-v2` ở query hoặc body). V1 là mặc định để tái lập báo cáo cũ; V2 chưa được nâng làm bản có lợi nhuận được kiểm chứng. [So sánh đầy đủ V1/V2, cả khung âm và tài khoản không vào được lệnh](docs/verification/algorithm-v2.md).
 
+**V2 chưa đạt mục tiêu lợi nhuận/tần suất.** +2,89R trên 11 lệnh không phải kết quả tối ưu. [Kiểm tra tiếp 4 biến thể breakout × 5 khung và kiểm toán phí/lot](docs/verification/breakout-research.md): tần suất tăng nhưng chưa có bản đạt các điều kiện kết hợp; không thay strategy đang triển khai. Phí 7bps/chiều là kịch bản nghiên cứu, chưa phải phí Gold lịch sử đã đo tại broker.
+
 | Route | Chức năng |
 |---|---|
 | `GET /api/health` | Health, phiên bản, execution luôn disabled |
