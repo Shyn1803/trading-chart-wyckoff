@@ -54,3 +54,11 @@ User authorizes implementation, Docker execution, Playwright verification and pu
 - Independent initial review and additional review of the user-added termination scope produced six material findings; all fixed with regressions. Full record: `docs/verification/signal-clarity.md`.
 - Final follow-up verification: 33 backend tests, 26 Playwright checks, production build and Docker rebuild/up passed. Screenshots and machine receipts refreshed. No new deferred minor findings.
 - Follow-up code commit `8a556f6` pushed to main and matched the remote SHA. All three CI jobs passed: https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48251386140. Both local containers remain healthy; final evidence-only publication uses `[skip ci]`.
+
+## Approved structure-exit and compact-label follow-up
+
+- User approved early structure exit suggestions, abbreviated chart markers and TradingView color research. Design/plan: `2026-12-09-structure-exits` under the specs/plans folders.
+- Engine 1.2.0 shares warnings, paired reverse-structure exits and next-open simulation across live, replay and research. B/S/XL/XS/W/TP1/SL/? labels replace long chart action text; full meanings and evidence remain in the panel and CSV.
+- TradingView documented candle colors #089981/#F23645 applied with neutral canvas/grid and high-contrast semantic text. Existing two-axis navigation and finite brackets preserved.
+- Independent review found two material evidence-selection cases. Both received failing-then-passing regressions; full backend suite 42 passed, Ruff fatal checks passed. Docker build/up and production frontend build passed; 27 Playwright checks passed. No new deferred minors.
+- Code `725df45` pushed and remote SHA verified. GitHub CI backend/frontend/Docker all green: https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48254695421. Live deployment receipt confirms both real WebSocket sources and disabled execution. Details and policy limits: `docs/verification/structure-exits.md`.
