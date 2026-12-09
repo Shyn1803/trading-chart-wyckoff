@@ -80,6 +80,8 @@ The positive4h/1d totals have13 and2 trades respectively, including the daily co
 
 ## Reproduction and verification
 
+Published code `a01dcb3` matched remote main. Backend/frontend/Docker CI all passed: https://github.com/Shyn1803/trading-chart-wyckoff/actions/runs/48264329803. Final evidence-only documentation uses `[skip ci]`.
+
 ```powershell
 $env:PYTHONPATH='backend'
 .\.venv\Scripts\python.exe backend/scripts/collect_gold_frames.py
