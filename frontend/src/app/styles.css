@@ -1247,11 +1247,11 @@ h2 {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
-.status-filter-options {
+.signal-filter-options {
   display: grid;
   gap: 3px;
 }
-.status-filter-options button {
+.signal-filter-options button {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 14px;
@@ -1264,25 +1264,25 @@ h2 {
   line-height: 1.35;
   color: var(--muted);
 }
-.status-filter-options button[aria-pressed="true"] {
+.signal-filter-options button[aria-pressed="true"] {
   color: var(--text);
   background: var(--control-active);
 }
-.status-filter-options button:hover {
+.signal-filter-options button:hover {
   color: var(--text);
   background: var(--hover);
 }
-.status-filter-options button:focus-visible {
+.signal-filter-options button:focus-visible {
   outline: none;
   color: var(--text);
   background: var(--control-active);
   box-shadow: inset 3px 0 var(--blue);
 }
-.status-filter-options small {
+.signal-filter-options small {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.status-filter-options svg {
+.signal-filter-options svg {
   color: var(--mint);
 }
 .table-wrap {
@@ -1331,7 +1331,6 @@ tbody tr.selected-row td:first-child {
   font:
     10px "IBM Plex Mono",
     monospace;
-  margin-left: 5px;
 }
 .table-status {
   --status-fill: #424d60;

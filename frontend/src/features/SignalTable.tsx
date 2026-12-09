@@ -15,8 +15,11 @@ function statusTone(plan: Plan, state: ReturnType<typeof lifecycle>) {
 type SignalEntry = { plan: Plan; state: ReturnType<typeof lifecycle> };
 type ColumnValue = (entry: SignalEntry) => string | number | undefined;
 type ColumnFilter = { from: string; to?: string };
-type FilterColumn = { label: string; value: ColumnValue; numeric?: boolean; status?: boolean };
+const choiceColumns = ["setup", "status"] as const;
+type ChoiceColumn = (typeof choiceColumns)[number];
+type FilterColumn = { label: string; value: ColumnValue; numeric?: boolean; choice?: ChoiceColumn };
 const emptyFilter: ColumnFilter = { from: "" };
+const emptySelections: Record<ChoiceColumn, ReadonlySet<string>> = { setup: new Set(), status: new Set() };
 
 const entryTime = ({ plan, state }: SignalEntry) =>
   state.entryTime ? dateWithinSession(state.entryTime, plan.confirmed_at) : "Chưa vào";
@@ -57,16 +60,16 @@ export function SignalTable({
   summary?: ReactNode;
 }) {
   const [filters, setFilters] = useState<Record<string, ColumnFilter>>({});
-  const [selectedStatuses, setSelectedStatuses] = useState<Set<string>>(() => new Set());
+  const [selections, setSelections] = useState(emptySelections);
   const columns = {
     confirmed: { label: "Xác nhận (UTC+7)", value: ({ plan }) => date(plan.confirmed_at) },
-    setup: { label: "Setup / Hướng", value: ({ plan }) => `${plan.setup} ${plan.direction}` },
+    setup: { label: "Setup", value: ({ plan }) => plan.setup, choice: "setup" },
     entry: { label: "Entry", value: ({ plan }) => plan.entry, numeric: true },
     stop: { label: "Stop Loss", value: ({ plan }) => plan.stop, numeric: true },
     target: { label: "TP1", value: ({ plan }) => plan.targets[0], numeric: true },
     ratio: { label: spreadAdjusted ? "R:R sau spread" : "R:R", value: ({ plan }) => spreadAdjusted ? plan.net_rr : plan.rr, numeric: true },
     score: { label: "Điểm", value: ({ plan }) => plan.score, numeric: true },
-    status: { label: "Trạng thái", value: ({ state }) => state.title, status: true },
+    status: { label: "Trạng thái", value: ({ state }) => state.title, choice: "status" },
     entryTime: { label: "Vào tham chiếu", value: entryTime },
     exitTime: { label: "Kết thúc", value: exitTime },
   } satisfies Record<string, FilterColumn>;
@@ -80,30 +83,34 @@ export function SignalTable({
   }, [openColumn]);
   const activeFilters = (Object.keys(filters) as Column[]).filter((key) => filters[key].from.trim() || filters[key].to?.trim());
   const entries = plans.map((plan) => ({ plan, state: lifecycle(plan) }));
-  const statuses = new Map<string, number>();
-  for (const { state } of entries) {
-    statuses.set(state.title, (statuses.get(state.title) ?? 0) + 1);
-  }
-  for (const status of selectedStatuses) {
-    if (!statuses.has(status)) statuses.set(status, 0);
-  }
   const filtered = entries.filter((entry) =>
-    (!selectedStatuses.size || selectedStatuses.has(entry.state.title)) &&
+    choiceColumns.every((key) => !selections[key].size || selections[key].has(columns[key].value(entry))) &&
     activeFilters.every((key) => matchesFilter(columns[key].value(entry), columns[key], filters[key])),
   );
-  const hasActiveFilters = activeFilters.length > 0 || selectedStatuses.size > 0;
+  const hasActiveFilters = activeFilters.length > 0 || choiceColumns.some((key) => selections[key].size > 0);
   const activeColumn = openColumn;
   const column: FilterColumn | undefined = activeColumn ? columns[activeColumn] : undefined;
   const currentFilter = activeColumn ? filters[activeColumn] ?? emptyFilter : emptyFilter;
-  const statusOptions = [["", entries.length] as const, ...[...statuses].sort(([a], [b]) => a.localeCompare(b, "vi"))];
+  const choice = column?.choice;
+  const choiceCounts = new Map<string, number>();
+  if (choice) {
+    for (const entry of entries) {
+      const value = columns[choice].value(entry);
+      choiceCounts.set(value, (choiceCounts.get(value) ?? 0) + 1);
+    }
+    for (const value of selections[choice]) {
+      if (!choiceCounts.has(value)) choiceCounts.set(value, 0);
+    }
+  }
+  const choiceOptions = [["", entries.length] as const, ...[...choiceCounts].sort(([a], [b]) => a.localeCompare(b, "vi"))];
 
-  function toggleStatus(status: string) {
-    setSelectedStatuses((previous) => {
-      if (!status) return new Set();
-      const next = new Set(previous);
-      if (next.has(status)) next.delete(status);
-      else next.add(status);
-      return next;
+  function toggleChoice(key: ChoiceColumn, value: string) {
+    setSelections((previous) => {
+      const next = new Set(previous[key]);
+      if (!value) next.clear();
+      else if (next.has(value)) next.delete(value);
+      else next.add(value);
+      return { ...previous, [key]: next };
     });
   }
 
@@ -117,8 +124,8 @@ export function SignalTable({
   }
 
   function header(key: Column) {
-    const { label } = columns[key];
-    const filtered = key === "status" ? selectedStatuses.size > 0 : activeFilters.includes(key);
+    const { label, choice }: FilterColumn = columns[key];
+    const filtered = choice ? selections[choice].size > 0 : activeFilters.includes(key);
     return (
       <th scope="col">
         <span className="signal-column-title">
@@ -277,7 +284,7 @@ export function SignalTable({
           {hasActiveFilters && (
             <button type="button" className="text-button" onClick={() => {
               setFilters({});
-              setSelectedStatuses(new Set());
+              setSelections(emptySelections);
             }}>
               <X size={13} /> Xóa bộ lọc
             </button>
@@ -302,18 +309,18 @@ export function SignalTable({
         {column && (
           <>
             <strong>{column.label}</strong>
-            {column.status ? (
-              <div className="status-filter-options" role="group" aria-label="Lọc theo trạng thái">
-                {statusOptions.map(([status, count]) => {
-                  const checked = status ? selectedStatuses.has(status) : selectedStatuses.size === 0;
+            {choice ? (
+              <div className="signal-filter-options" role="group" aria-label={choice === "setup" ? "Lọc theo Setup" : "Lọc theo trạng thái"}>
+                {choiceOptions.map(([value, count]) => {
+                  const checked = value ? selections[choice].has(value) : selections[choice].size === 0;
                   return (
                     <button
-                      key={status}
+                      key={value}
                       type="button"
                       aria-pressed={checked}
-                      onClick={() => toggleStatus(status)}
+                      onClick={() => toggleChoice(choice, value)}
                     >
-                      <span>{status || "Tất cả trạng thái"}</span>
+                      <span>{value || (choice === "setup" ? "Tất cả setup" : "Tất cả trạng thái")}</span>
                       <small>{count}</small>
                       {checked && <Check size={13} aria-hidden="true" />}
                     </button>
@@ -328,7 +335,7 @@ export function SignalTable({
             ) : (
               <input type="search" aria-label={`Tìm ${column.label}`} placeholder="Tìm trong cột" value={currentFilter.from} onChange={(e) => updateFilter("from", e.target.value)} />
             )}
-            {!column.status && <button type="button" className="text-button" onClick={() => {
+            {!choice && <button type="button" className="text-button" onClick={() => {
               if (activeColumn) setFilters({ ...filters, [activeColumn]: emptyFilter });
               closeFilter();
             }}>
@@ -345,6 +352,7 @@ export function SignalTable({
                 {header("confirmed")}
                 {history && <th>Thị trường</th>}
                 {header("setup")}
+                <th scope="col">Hướng</th>
                 {header("entry")}
                 {header("stop")}
                 {header("target")}
@@ -383,7 +391,9 @@ export function SignalTable({
                         </td>
                       )}
                       <td>
-                        <b>{p.setup}</b>{" "}
+                        <b>{p.setup}</b>
+                      </td>
+                      <td>
                         <span
                           className={`table-direction ${p.direction === "BUY" ? "bullish" : "bearish"}`}
                         >
