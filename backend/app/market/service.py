@@ -1,0 +1,78 @@
+import asyncio
+import os
+import time
+import httpx
+from app.market.providers import binance_bars, deriv_bars, twelve_bars
+from app.models import Candle, INTERVALS, SYMBOLS
+from app.storage import Storage
+
+
+class MarketService:
+    def __init__(self, storage: Storage):
+        self.storage = storage
+        self.client = httpx.AsyncClient(timeout=15, headers={'User-Agent':'WyckoffTerminal/1.0'})
+        self.cache: dict[tuple,dict] = {}
+        self.locks: dict[tuple,asyncio.Lock] = {}
+
+    @staticmethod
+    def validate(symbol: str, timeframe: str):
+        if symbol not in SYMBOLS or timeframe not in INTERVALS:
+            raise ValueError('Unsupported symbol or timeframe')
+
+    async def snapshot(self, symbol: str, timeframe: str, end: int | None = None, force: bool = False) -> dict:
+        self.validate(symbol,timeframe)
+        key = (symbol,timeframe,end)
+        lock = self.locks.setdefault(key,asyncio.Lock())
+        async with lock:
+            now = int(time.time())
+            cached = self.cache.get(key)
+            ttl = 300 if end else (60 if symbol=='XAUUSD' and os.getenv('TWELVE_DATA_API_KEY') else 5)
+            if cached and not force and now-cached['received_at'] < ttl:
+                return cached
+            started = time.monotonic()
+            source = 'binance' if symbol == 'BTCUSDT' else 'twelve-data' if os.getenv('TWELVE_DATA_API_KEY') else 'deriv'
+            try:
+                if source == 'binance':
+                    bars = await binance_bars(self.client,timeframe,end=end)
+                elif source == 'twelve-data':
+                    bars = await twelve_bars(self.client,timeframe,end=end)
+                else:
+                    bars = await deriv_bars(timeframe,end=end)
+                bars = sorted({b.time:b for b in bars}.values(),key=lambda b:b.time)
+                if not bars:
+                    raise RuntimeError('Provider returned no candles')
+                self.storage.save_bars(source,symbol,timeframe,bars)
+                if not end:
+                    self.storage.observe(symbol,bars[-1].close)
+                age = max(0,now-(bars[-1].time+INTERVALS[timeframe]))
+                # Gold has exchange/broker session gaps; distinguish a current feed from its last bar.
+                status = 'historical' if end else 'delayed' if age > max(180,INTERVALS[timeframe]) else 'live'
+                step = INTERVALS[timeframe]
+                gaps = sum(b.time-a.time > step for a,b in zip(bars,bars[1:]))
+                result = {'symbol':symbol,'timeframe':timeframe,'source':source,'status':status,
+                          'received_at':now,'latency_ms':round((time.monotonic()-started)*1000),'last_bar_age':age,
+                          'volume_type':'exchange' if source=='binance' else 'unavailable',
+                          'message':'Giá tham chiếu; Gold không có volume giao dịch' if symbol=='XAUUSD' else 'BTCUSDT Spot · volume tại Binance',
+                          'gap_count':gaps,'bars':bars,'error':None,
+                          'transport':'REST polling / 5s' if source=='binance' else 'WebSocket history / 5s' if source=='deriv' else 'REST / 60s'}
+            except Exception as e:
+                stored_source, bars = self.storage.load_bars(symbol,timeframe)
+                if end:
+                    bars = [b for b in bars if b.time < end]
+                result = {'symbol':symbol,'timeframe':timeframe,'source':stored_source or source,
+                          'status':'stale' if bars else 'unavailable','received_at':now,'latency_ms':None,
+                          'last_bar_age':max(0,now-bars[-1].time-INTERVALS[timeframe]) if bars else None,
+                          'volume_type':'exchange' if stored_source=='binance' else 'unavailable','bars':bars,
+                          'message':'Nguồn giá chưa kết nối; dữ liệu lưu cục bộ không phải realtime',
+                          'gap_count':None,'error':str(e) if isinstance(e,RuntimeError) else type(e).__name__,
+                          'transport':'offline cache' if bars else 'disconnected'}
+            self.cache[key] = result
+            # Historical navigation cannot grow process memory without bound.
+            if len(self.cache)>100:
+                oldest = min(self.cache,key=lambda k:self.cache[k]['received_at'])
+                self.cache.pop(oldest,None)
+                self.locks.pop(oldest,None)
+            return result
+
+    async def close(self):
+        await self.client.aclose()

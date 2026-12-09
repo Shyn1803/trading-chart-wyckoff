@@ -1,0 +1,161 @@
+import asyncio
+import time
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Query
+from fastapi.middleware.cors import CORSMiddleware
+from app.analysis.engine import analyze, VERSION
+from app.analysis.backtest import run_backtest
+from app.market.service import MarketService
+from app.models import SYMBOLS, INTERVALS, AlertRequest, BacktestRequest, ReplayRequest
+from app.storage import Storage
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.storage = Storage()
+    app.state.market = MarketService(app.state.storage)
+    async def monitor():
+        # Keeps persisted price alerts active when no browser is open.
+        while True:
+            symbols = {a['symbol'] for a in app.state.storage.alerts() if a['triggered'] is None}
+            for symbol in symbols:
+                try:
+                    await app.state.market.snapshot(symbol,'1m')
+                except Exception:
+                    pass
+            await asyncio.sleep(10)
+    task = asyncio.create_task(monitor())
+    yield
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+    await app.state.market.close()
+    app.state.storage.close()
+
+
+app = FastAPI(title='Wyckoff Terminal',version='1.0.0',lifespan=lifespan)
+app.add_middleware(CORSMiddleware,allow_origins=['http://localhost:5173','http://127.0.0.1:5173'],allow_methods=['GET','POST','DELETE'],allow_headers=['Content-Type'])
+
+
+def validate(symbol: str, timeframe: str):
+    try:
+        MarketService.validate(symbol,timeframe)
+    except ValueError as e:
+        raise HTTPException(422,str(e)) from e
+
+
+@app.get('/api/health')
+def health():
+    return {'status':'ok','version':'1.0.0','engine':VERSION,'execution_enabled':False,'time':int(time.time())}
+
+
+@app.get('/api/markets')
+def markets():
+    return {'symbols':[{'symbol':s,'name':n,'product':'spot' if s=='BTCUSDT' else 'gold-reference'} for s,n in SYMBOLS.items()],
+            'timeframes':list(INTERVALS),'execution_enabled':False}
+
+
+async def chart_payload(symbol: str, timeframe: str, end: int | None = None, replay_index: int | None = None):
+    validate(symbol,timeframe)
+    snap = await app.state.market.snapshot(symbol,timeframe,end)
+    bars = snap['bars']
+    if replay_index is not None:
+        bars = bars[:replay_index]
+        # The replay clock is after this bar's close; it is a simulated closed prefix.
+        bars = [b.model_copy(update={'closed':True}) for b in bars]
+    analysis = await asyncio.to_thread(analyze,bars,symbol,timeframe,snap['source'])
+    if snap['status'] in ('stale','unavailable','delayed'):
+        analysis['summary']['trade_gate'] = 'blocked'
+        for p in analysis['plans']:
+            if p['status'] == 'confirmed':
+                p['status'] = 'data_paused'
+    else:
+        analysis['summary']['trade_gate'] = 'ready'
+    if replay_index is None and end is None and snap['status'] == 'live':
+        app.state.storage.record_signals(analysis['plans'])
+    return {**snap,'bars':[b.model_dump() for b in bars],'analysis':analysis,'replay':replay_index is not None}
+
+
+@app.get('/api/chart')
+async def chart(symbol: str = 'BTCUSDT',timeframe: str = '15m',end: int | None = Query(None,gt=0),
+                replay_index: int | None = Query(None,ge=1,le=1000)):
+    return await chart_payload(symbol,timeframe,end,replay_index)
+
+
+@app.get('/api/context')
+async def context(symbol: str = 'BTCUSDT'):
+    validate(symbol,'1h')
+    async def one(tf):
+        snap = await app.state.market.snapshot(symbol,tf)
+        analysis = await asyncio.to_thread(analyze,snap['bars'],symbol,tf,snap['source'])
+        return {'timeframe':tf,'source':snap['source'],'status':snap['status'],**analysis['summary']}
+    return await asyncio.gather(*(one(tf) for tf in ('15m','1h','4h')))
+
+
+@app.post('/api/backtest')
+async def backtest(req: BacktestRequest):
+    validate(req.symbol,req.timeframe)
+    snap = await app.state.market.snapshot(req.symbol,req.timeframe)
+    if len(snap['bars'])<50:
+        raise HTTPException(409,'Không đủ dữ liệu để backtest')
+    analysis = await asyncio.to_thread(analyze,snap['bars'],req.symbol,req.timeframe,snap['source'])
+    result = await asyncio.to_thread(run_backtest,analysis['plans'],snap['bars'],req.fee_bps,req.slippage_bps,req.min_score)
+    return {**result,'source':snap['source'],'symbol':req.symbol,'timeframe':req.timeframe,
+            'bars':len(snap['bars']),'from':snap['bars'][0].time,'to':snap['bars'][-1].time,'engine':VERSION,
+            'scope':'Tối đa 80 kế hoạch gần nhất trên cửa sổ dữ liệu đang tải; chưa phải toàn bộ lịch sử thị trường'}
+
+
+@app.post('/api/replay')
+async def replay(req: ReplayRequest):
+    validate(req.symbol,req.timeframe)
+    bars = [b.model_copy(update={'closed':True}) for b in req.bars[:req.index]]
+    if any(a.time >= b.time for a,b in zip(bars,bars[1:])):
+        raise HTTPException(422,'Replay bars must be strictly chronological')
+    return await asyncio.to_thread(analyze,bars,req.symbol,req.timeframe,req.source)
+
+
+@app.get('/api/signals')
+def signals(symbol: str | None = None):
+    if symbol and symbol not in SYMBOLS:
+        raise HTTPException(422,'Unsupported symbol')
+    return app.state.storage.signals(symbol)
+
+
+@app.get('/api/alerts')
+def alerts():
+    return app.state.storage.alerts()
+
+
+@app.post('/api/alerts',status_code=201)
+def create_alert(req: AlertRequest):
+    if req.symbol not in SYMBOLS or req.condition not in ('above','below'):
+        raise HTTPException(422,'Invalid symbol or condition')
+    return app.state.storage.add_alert(req.model_dump())
+
+
+@app.delete('/api/alerts/{alert_id}',status_code=204)
+def delete_alert(alert_id: str):
+    app.state.storage.delete_alert(alert_id)
+
+
+@app.websocket('/api/stream')
+async def stream(ws: WebSocket,symbol: str = 'BTCUSDT',timeframe: str = '15m'):
+    await ws.accept()
+    try:
+        validate(symbol,timeframe)
+        while True:
+            payload = await chart_payload(symbol,timeframe)
+            await ws.send_json(payload)
+            # Consume disconnects promptly, otherwise re-publish the refreshed snapshot.
+            try:
+                message = await asyncio.wait_for(ws.receive_text(), timeout=5)
+                if message == 'close':
+                    break
+            except asyncio.TimeoutError:
+                continue
+    except (WebSocketDisconnect,RuntimeError):
+        pass
+    except HTTPException:
+        await ws.close(code=1008)

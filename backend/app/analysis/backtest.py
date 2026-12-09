@@ -1,0 +1,65 @@
+"""Reference-price simulation, next-bar entries, no claims of actual fills."""
+from app.models import Candle
+
+
+def simulate_plan(plan: dict, bars: list[Candle], fee_bps: float = 5, slippage_bps: float = 2) -> dict:
+    eligible = [b for b in bars if b.closed and b.time >= plan['confirmed_at']]
+    filled = False
+    entry_time = None
+    buy = plan['direction'] == 'BUY'
+    entry, stop, target = plan['entry'], plan['stop'], plan['targets'][0]
+    risk = abs(entry-stop)
+    if risk <= 0:
+        return {'outcome': 'unfilled', 'r': 0, 'entry_time': None, 'exit_time': None}
+    for b in eligible:
+        if not filled:
+            if b.time >= plan['expires_at']:
+                break
+            if b.low <= plan['entry_high'] and b.high >= plan['entry_low']:
+                filled, entry_time = True, b.time
+            else:
+                continue
+        sl = b.low <= stop if buy else b.high >= stop
+        tp = b.high >= target if buy else b.low <= target
+        if sl or tp:
+            outcome = 'ambiguous' if sl and tp else 'sl' if sl else 'tp'
+            exit_price = stop if sl else target
+            gross = (exit_price-entry)*(1 if buy else -1)/risk
+            costs = (entry+exit_price)*(fee_bps+slippage_bps)/10000/risk
+            return {'outcome': outcome, 'r': round(gross-costs,4), 'entry_time': entry_time, 'exit_time': b.time,
+                    'entry_price': entry, 'exit_price': exit_price}
+    return {'outcome': 'open' if filled else 'unfilled', 'r': 0, 'entry_time': entry_time, 'exit_time': None}
+
+
+def run_backtest(plans: list[dict], bars: list[Candle], fee_bps: float, slippage_bps: float, min_score: int) -> dict:
+    trades, equity = [], [{'index': 0, 'r': 0}]
+    total = peak = drawdown = 0
+    busy_until = 0
+    for p in plans:
+        if not p['eligible'] or p['score'] < min_score or p['confirmed_at'] < busy_until:
+            continue
+        result = simulate_plan(p, bars, fee_bps, slippage_bps)
+        trade = {'id': p['id'], 'setup': p['setup'], 'direction': p['direction'], 'entry': p['entry'],
+                 'stop': p['stop'], 'target': p['targets'][0], 'score': p['score'], **result}
+        trades.append(trade)
+        if result['entry_time']:
+            busy_until = result['exit_time'] + 1 if result['exit_time'] else 2**62
+        if result['outcome'] in ('tp', 'sl', 'ambiguous'):
+            total += result['r']
+            peak = max(peak, total)
+            drawdown = max(drawdown, peak-total)
+            equity.append({'index': len(equity), 'r': round(total, 4)})
+    closed = [t for t in trades if t['outcome'] in ('tp', 'sl', 'ambiguous')]
+    wins = [t for t in closed if t['r'] > 0]
+    losses = [t for t in closed if t['r'] <= 0]
+    loss_sum = abs(sum(t['r'] for t in losses))
+    return {'trades': trades, 'equity': equity, 'metrics': {'trades': len(closed), 'wins': len(wins),
+            'win_rate': round(len(wins)/len(closed)*100,1) if closed else 0, 'net_r': round(total,2),
+            'expectancy': round(total/len(closed),3) if closed else 0, 'max_drawdown_r': round(drawdown,2),
+            'profit_factor': round(sum(t['r'] for t in wins)/loss_sum,2) if loss_sum else None,
+            'ambiguous': sum(t['outcome']=='ambiguous' for t in closed)},
+            'assumptions': ['Chỉ mô phỏng TP1, một vị thế tham chiếu tại một thời điểm',
+                            'Không vào trước nến kế tiếp; chờ giá giao vùng Entry, hết hạn sau 12 nến',
+                            'SL và TP cùng nến: không rõ thứ tự, tính SL trước',
+                            'Phí và trượt giá tính hai chiều; đây là kết quả nghiên cứu trong mẫu, chưa phải walk-forward'],
+            'fee_bps': fee_bps, 'slippage_bps': slippage_bps}
