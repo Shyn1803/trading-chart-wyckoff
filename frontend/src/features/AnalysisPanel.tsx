@@ -229,7 +229,9 @@ export function AnalysisPanel({
               </p>
             )}
             <p className="muted tiny">
-              {plan.exit_policy
+              {plan.exit_policy === "session-time"
+                ? "Chính sách tham chiếu: TP1 / SL, hoặc đóng khi hết phiên."
+                : plan.exit_policy
                 ? "Chính sách tham chiếu: TP1 / SL hoặc thoát sớm khi cặp cấu trúc ngược được xác nhận."
                 : "Chính sách gốc: chốt toàn bộ tại TP1 hoặc SL."}
               {!focused && " TP2 / TP3 là mục tiêu mở rộng để tham khảo."}

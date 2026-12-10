@@ -10,6 +10,10 @@ Trạm phân tích **Gold (XAU/USD) và Bitcoin (BTCUSDT Spot)**, dùng **OpenAl
 
 **So sánh đúng theo timeframe15m/30m/1h/4h/1d:** [bảng vốn và phân rã tín hiệu → lệnh](docs/verification/gold-timeframe-account.md).15m có2.697 setup,405 đạt điều kiện; ở rủi ro1%,391 bị bỏ bởi khối lượng tối thiểu, không phải thuật toán chỉ có5 tín hiệu.30m rủi ro2% kết thúc756,65 USD equity (còn1 lệnh mở).1d dùng nến ngày native,99 nến khởi động do giới hạn lịch sử; kết quả được ghi riêng. Phân tích theo giờ trước đó không phải phạm vi người dùng muốn so sánh.
 
+## Chiến lược Gold mặc định
+
+XAUUSD dùng `gold-breakout/1.0.0`: phá vỡ biên phiên Á hoặc đỉnh/đáy ngày trước trong phiên London và New York. Hợp nhất là khung 30m và 1h. Thông số được tối ưu trên 2025-2026 và **chưa được kiểm chứng độc lập**; xem [quy tắc, kết quả từng khung và giới hạn](docs/verification/gold-breakout.md).
+
 ## Chạy bằng Docker
 
 Yêu cầu Docker Engine/Desktop và Docker Compose, kết nối Internet tới Binance và Deriv.

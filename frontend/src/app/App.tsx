@@ -58,7 +58,7 @@ export default function App() {
   const { symbol, timeframe, theme, split, panel, layers } = prefs;
   const gold = symbol === "XAUUSD";
   const goldEntry = gold && prefs.goldEntryPreview && GOLD_ENTRY_TIMEFRAMES.includes(timeframe);
-  const strategy = goldEntry ? "gold-entry" : gold ? "gold-retest" : "legacy";
+  const strategy = goldEntry ? "gold-entry" : gold ? "gold-breakout" : "legacy";
   const strategyQuery = strategy === "legacy" ? "" : `&strategy=${strategy}`;
   const setPref = <K extends keyof Preferences>(
     key: K,

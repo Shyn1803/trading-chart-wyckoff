@@ -1,8 +1,8 @@
 export type SymbolCode = "BTCUSDT" | "XAUUSD";
-export type Strategy = "legacy" | "retest-v2" | "confirmed-retest" | "gold-retest" | "gold-entry";
+export type Strategy = "legacy" | "retest-v2" | "confirmed-retest" | "gold-retest" | "gold-entry" | "gold-breakout";
 export const GOLD_ENTRY_TIMEFRAMES: readonly string[] = ["1m", "5m", "15m", "1h", "4h"];
 export function isGoldStrategy(strategy?: Strategy) {
-  return strategy === "gold-retest" || strategy === "gold-entry";
+  return strategy === "gold-retest" || strategy === "gold-entry" || strategy === "gold-breakout";
 }
 export type Bias = "bullish" | "bearish" | "neutral";
 export interface Candle {
@@ -83,7 +83,8 @@ export interface Plan {
       | "cancelled"
       | "ambiguous"
       | "ambiguous_entry"
-      | "structure_exit";
+      | "structure_exit"
+      | "time_exit";
     warning_signal?: StructureSignal;
     exit_signal?: StructureSignal;
     r: number;

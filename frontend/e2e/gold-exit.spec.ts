@@ -25,7 +25,7 @@ test("actual Gold snapshot explains a closed short and warning-only buy", async 
   expect(short.status).toBe("structure_exit");
   await page.routeWebSocket("**/api/stream?**", () => {});
   await page.route("**/api/chart?**", route => route.fulfill({ json: {
-    ...gold, analysis, strategy: "gold-retest", status: "historical", replay: false, received_at: gold.captured_at,
+    ...gold, analysis, strategy: "gold-breakout", status: "historical", replay: false, received_at: gold.captured_at,
     volume_type: "unavailable", transport: "Recorded Deriv snapshot", latency_ms: null,
     message: "Recorded real Gold data", error: null, gap_count: 0, last_bar_age: null,
   } }));

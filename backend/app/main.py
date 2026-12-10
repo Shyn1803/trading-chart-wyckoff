@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.analysis.engine import analyze, VERSION
+from app.analysis import gold_breakout
 from app.analysis.backtest import SIMULATOR_VERSION
 from app.analysis.research import evaluate
 from app.analysis.policy import policy_manifest
@@ -90,6 +91,13 @@ def markets():
     }
 
 
+async def daily_context(symbol: str, strategy: str, end: int | None = None):
+    """Nến ngày cho xu hướng/mốc ngày trước; cửa sổ chart ngắn không đủ 50 ngày."""
+    if strategy != gold_breakout.STRATEGY or symbol != "XAUUSD":
+        return None
+    return (await app.state.market.snapshot(symbol, "1d", end))["bars"] or None
+
+
 async def chart_payload(
     symbol: str, timeframe: str, end: int | None = None, replay_index: int | None = None,
     strategy: str = "legacy",
@@ -99,7 +107,10 @@ async def chart_payload(
     bars = snap["bars"]
     if replay_index is not None:
         bars = [b for b in bars if b.closed][:replay_index]
-    analysis = await asyncio.to_thread(analyze, bars, symbol, timeframe, snap["source"], False, strategy)
+    daily = await daily_context(symbol, strategy, end)
+    analysis = await asyncio.to_thread(
+        analyze, bars, symbol, timeframe, snap["source"], False, strategy, daily=daily
+    )
     if snap["status"] in ("stale", "unavailable", "delayed"):
         analysis["summary"]["trade_gate"] = "blocked"
         for p in analysis["plans"]:
@@ -142,8 +153,9 @@ async def context(symbol: str = "BTCUSDT", strategy: Strategy = "legacy"):
 
     async def one(tf):
         snap = await app.state.market.snapshot(symbol, tf)
+        daily = await daily_context(symbol, strategy)
         analysis = await asyncio.to_thread(
-            analyze, snap["bars"], symbol, tf, snap["source"], False, strategy
+            analyze, snap["bars"], symbol, tf, snap["source"], False, strategy, daily=daily
         )
         return {
             "timeframe": tf,
@@ -161,20 +173,24 @@ async def backtest(req: BacktestRequest):
     snap = await app.state.market.snapshot(req.symbol, req.timeframe)
     if len(snap["bars"]) < 50:
         raise HTTPException(409, "Không đủ dữ liệu để backtest")
+    daily = await daily_context(req.symbol, req.strategy)
     analysis = await asyncio.to_thread(
-        analyze, snap["bars"], req.symbol, req.timeframe, snap["source"], True, req.strategy
+        analyze, snap["bars"], req.symbol, req.timeframe, snap["source"], True, req.strategy, daily=daily
     )
-    gold_reference = req.strategy in ("gold-retest", "gold-entry")
-    fixed_spread = gold_reference or req.strategy == "confirmed-retest"
-    result = await asyncio.to_thread(
-        evaluate,
-        analysis["plans"],
-        snap["bars"],
-        0 if fixed_spread else req.fee_bps,
-        0 if fixed_spread else req.slippage_bps,
-        60 if gold_reference else req.min_score,
-        tune_score=not gold_reference,
-    )
+    if req.strategy == gold_breakout.STRATEGY:
+        result = gold_breakout.report(analysis["plans"])
+    else:
+        gold_reference = req.strategy in ("gold-retest", "gold-entry")
+        fixed_spread = gold_reference or req.strategy == "confirmed-retest"
+        result = await asyncio.to_thread(
+            evaluate,
+            analysis["plans"],
+            snap["bars"],
+            0 if fixed_spread else req.fee_bps,
+            0 if fixed_spread else req.slippage_bps,
+            60 if gold_reference else req.min_score,
+            tune_score=not gold_reference,
+        )
     return {
         **result,
         "source": snap["source"],
@@ -195,7 +211,10 @@ async def replay(req: ReplayRequest):
     bars = [b for b in req.bars if b.closed][: req.index]
     if any(a.time >= b.time for a, b in zip(bars, bars[1:])):
         raise HTTPException(422, "Replay bars must be strictly chronological")
-    return await asyncio.to_thread(analyze, bars, req.symbol, req.timeframe, req.source, False, req.strategy)
+    daily = await daily_context(req.symbol, req.strategy)
+    return await asyncio.to_thread(
+        analyze, bars, req.symbol, req.timeframe, req.source, False, req.strategy, daily=daily
+    )
 
 
 @app.get("/api/signals")

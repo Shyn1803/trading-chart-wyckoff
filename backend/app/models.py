@@ -12,7 +12,7 @@ INTERVALS = {
     "1d": 86400,
 }
 SYMBOLS = {"BTCUSDT": "Bitcoin / Tether", "XAUUSD": "Gold / US Dollar"}
-Strategy = Literal["legacy", "retest-v2", "confirmed-retest", "gold-retest", "gold-entry"]
+Strategy = Literal["legacy", "retest-v2", "confirmed-retest", "gold-retest", "gold-entry", "gold-breakout"]
 
 
 class Candle(BaseModel):

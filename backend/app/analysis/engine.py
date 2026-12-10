@@ -29,7 +29,11 @@ def analyze(
     strategy: str = "legacy",
     *,
     include_legacy_plans: bool = True,
+    daily: list[Candle] | None = None,
 ) -> dict:
+    if strategy == "gold-breakout":
+        from app.analysis.gold_breakout import analyze_gold_breakout
+        return analyze_gold_breakout(bars, symbol, timeframe, source, full_history, daily=daily)
     if strategy=="retest-v2":
         from app.analysis.v2 import analyze_retest
         return analyze_retest(bars,symbol,timeframe,source,full_history)

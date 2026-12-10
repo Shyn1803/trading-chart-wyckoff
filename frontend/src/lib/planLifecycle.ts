@@ -18,6 +18,7 @@ export function planEnded(p: Plan, lastTime: number): boolean {
       "cancelled",
       "expired",
       "structure_exit",
+      "time_exit",
     ].includes(p.status) ||
       (p.status === "watching" && lastTime >= p.expires_at))
   );
@@ -67,6 +68,13 @@ export function lifecycle(p: Plan) {
         title: "Đã thoát sớm · cấu trúc ngược",
         action: `${o?.exit_signal?.reason ?? "Cặp sự kiện ngược hướng được xác nhận"}. Thoát tham chiếu tại giá mở cửa nến kế tiếp, trước TP1 / SL.`,
       };
+    case "time_exit":
+      return {
+        ...result,
+        tone: ((o?.r ?? 0) > 0 ? "profit" : "loss") as Tone,
+        title: "Đã đóng theo giờ",
+        action: `Đóng tại giá cuối phiên, chưa chạm TP1 hay SL (${(o?.r ?? 0) > 0 ? "+" : ""}${(o?.r ?? 0).toFixed(2)}R).`,
+      };
     case "target_hit":
       return {
         ...result,
@@ -107,6 +115,8 @@ export function lifecycle(p: Plan) {
           : "Đang mở theo giá tham chiếu",
         action: o?.warning_signal
           ? `${o.warning_signal.reason}. ${o.warning_signal.action === "exit" ? "Đã xác nhận gợi ý thoát; chờ nến tiếp theo để ghi giá thoát tham chiếu." : "Cảnh báo chưa phải điểm thoát."}`
+          : p.exit_policy === "session-time"
+            ? "Theo dõi TP1 / SL; đóng lệnh khi hết phiên."
           : p.exit_policy
             ? "Theo dõi TP1 / SL và cặp cấu trúc ngược để gợi ý thoát sớm."
             : "Chốt toàn bộ tại TP1; cắt lỗ tại SL. Chưa có nến đóng xác nhận thoát.",
@@ -200,7 +210,9 @@ export function tradeMarkers(plans: Plan[]): TradeMarker[] {
                 ? p.direction === "BUY"
                   ? "XL"
                   : "XS"
-                : "?",
+                : p.status === "time_exit"
+                  ? "TG"
+                  : "?",
         tone: l.tone,
         entry: false,
       });

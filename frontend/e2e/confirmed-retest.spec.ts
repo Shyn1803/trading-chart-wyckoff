@@ -8,7 +8,7 @@ test("Gold Entry preview is opt-in and scoped to its five timeframes", async ({ 
     return response.ok() && url.pathname === "/api/chart" && url.searchParams.get("timeframe") === timeframe &&
       url.searchParams.get("strategy") === strategy;
   });
-  const baseline = chart("15m", "gold-retest");
+  const baseline = chart("15m", "gold-breakout");
   await page.goto("/");
   await baseline;
   await page.getByRole("button", { name: "Cài đặt workspace" }).click();
@@ -20,30 +20,28 @@ test("Gold Entry preview is opt-in and scoped to its five timeframes", async ({ 
   const fourHours = chart("4h", "gold-entry");
   await page.getByTestId("timeframe-4h").click();
   await fourHours;
-  const thirtyMinutes = chart("30m", "gold-retest");
+  const thirtyMinutes = chart("30m", "gold-breakout");
   await page.getByTestId("timeframe-30m").click();
   await thirtyMinutes;
 });
 
-test("Gold opens directly in the single retest strategy across chart, replay and Strategy Lab", async ({
+test("Gold opens directly in the session breakout strategy across chart, replay and Strategy Lab", async ({
   page,
 }) => {
   const chart = page.waitForResponse(
     (r) =>
       r.url().includes("/api/chart?") &&
-      r.url().includes("strategy=gold-retest"),
+      r.url().includes("strategy=gold-breakout"),
   );
   await page.goto("/");
   const snap = await (await chart).json();
   expect(snap.bars.length).toBeGreaterThan(200);
-  expect(snap.analysis.version).toContain("gold-retest/");
+  expect(snap.analysis.version).toContain("gold-breakout/");
   expect(snap.analysis.plans.length).toBeGreaterThan(0);
   expect(
     snap.analysis.plans.every(
-      (plan: { strategy: string; entry_mode: string; min_net_rr: number }) =>
-        plan.strategy === "gold-retest" &&
-        plan.entry_mode === "next_open" &&
-        plan.min_net_rr === 2,
+      (plan: { strategy: string; entry_mode: string }) =>
+        plan.strategy === "gold-breakout" && plan.entry_mode === "next_open",
     ),
   ).toBe(true);
   await expect(page.getByTestId("gold-retest-notice")).toHaveCount(0);
@@ -85,8 +83,7 @@ test("Gold opens directly in the single retest strategy across chart, replay and
     expect(snap.analysis.plans.length).toBeGreaterThan(0);
     expect(
       snap.analysis.plans.every(
-        (p: { timeframe: string; min_net_rr: number }) =>
-          p.timeframe === timeframe && p.min_net_rr === 2,
+        (p: { timeframe: string }) => p.timeframe === timeframe,
       ),
     ).toBe(true);
     await expect(
@@ -102,7 +99,7 @@ test("Gold opens directly in the single retest strategy across chart, replay and
   const replay = page.waitForResponse((r) => r.url().endsWith("/api/replay"));
   await page.getByTestId("toggle-replay").click();
   expect((await replay).request().postDataJSON()).toMatchObject({
-    strategy: "gold-retest",
+    strategy: "gold-breakout",
     timeframe: "1h",
   });
   await page.getByTestId("toggle-replay").click();
@@ -114,10 +111,10 @@ test("Gold opens directly in the single retest strategy across chart, replay and
   await page.getByRole("button", { name: "Chạy backtest" }).click();
   const run = await backtest;
   expect(run.request().postDataJSON()).toMatchObject({
-    strategy: "gold-retest",
+    strategy: "gold-breakout",
     timeframe: "1h",
   });
-  expect((await run.json()).engine).toContain("gold-retest/");
+  expect((await run.json()).engine).toContain("gold-breakout/");
   await expect(page.getByTestId("research-panel")).toContainText("Net return");
   await expect(
     page.getByRole("button", { name: "Độ nhạy ngưỡng điểm" }),
