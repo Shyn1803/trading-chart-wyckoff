@@ -164,15 +164,16 @@ async def backtest(req: BacktestRequest):
     analysis = await asyncio.to_thread(
         analyze, snap["bars"], req.symbol, req.timeframe, snap["source"], True, req.strategy
     )
-    fixed_spread = req.strategy in ("confirmed-retest", "gold-retest")
+    gold_reference = req.strategy in ("gold-retest", "gold-entry")
+    fixed_spread = gold_reference or req.strategy == "confirmed-retest"
     result = await asyncio.to_thread(
         evaluate,
         analysis["plans"],
         snap["bars"],
         0 if fixed_spread else req.fee_bps,
         0 if fixed_spread else req.slippage_bps,
-        60 if req.strategy == "gold-retest" else req.min_score,
-        tune_score=req.strategy != "gold-retest",
+        60 if gold_reference else req.min_score,
+        tune_score=not gold_reference,
     )
     return {
         **result,

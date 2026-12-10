@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { ChevronRight, RefreshCw, X } from "lucide-react";
 import { compact, date, price, sourceLabel } from "../lib/format";
 import type { Snapshot, SymbolCode } from "../lib/types";
+import { GOLD_ENTRY_TIMEFRAMES } from "../lib/types";
 import type { Preferences, SetPreference } from "./preferences";
 interface Props {
   prefs: Preferences;
@@ -86,6 +87,8 @@ export function TerminalDialogs({
               );
               setPref("priceCountdown", values.has("priceCountdown"));
               setPref("capital", Number(values.get("capital")));
+              if (symbol === "XAUUSD")
+                setPref("goldEntryPreview", values.has("goldEntryPreview"));
               if (symbol !== "XAUUSD")
                 setPref("riskPercent", Number(values.get("riskPercent")));
               setSettings(false);
@@ -133,6 +136,12 @@ export function TerminalDialogs({
             </fieldset>
             <fieldset className="settings-group">
               <legend>Mô phỏng {symbol === "XAUUSD" ? "Gold" : "BTC"}</legend>
+              {symbol === "XAUUSD" && (
+                <label className="setting-row">
+                  {`Gold Entry thử nghiệm (${GOLD_ENTRY_TIMEFRAMES.join(", ")})`}
+                  <input type="checkbox" name="goldEntryPreview" defaultChecked={prefs.goldEntryPreview} />
+                </label>
+              )}
               <label className="setting-row">
                 Vốn giả định (USD)
                 <input

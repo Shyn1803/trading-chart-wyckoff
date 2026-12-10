@@ -23,6 +23,7 @@ import { manualPositionLevels } from "./positionLevels";
 import { chartTargets, planEnded } from "../lib/planLifecycle";
 import { chartTheme, overlayPalette, type ChartBackground } from "./theme";
 import type { Analysis, Candle, Layers, Plan, SymbolCode } from "../lib/types";
+import { isGoldStrategy } from "../lib/types";
 import { price } from "../lib/format";
 
 export interface ChartHandle {
@@ -478,7 +479,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       if (props.plan && props.layers.plans && !ended) {
         const p = props.plan;
         const palette = overlayPalette(props.theme);
-        const compact = p.strategy === "gold-retest";
+        const compact = isGoldStrategy(p.strategy);
         const stateLabel = p.manual ? "SIM" : p.eligible ? "REF" : "W";
         const levels = [
           {

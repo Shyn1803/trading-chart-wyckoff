@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { Context, Plan, Snapshot, WyckoffEvent } from "../lib/types";
+import { isGoldStrategy } from "../lib/types";
 import { PlanLifecycle } from "./PlanLifecycle";
 import { chartTargets, lifecycle } from "../lib/planLifecycle";
 import {
@@ -55,8 +56,8 @@ export function AnalysisPanel({
   const plans = snapshot?.analysis.plans ?? [];
   const risk = plan ? Math.abs(plan.entry - plan.stop) : 0;
   const budget = (capital * riskPercent) / 100;
-  const focused = plan?.strategy === "gold-retest";
-  const goldAnalysis = snapshot?.strategy === "gold-retest" || focused;
+  const focused = isGoldStrategy(plan?.strategy);
+  const goldAnalysis = isGoldStrategy(snapshot?.strategy) || focused;
   const riskPerOunce = risk + (plan?.round_trip_cost_usd_per_oz ?? 0);
   const ounces = focused && plan && risk > 0
     ? Math.floor(Math.min(budget / riskPerOunce, (capital * .30 * 100) / plan.entry) + 1e-12)
@@ -82,7 +83,7 @@ export function AnalysisPanel({
     <aside className="analysis-panel" aria-label="Phân tích Wyckoff">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">WYCKOFF ENGINE</span>
+          <span className="eyebrow">{snapshot?.strategy === "gold-entry" ? "GOLD ENTRY THỬ NGHIỆM" : "WYCKOFF ENGINE"}</span>
           <h2>Góc nhìn thị trường</h2>
         </div>
         <span

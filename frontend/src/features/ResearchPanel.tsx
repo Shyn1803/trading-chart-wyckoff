@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FlaskConical, LoaderCircle, Play } from "lucide-react";
 import { api } from "../lib/api";
 import type { BacktestReport, Strategy, SymbolCode } from "../lib/types";
+import { isGoldStrategy } from "../lib/types";
 import { date, price } from "../lib/format";
 import { ResearchValidation } from "./ResearchValidation";
 import { AlgorithmValidation } from "./AlgorithmValidation";
@@ -63,11 +64,11 @@ export function ResearchPanel({
           <FlaskConical size={16} />
           <b>Strategy Lab</b>
           <span className="muted small">
-            Cùng engine với chart · TP/SL + thoát cấu trúc · một vị thế
+            {strategy === "gold-entry" ? "Gold Entry thử nghiệm · " : ""}TP/SL + thoát cấu trúc · một vị thế
           </span>
         </div>
         <div>
-          {strategy === "confirmed-retest" || strategy === "gold-retest" ? (
+          {strategy === "confirmed-retest" || isGoldStrategy(strategy) ? (
             <span className="muted small">Spread tham chiếu $0,26/oz khứ hồi</span>
           ) : <>
           <label>

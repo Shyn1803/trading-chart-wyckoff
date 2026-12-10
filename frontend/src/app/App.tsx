@@ -42,6 +42,8 @@ import { chartTargets } from "../lib/planLifecycle";
 import { api, readStorage, writeStorage } from "../lib/api";
 import { date } from "../lib/format";
 import {
+  GOLD_ENTRY_TIMEFRAMES,
+  isGoldStrategy,
   TIMEFRAMES,
   type Analysis,
   type Context,
@@ -55,7 +57,8 @@ export default function App() {
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
   const { symbol, timeframe, theme, split, panel, layers } = prefs;
   const gold = symbol === "XAUUSD";
-  const strategy = gold ? "gold-retest" : "legacy";
+  const goldEntry = gold && prefs.goldEntryPreview && GOLD_ENTRY_TIMEFRAMES.includes(timeframe);
+  const strategy = goldEntry ? "gold-entry" : gold ? "gold-retest" : "legacy";
   const strategyQuery = strategy === "legacy" ? "" : `&strategy=${strategy}`;
   const setPref = <K extends keyof Preferences>(
     key: K,
@@ -395,7 +398,7 @@ export default function App() {
     const reward = (next.targets[0] - next.entry) * sign;
     const risk = Math.abs(next.entry - next.stop);
     next.rr = reward / risk;
-    if (next.strategy === "gold-retest") {
+    if (isGoldStrategy(next.strategy)) {
       const spread = next.round_trip_cost_usd_per_oz ?? 0;
       next.net_rr = (reward - spread) / (risk + spread);
     }

@@ -1,8 +1,9 @@
 import type { Plan } from "./types";
+import { isGoldStrategy } from "./types";
 
 export type Tone = "profit" | "loss" | "entry" | "warning" | "neutral";
 export function chartTargets(plan: Plan): number[] {
-  return plan.strategy === "gold-retest" ? plan.targets.slice(0, 1) : plan.targets;
+  return isGoldStrategy(plan.strategy) ? plan.targets.slice(0, 1) : plan.targets;
 }
 
 export function planEnded(p: Plan, lastTime: number): boolean {
@@ -46,7 +47,7 @@ export function lifecycle(p: Plan) {
       ...empty,
       title: "Chỉ theo dõi",
       action:
-        p.strategy === "retest-v2" || p.strategy === "confirmed-retest" || p.strategy === "gold-retest"
+        p.strategy === "retest-v2" || p.strategy === "confirmed-retest" || isGoldStrategy(p.strategy)
           ? p.reason
           : "Chưa có tín hiệu vào lệnh. Điều kiện R:R, điểm số hoặc khoảng SL chưa đạt.",
     };

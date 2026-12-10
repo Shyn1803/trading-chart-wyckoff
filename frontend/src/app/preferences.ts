@@ -8,6 +8,7 @@ export interface Preferences {
   theme: "dark" | "light";
   chartBackground: ChartBackground;
   priceCountdown: boolean;
+  goldEntryPreview: boolean;
   split: boolean;
   panel: boolean;
   capital: number;
@@ -21,6 +22,7 @@ const defaults: Preferences = {
   theme: "dark",
   chartBackground: "default",
   priceCountdown: true,
+  goldEntryPreview: false,
   split: false,
   panel: true,
   capital: 1000,
@@ -44,7 +46,7 @@ export function loadPreferences(): Preferences {
   if (raw.theme === "dark" || raw.theme === "light") result.theme = raw.theme;
   if (isChartBackground(raw.chartBackground))
     result.chartBackground = raw.chartBackground;
-  for (const key of ["split", "panel", "priceCountdown"] as const)
+  for (const key of ["split", "panel", "priceCountdown", "goldEntryPreview"] as const)
     if (typeof raw[key] === "boolean") result[key] = raw[key];
   for (const [key, min, max] of [
     ["capital", 1, 1e9],

@@ -1,0 +1,1007 @@
+{
+  "symbol": "XAUUSD",
+  "source": "deriv",
+  "freeze_exclusive": "2026-12-09T00:00:00+07:00",
+  "split": "last 30% of available calendar time per timeframe; first 7 days warm-up",
+  "frames": {
+    "1m": {
+      "capture": {
+        "file": "gold-entry-deriv-1m.json",
+        "sha256": "061253a99935a44b5b93aabc34532fb6a78879731326d0c81ef9574f03fefdb1",
+        "dropped": 26,
+        "first": "2026-10-27T16:36:00+07:00",
+        "last": "2026-12-10T00:39:00+07:00"
+      },
+      "profile": {
+        "context": "5m",
+        "contact_atr": 0.2,
+        "room_rr": 0.85
+      },
+      "candles": 40633,
+      "from": "2026-11-03T16:36:00+07:00",
+      "split": "2026-11-27T16:36:00+07:00",
+      "candidates": {
+        "baseline": {
+          "earlier": {
+            "trades": 240,
+            "wins": 54,
+            "win_rate": 22.5,
+            "net_r": -31.18,
+            "expectancy": -0.13,
+            "max_drawdown_r": 59.74,
+            "profit_factor": 0.85,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 320,
+            "first_5_bars": {
+              "n": 239,
+              "median_mfe_r": 0.58,
+              "median_mae_r": 0.669
+            }
+          },
+          "holdout": {
+            "trades": 98,
+            "wins": 20,
+            "win_rate": 20.4,
+            "net_r": -27.39,
+            "expectancy": -0.279,
+            "max_drawdown_r": 34.46,
+            "profit_factor": 0.69,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 133,
+            "first_5_bars": {
+              "n": 98,
+              "median_mfe_r": 0.808,
+              "median_mae_r": 0.527
+            }
+          },
+          "holdout_spread_050": {
+            "trades": 69,
+            "wins": 13,
+            "win_rate": 18.8,
+            "net_r": -21.36,
+            "expectancy": -0.31,
+            "max_drawdown_r": 34.36,
+            "profit_factor": 0.67,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 94,
+            "first_5_bars": {
+              "n": 69,
+              "median_mfe_r": 0.52,
+              "median_mae_r": 0.533
+            }
+          }
+        },
+        "structure": {
+          "earlier": {
+            "trades": 58,
+            "wins": 14,
+            "win_rate": 24.1,
+            "net_r": -19.85,
+            "expectancy": -0.342,
+            "max_drawdown_r": 25.36,
+            "profit_factor": 0.6,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 67,
+            "first_5_bars": {
+              "n": 58,
+              "median_mfe_r": 0.609,
+              "median_mae_r": 0.613
+            }
+          },
+          "holdout": {
+            "trades": 26,
+            "wins": 6,
+            "win_rate": 23.1,
+            "net_r": -4.53,
+            "expectancy": -0.174,
+            "max_drawdown_r": 7.5,
+            "profit_factor": 0.79,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 26,
+            "first_5_bars": {
+              "n": 26,
+              "median_mfe_r": 0.557,
+              "median_mae_r": 0.58
+            }
+          }
+        },
+        "structure_reaction": {
+          "earlier": {
+            "trades": 30,
+            "wins": 7,
+            "win_rate": 23.3,
+            "net_r": -16.98,
+            "expectancy": -0.566,
+            "max_drawdown_r": 18.61,
+            "profit_factor": 0.34,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 33,
+            "first_5_bars": {
+              "n": 30,
+              "median_mfe_r": 0.529,
+              "median_mae_r": 0.613
+            }
+          },
+          "holdout": {
+            "trades": 8,
+            "wins": 3,
+            "win_rate": 37.5,
+            "net_r": 3.81,
+            "expectancy": 0.477,
+            "max_drawdown_r": 3.29,
+            "profit_factor": 1.7,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 8,
+            "first_5_bars": {
+              "n": 8,
+              "median_mfe_r": 0.809,
+              "median_mae_r": 0.252
+            }
+          }
+        },
+        "structure_reaction_context": {
+          "earlier": {
+            "trades": 29,
+            "wins": 7,
+            "win_rate": 24.1,
+            "net_r": -15.85,
+            "expectancy": -0.547,
+            "max_drawdown_r": 17.48,
+            "profit_factor": 0.35,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 32,
+            "first_5_bars": {
+              "n": 29,
+              "median_mfe_r": 0.522,
+              "median_mae_r": 0.616
+            }
+          },
+          "holdout": {
+            "trades": 8,
+            "wins": 3,
+            "win_rate": 37.5,
+            "net_r": 3.81,
+            "expectancy": 0.477,
+            "max_drawdown_r": 3.29,
+            "profit_factor": 1.7,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 8,
+            "first_5_bars": {
+              "n": 8,
+              "median_mfe_r": 0.809,
+              "median_mae_r": 0.252
+            }
+          }
+        },
+        "all": {
+          "earlier": {
+            "trades": 13,
+            "wins": 5,
+            "win_rate": 38.5,
+            "net_r": -5.22,
+            "expectancy": -0.401,
+            "max_drawdown_r": 5.8,
+            "profit_factor": 0.42,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 14,
+            "first_5_bars": {
+              "n": 13,
+              "median_mfe_r": 0.74,
+              "median_mae_r": 0.328
+            }
+          },
+          "holdout": {
+            "trades": 3,
+            "wins": 2,
+            "win_rate": 66.7,
+            "net_r": 5.19,
+            "expectancy": 1.731,
+            "max_drawdown_r": 1.06,
+            "profit_factor": 5.88,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 3,
+            "first_5_bars": {
+              "n": 3,
+              "median_mfe_r": 0.863,
+              "median_mae_r": 0.177
+            }
+          },
+          "holdout_spread_050": {
+            "trades": 3,
+            "wins": 2,
+            "win_rate": 66.7,
+            "net_r": 5.04,
+            "expectancy": 1.681,
+            "max_drawdown_r": 1.12,
+            "profit_factor": 5.5,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 3,
+            "first_5_bars": {
+              "n": 3,
+              "median_mfe_r": 0.863,
+              "median_mae_r": 0.177
+            }
+          }
+        }
+      },
+      "reviewed_after_freeze": [
+        {
+          "requested_entry": "2026-12-09T22:42:00+07:00",
+          "old_fill": {
+            "outcome": "sl",
+            "r": -1.058,
+            "entry_time": 1796830920,
+            "exit_time": 1796831040,
+            "entry_price": 3788.66,
+            "exit_price": 3793.139142857143,
+            "execution_model": "reference-fill/1.1.0"
+          },
+          "old_tp": 3771.35,
+          "old_sl": 3793.139142857143,
+          "new_gate_failures": [
+            "entry_acceptance",
+            "entry_contact"
+          ],
+          "evidence": [
+            "Kiểm tra lại cấu trúc sau SOW",
+            "Giữ được mức vô hiệu của sự kiện trước",
+            "Thiếu volume phù hợp: chỉ xác nhận cấu trúc giá",
+            "Retest SOW → LPSY, parent=deriv:XAUUSD:1m:SOW:bearish:1796830740",
+            "EMA20=3796.0905, EMA50=3797.1489; slope5=-1.4858",
+            "SL theo cực trị retest/parent +0.2ATR; TP theo biên range hoặc measured move",
+            "Khung 5m: trung tính",
+            "Hỗ trợ cũ, kiểm tra vai trò kháng cự 3791.79; cực trị retest 3790.53.",
+            "Nến phản ứng: đóng ở 100% biên độ theo hướng lệnh; có râu từ chối, có phá cực trị nến trước.",
+            "Không có swing cản đã xác nhận trong 48 nến gần nhất.",
+            "Sau phá biên: 1 nến trung gian đóng ngoài vùng (cần ít nhất 2).",
+            "Spread khứ hồi $0.26/oz. R:R tối thiểu 2."
+          ]
+        },
+        {
+          "requested_entry": "2026-12-10T00:13:00+07:00",
+          "old_fill": {
+            "outcome": "sl",
+            "r": -1.1031,
+            "entry_time": 1796836380,
+            "exit_time": 1796836860,
+            "entry_price": 3782.49,
+            "exit_price": 3785.0119999999997,
+            "execution_model": "reference-fill/1.1.0"
+          },
+          "old_tp": 3776.28,
+          "old_sl": 3785.0119999999997,
+          "new_gate_failures": [
+            "entry_acceptance",
+            "entry_reaction",
+            "entry_room"
+          ],
+          "evidence": [
+            "Kiểm tra lại cấu trúc sau SOW",
+            "Giữ được mức vô hiệu của sự kiện trước",
+            "Thiếu volume phù hợp: chỉ xác nhận cấu trúc giá",
+            "Retest SOW → LPSY, parent=deriv:XAUUSD:1m:SOW:bearish:1796836140",
+            "EMA20=3786.0873, EMA50=3787.3952; slope5=-0.9573",
+            "SL theo cực trị retest/parent +0.2ATR; TP theo biên range hoặc measured move",
+            "Khung 5m: trung tính",
+            "Hỗ trợ cũ, kiểm tra vai trò kháng cự 3783.55; cực trị retest 3783.72.",
+            "Nến phản ứng: đóng ở 73% biên độ theo hướng lệnh; thiếu râu từ chối, thiếu phá cực trị nến trước.",
+            "Cản gần nhất 3781.77: còn 0.17R sau chi phí (cần 0.85R).",
+            "Sau phá biên: 1 nến trung gian đóng ngoài vùng (cần ít nhất 2).",
+            "Spread khứ hồi $0.26/oz. R:R tối thiểu 2."
+          ]
+        }
+      ]
+    },
+    "5m": {
+      "capture": {
+        "file": "gold-entry-deriv-5m.json",
+        "sha256": "ac227d9ba14a3adce7d835f3a33a85f0a8413ad7d7f6c4d79e5427e9fecb67b7",
+        "dropped": 22,
+        "first": "2026-08-18T16:35:00+07:00",
+        "last": "2026-12-10T00:35:00+07:00"
+      },
+      "profile": {
+        "context": "15m",
+        "contact_atr": 0.25,
+        "room_rr": 0.75
+      },
+      "candles": 21640,
+      "from": "2026-08-25T16:35:00+07:00",
+      "split": "2026-11-06T16:35:00+07:00",
+      "candidates": {
+        "baseline": {
+          "earlier": {
+            "trades": 148,
+            "wins": 34,
+            "win_rate": 23.0,
+            "net_r": 2.14,
+            "expectancy": 0.014,
+            "max_drawdown_r": 34.98,
+            "profit_factor": 1.02,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 213,
+            "first_5_bars": {
+              "n": 147,
+              "median_mfe_r": 0.631,
+              "median_mae_r": 0.645
+            }
+          },
+          "holdout": {
+            "trades": 59,
+            "wins": 17,
+            "win_rate": 28.8,
+            "net_r": -1.98,
+            "expectancy": -0.034,
+            "max_drawdown_r": 15.52,
+            "profit_factor": 0.96,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 86,
+            "first_5_bars": {
+              "n": 59,
+              "median_mfe_r": 0.678,
+              "median_mae_r": 0.489
+            }
+          },
+          "holdout_spread_050": {
+            "trades": 56,
+            "wins": 16,
+            "win_rate": 28.6,
+            "net_r": -4.28,
+            "expectancy": -0.076,
+            "max_drawdown_r": 15.51,
+            "profit_factor": 0.9,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 84,
+            "first_5_bars": {
+              "n": 56,
+              "median_mfe_r": 0.683,
+              "median_mae_r": 0.482
+            }
+          }
+        },
+        "structure": {
+          "earlier": {
+            "trades": 47,
+            "wins": 12,
+            "win_rate": 25.5,
+            "net_r": 9.59,
+            "expectancy": 0.204,
+            "max_drawdown_r": 13.64,
+            "profit_factor": 1.26,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 50,
+            "first_5_bars": {
+              "n": 46,
+              "median_mfe_r": 0.728,
+              "median_mae_r": 0.695
+            }
+          },
+          "holdout": {
+            "trades": 22,
+            "wins": 8,
+            "win_rate": 36.4,
+            "net_r": 7.74,
+            "expectancy": 0.352,
+            "max_drawdown_r": 5.25,
+            "profit_factor": 1.55,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 23,
+            "first_5_bars": {
+              "n": 21,
+              "median_mfe_r": 0.755,
+              "median_mae_r": 0.335
+            }
+          }
+        },
+        "structure_reaction": {
+          "earlier": {
+            "trades": 12,
+            "wins": 4,
+            "win_rate": 33.3,
+            "net_r": 5.47,
+            "expectancy": 0.456,
+            "max_drawdown_r": 3.19,
+            "profit_factor": 1.65,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 13,
+            "first_5_bars": {
+              "n": 11,
+              "median_mfe_r": 0.445,
+              "median_mae_r": 0.648
+            }
+          },
+          "holdout": {
+            "trades": 10,
+            "wins": 2,
+            "win_rate": 20.0,
+            "net_r": -6.92,
+            "expectancy": -0.692,
+            "max_drawdown_r": 6.92,
+            "profit_factor": 0.18,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 10,
+            "first_5_bars": {
+              "n": 9,
+              "median_mfe_r": 0.415,
+              "median_mae_r": 0.335
+            }
+          }
+        },
+        "structure_reaction_context": {
+          "earlier": {
+            "trades": 12,
+            "wins": 4,
+            "win_rate": 33.3,
+            "net_r": 5.47,
+            "expectancy": 0.456,
+            "max_drawdown_r": 3.19,
+            "profit_factor": 1.65,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 13,
+            "first_5_bars": {
+              "n": 11,
+              "median_mfe_r": 0.445,
+              "median_mae_r": 0.648
+            }
+          },
+          "holdout": {
+            "trades": 10,
+            "wins": 2,
+            "win_rate": 20.0,
+            "net_r": -6.92,
+            "expectancy": -0.692,
+            "max_drawdown_r": 6.92,
+            "profit_factor": 0.18,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 10,
+            "first_5_bars": {
+              "n": 9,
+              "median_mfe_r": 0.415,
+              "median_mae_r": 0.335
+            }
+          }
+        },
+        "all": {
+          "earlier": {
+            "trades": 6,
+            "wins": 1,
+            "win_rate": 16.7,
+            "net_r": 0.22,
+            "expectancy": 0.036,
+            "max_drawdown_r": 3.16,
+            "profit_factor": 1.04,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 6,
+            "first_5_bars": {
+              "n": 5,
+              "median_mfe_r": 0.129,
+              "median_mae_r": 0.797
+            }
+          },
+          "holdout": {
+            "trades": 3,
+            "wins": 1,
+            "win_rate": 33.3,
+            "net_r": -1.25,
+            "expectancy": -0.418,
+            "max_drawdown_r": 2.1,
+            "profit_factor": 0.4,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 3,
+            "first_5_bars": {
+              "n": 3,
+              "median_mfe_r": 0.784,
+              "median_mae_r": 0.0
+            }
+          },
+          "holdout_spread_050": {
+            "trades": 3,
+            "wins": 1,
+            "win_rate": 33.3,
+            "net_r": -1.37,
+            "expectancy": -0.456,
+            "max_drawdown_r": 2.2,
+            "profit_factor": 0.38,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 3,
+            "first_5_bars": {
+              "n": 3,
+              "median_mfe_r": 0.784,
+              "median_mae_r": 0.0
+            }
+          }
+        }
+      }
+    },
+    "15m": {
+      "capture": {
+        "file": "XAUUSD-deriv-2026-ytd-1796823900.json",
+        "sha256": "4c0a65fff12c9c7f88bba8400b99b95c3a5c048556b166993079ab04c866bcff",
+        "dropped": 0,
+        "first": "2025-12-16T18:00:00+07:00",
+        "last": "2026-12-09T20:30:00+07:00"
+      },
+      "profile": {
+        "context": "1h",
+        "contact_atr": 0.25,
+        "room_rr": 0.65
+      },
+      "candles": 22636,
+      "from": "2026-01-01T00:00:00+07:00",
+      "split": "2026-08-28T00:00:00+07:00",
+      "candidates": {
+        "baseline": {
+          "earlier": {
+            "trades": 166,
+            "wins": 43,
+            "win_rate": 25.9,
+            "net_r": 10.06,
+            "expectancy": 0.061,
+            "max_drawdown_r": 16.59,
+            "profit_factor": 1.08,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 225,
+            "first_5_bars": {
+              "n": 160,
+              "median_mfe_r": 0.628,
+              "median_mae_r": 0.636
+            }
+          },
+          "holdout": {
+            "trades": 72,
+            "wins": 19,
+            "win_rate": 26.4,
+            "net_r": 11.74,
+            "expectancy": 0.163,
+            "max_drawdown_r": 11.52,
+            "profit_factor": 1.21,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 108,
+            "first_5_bars": {
+              "n": 67,
+              "median_mfe_r": 0.534,
+              "median_mae_r": 0.751
+            }
+          },
+          "holdout_spread_050": {
+            "trades": 72,
+            "wins": 19,
+            "win_rate": 26.4,
+            "net_r": 10.06,
+            "expectancy": 0.14,
+            "max_drawdown_r": 12.37,
+            "profit_factor": 1.18,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 107,
+            "first_5_bars": {
+              "n": 67,
+              "median_mfe_r": 0.534,
+              "median_mae_r": 0.751
+            }
+          }
+        },
+        "structure": {
+          "earlier": {
+            "trades": 51,
+            "wins": 10,
+            "win_rate": 19.6,
+            "net_r": -10.3,
+            "expectancy": -0.202,
+            "max_drawdown_r": 20.7,
+            "profit_factor": 0.77,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 53,
+            "first_5_bars": {
+              "n": 46,
+              "median_mfe_r": 0.622,
+              "median_mae_r": 0.53
+            }
+          },
+          "holdout": {
+            "trades": 23,
+            "wins": 7,
+            "win_rate": 30.4,
+            "net_r": 19.15,
+            "expectancy": 0.832,
+            "max_drawdown_r": 9.24,
+            "profit_factor": 2.16,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 26,
+            "first_5_bars": {
+              "n": 20,
+              "median_mfe_r": 0.884,
+              "median_mae_r": 0.557
+            }
+          }
+        },
+        "structure_reaction": {
+          "earlier": {
+            "trades": 20,
+            "wins": 3,
+            "win_rate": 15.0,
+            "net_r": -8.09,
+            "expectancy": -0.405,
+            "max_drawdown_r": 10.82,
+            "profit_factor": 0.52,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 20,
+            "first_5_bars": {
+              "n": 19,
+              "median_mfe_r": 0.343,
+              "median_mae_r": 0.915
+            }
+          },
+          "holdout": {
+            "trades": 8,
+            "wins": 2,
+            "win_rate": 25.0,
+            "net_r": -1.66,
+            "expectancy": -0.208,
+            "max_drawdown_r": 4.11,
+            "profit_factor": 0.73,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 8,
+            "first_5_bars": {
+              "n": 7,
+              "median_mfe_r": 0.944,
+              "median_mae_r": 0.971
+            }
+          }
+        },
+        "structure_reaction_context": {
+          "earlier": {
+            "trades": 20,
+            "wins": 3,
+            "win_rate": 15.0,
+            "net_r": -8.09,
+            "expectancy": -0.405,
+            "max_drawdown_r": 10.82,
+            "profit_factor": 0.52,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 20,
+            "first_5_bars": {
+              "n": 19,
+              "median_mfe_r": 0.343,
+              "median_mae_r": 0.915
+            }
+          },
+          "holdout": {
+            "trades": 8,
+            "wins": 2,
+            "win_rate": 25.0,
+            "net_r": -1.66,
+            "expectancy": -0.208,
+            "max_drawdown_r": 4.11,
+            "profit_factor": 0.73,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 8,
+            "first_5_bars": {
+              "n": 7,
+              "median_mfe_r": 0.944,
+              "median_mae_r": 0.971
+            }
+          }
+        },
+        "all": {
+          "earlier": {
+            "trades": 11,
+            "wins": 2,
+            "win_rate": 18.2,
+            "net_r": -2.18,
+            "expectancy": -0.198,
+            "max_drawdown_r": 5.67,
+            "profit_factor": 0.75,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 11,
+            "first_5_bars": {
+              "n": 11,
+              "median_mfe_r": 0.326,
+              "median_mae_r": 0.804
+            }
+          },
+          "holdout": {
+            "trades": 4,
+            "wins": 2,
+            "win_rate": 50.0,
+            "net_r": 2.42,
+            "expectancy": 0.604,
+            "max_drawdown_r": 1.05,
+            "profit_factor": 2.16,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 4,
+            "first_5_bars": {
+              "n": 4,
+              "median_mfe_r": 1.524,
+              "median_mae_r": 0.528
+            }
+          },
+          "holdout_spread_050": {
+            "trades": 3,
+            "wins": 1,
+            "win_rate": 33.3,
+            "net_r": 0.02,
+            "expectancy": 0.008,
+            "max_drawdown_r": 2.15,
+            "profit_factor": 1.01,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 3,
+            "first_5_bars": {
+              "n": 3,
+              "median_mfe_r": 1.723,
+              "median_mae_r": 0.971
+            }
+          }
+        }
+      }
+    },
+    "1h": {
+      "capture": {
+        "file": "gold-entry-deriv-1h.json",
+        "sha256": "ecc0a2a45c0315ec703a70cd1f8d4c791175391f726d24f6617c16a795bcf133",
+        "dropped": 5,
+        "first": "2026-02-23T07:00:00+07:00",
+        "last": "2026-12-09T23:00:00+07:00"
+      },
+      "profile": {
+        "context": "4h",
+        "contact_atr": 0.3,
+        "room_rr": 0.65
+      },
+      "candles": 4629,
+      "from": "2026-03-02T07:00:00+07:00",
+      "split": "2026-09-15T07:00:00+07:00",
+      "candidates": {
+        "baseline": {
+          "earlier": {
+            "trades": 29,
+            "wins": 6,
+            "win_rate": 20.7,
+            "net_r": 1.38,
+            "expectancy": 0.048,
+            "max_drawdown_r": 7.1,
+            "profit_factor": 1.06,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 37,
+            "first_5_bars": {
+              "n": 21,
+              "median_mfe_r": 0.324,
+              "median_mae_r": 0.792
+            }
+          },
+          "holdout": {
+            "trades": 9,
+            "wins": 2,
+            "win_rate": 22.2,
+            "net_r": 4.97,
+            "expectancy": 0.552,
+            "max_drawdown_r": 5.07,
+            "profit_factor": 1.6,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 14,
+            "first_5_bars": {
+              "n": 7,
+              "median_mfe_r": 0.537,
+              "median_mae_r": 0.85
+            }
+          },
+          "holdout_spread_050": {
+            "trades": 9,
+            "wins": 2,
+            "win_rate": 22.2,
+            "net_r": 4.86,
+            "expectancy": 0.54,
+            "max_drawdown_r": 5.14,
+            "profit_factor": 1.58,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 14,
+            "first_5_bars": {
+              "n": 7,
+              "median_mfe_r": 0.537,
+              "median_mae_r": 0.85
+            }
+          }
+        },
+        "structure": {
+          "earlier": {
+            "trades": 5,
+            "wins": 2,
+            "win_rate": 40.0,
+            "net_r": 4.13,
+            "expectancy": 0.827,
+            "max_drawdown_r": 3.03,
+            "profit_factor": 2.36,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 5,
+            "first_5_bars": {
+              "n": 2,
+              "median_mfe_r": 0.547,
+              "median_mae_r": 0.597
+            }
+          },
+          "holdout": {
+            "trades": 3,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -3.03,
+            "expectancy": -1.01,
+            "max_drawdown_r": 3.03,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 3,
+            "first_5_bars": {
+              "n": 3,
+              "median_mfe_r": 0.079,
+              "median_mae_r": 0.953
+            }
+          }
+        },
+        "structure_reaction": {
+          "earlier": {
+            "trades": 2,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.02,
+            "expectancy": -1.01,
+            "max_drawdown_r": 2.02,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 2,
+            "first_5_bars": {
+              "n": 1,
+              "median_mfe_r": 0.668,
+              "median_mae_r": 0.678
+            }
+          },
+          "holdout": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 0,
+            "first_5_bars": {
+              "n": 0,
+              "median_mfe_r": null,
+              "median_mae_r": null
+            }
+          }
+        },
+        "structure_reaction_context": {
+          "earlier": {
+            "trades": 2,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -2.02,
+            "expectancy": -1.01,
+            "max_drawdown_r": 2.02,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 2,
+            "first_5_bars": {
+              "n": 1,
+              "median_mfe_r": 0.668,
+              "median_mae_r": 0.678
+            }
+          },
+          "holdout": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 0,
+            "first_5_bars": {
+              "n": 0,
+              "median_mfe_r": null,
+              "median_mae_r": null
+            }
+          }
+        },
+        "all": {
+          "earlier": {
+            "trades": 1,
+            "wins": 0,
+            "win_rate": 0.0,
+            "net_r": -1.01,
+            "expectancy": -1.01,
+            "max_drawdown_r": 1.01,
+            "profit_factor": 0.0,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 1,
+            "first_5_bars": {
+              "n": 1,
+              "median_mfe_r": 0.668,
+              "median_mae_r": 0.678
+            }
+          },
+          "holdout": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 0,
+            "first_5_bars": {
+              "n": 0,
+              "median_mfe_r": null,
+              "median_mae_r": null
+            }
+          },
+          "holdout_spread_050": {
+            "trades": 0,
+            "wins": 0,
+            "win_rate": 0,
+            "net_r": 0,
+            "expectancy": 0,
+            "max_drawdown_r": 0,
+            "profit_factor": null,
+            "ambiguous": 0,
+            "ambiguous_entry": 0,
+            "eligible": 0,
+            "first_5_bars": {
+              "n": 0,
+              "median_mfe_r": null,
+              "median_mae_r": null
+            }
+          }
+        }
+      }
+    }
+  }
+}

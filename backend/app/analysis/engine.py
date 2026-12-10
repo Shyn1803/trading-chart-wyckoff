@@ -27,19 +27,22 @@ def analyze(
     source: str,
     full_history: bool = False,
     strategy: str = "legacy",
+    *,
+    include_legacy_plans: bool = True,
 ) -> dict:
     if strategy=="retest-v2":
         from app.analysis.v2 import analyze_retest
         return analyze_retest(bars,symbol,timeframe,source,full_history)
-    if strategy in ("confirmed-retest", "gold-retest"):
+    if strategy in ("confirmed-retest", "gold-retest", "gold-entry"):
         from app.analysis.confirmed_retest import analyze_confirmed_retest
         return analyze_confirmed_retest(bars, symbol, timeframe, source, full_history,
-                                        focused=strategy == "gold-retest")
+                                        focused=strategy != "confirmed-retest", entry_preview=strategy == "gold-entry")
     if strategy!="legacy":raise ValueError("Unsupported strategy")
     bars = [b for b in bars if b.closed]
     seconds = INTERVALS[timeframe]
     events, plans, ranges, swings = [], [], [], []
     recent: dict[str, tuple[int, dict]] = {}
+    linked_events: set[tuple[str, str]] = set()
     volume_available = (
         bool(bars)
         and sum(b.volume is not None for b in bars[-40:]) >= min(40, len(bars)) * 0.9
@@ -231,9 +234,7 @@ def analyze(
                     and b.close < b.open
                     and b.high < e["extreme"]
                 )
-            if match and not any(
-                x["kind"] == kind and x.get("parent_id") == e["id"] for x in events
-            ):
+            if match and (kind, e["id"]) not in linked_events:
                 found.append(
                     (
                         kind,
@@ -289,8 +290,10 @@ def analyze(
                 "version": VERSION,
             }
             events.append(e)
+            if parent is not None:
+                linked_events.add((kind, parent))
             recent[kind] = (i, e)
-            if kind in ("Spring", "UT", "UTAD", "Test", "SOS", "SOW", "LPS", "LPSY"):
+            if include_legacy_plans and kind in ("Spring", "UT", "UTAD", "Test", "SOS", "SOW", "LPS", "LPSY"):
                 bullish = direction == "bullish"
                 entry = b.close
                 stop = (

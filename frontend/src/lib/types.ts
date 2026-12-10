@@ -1,5 +1,9 @@
 export type SymbolCode = "BTCUSDT" | "XAUUSD";
-export type Strategy = "legacy" | "retest-v2" | "confirmed-retest" | "gold-retest";
+export type Strategy = "legacy" | "retest-v2" | "confirmed-retest" | "gold-retest" | "gold-entry";
+export const GOLD_ENTRY_TIMEFRAMES: readonly string[] = ["1m", "5m", "15m", "1h", "4h"];
+export function isGoldStrategy(strategy?: Strategy) {
+  return strategy === "gold-retest" || strategy === "gold-entry";
+}
 export type Bias = "bullish" | "bearish" | "neutral";
 export interface Candle {
   time: number;

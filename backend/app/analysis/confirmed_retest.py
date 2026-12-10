@@ -4,6 +4,7 @@ from app.analysis.backtest import SIMULATOR_VERSION, STOP_ENTRY_VERSION, simulat
 from app.analysis.engine import analyze, atr_at
 from app.analysis.exits import build_exit_signals
 from app.analysis.v2 import build_retest_plans
+from app.analysis.gold_entry import GoldEntryChecks, LABELS, PROFILES, STRATEGY as ENTRY_STRATEGY, VERSION as ENTRY_VERSION
 from app.models import INTERVALS
 
 STRATEGY = "confirmed-retest"
@@ -32,10 +33,11 @@ def confirmation(bars, parent_index, retest_index, edge, direction, breakout_atr
 
 
 def prepare_plans(bars, events, symbol, timeframe, source, *, minimum_rr, cost=ROUND_TRIP_SPREAD,
-                  acceptance=True, trigger=True):
+                  acceptance=True, trigger=True, entry_filters=None):
     """Hold V2 SL, TP and exit rules fixed while varying only entry and cost gates."""
     index = {b.time: i for i, b in enumerate(bars)}
     by_id = {event["id"]: event for event in events}
+    entry_checks = GoldEntryChecks(bars, timeframe) if entry_filters is not None else None
     for original in build_retest_plans(bars, events, symbol, timeframe, source):
         retest_event = by_id[original["event_id"]]
         i = index[original["time"]]
@@ -81,6 +83,17 @@ def prepare_plans(bars, events, symbol, timeframe, source, *, minimum_rr, cost=R
         labels = {"trend": "xu hướng EMA", "score": "điểm tín hiệu", "geometry": "vị trí Entry/SL/TP",
                   "breakout_acceptance": "giữ vùng sau breakout", "trigger_candle": "nến kích hoạt",
                   "net_rr": "R:R sau spread", "cost_risk": "spread trên rủi ro", "stop_atr": "độ rộng SL"}
+        room_guard = {}
+        if entry_checks is not None:
+            parent = by_id[retest_event["parent_id"]]
+            entry_failures, entry_evidence, obstacle = entry_checks.apply(
+                original | {"round_trip_cost_usd_per_oz": cost}, parent, index[parent["time"]], i
+            )
+            failures.extend(failure for failure in entry_failures if failure in entry_filters)
+            evidence.extend(entry_evidence)
+            labels.update(LABELS)
+            if "entry_room" in entry_filters and obstacle is not None:
+                room_guard = {"entry_room_target": obstacle, "min_entry_room_rr": entry_checks.profile.room_rr}
         yield original | dict(id=f"confirmed:{original['event_id']}", strategy=STRATEGY, version=VERSION,
                               entry=entry, entry_low=entry, entry_high=entry, entry_mode=mode,
                               volume_available=retest_event.get("volume_available"),
@@ -91,22 +104,23 @@ def prepare_plans(bars, events, symbol, timeframe, source, *, minimum_rr, cost=R
                               eligible=not failures, status="watching" if failures else "confirmed",
                               gate_failures=failures, evidence=evidence + [f"Spread khứ hồi ${cost:.2f}/oz. R:R tối thiểu {minimum_rr:g}."],
                               reason="Chưa đạt " + ", ".join(labels[f] for f in failures) if failures else
-                              "Chờ stop-entry qua cực trị nến xác nhận" if mode == "stop_trigger" else "Chờ open nến sau")
+                              "Chờ stop-entry qua cực trị nến xác nhận" if mode == "stop_trigger" else "Chờ open nến sau") | room_guard
 
 
-def analyze_confirmed_retest(bars, symbol, timeframe, source, full_history, *, focused=False):
+def analyze_confirmed_retest(bars, symbol, timeframe, source, full_history, *, focused=False, entry_preview=False):
     legacy = analyze(bars, symbol, timeframe, source, True)
     closed = [bar for bar in bars if bar.closed]
     events = legacy["events"]
-    strategy = GOLD_STRATEGY if focused else STRATEGY
-    version = GOLD_VERSION if focused else VERSION
-    supported = symbol == "XAUUSD" and timeframe in (INTERVALS if focused else MIN_RR)
+    strategy = ENTRY_STRATEGY if entry_preview else GOLD_STRATEGY if focused else STRATEGY
+    version = ENTRY_VERSION if entry_preview else GOLD_VERSION if focused else VERSION
+    supported = symbol == "XAUUSD" and timeframe in (PROFILES if entry_preview else INTERVALS if focused else MIN_RR)
     plans = list(prepare_plans(closed, events, symbol, timeframe, source,
                                minimum_rr=GOLD_MIN_RR if focused else MIN_RR[timeframe],
-                               acceptance=not focused, trigger=not focused)) if supported else []
+                               acceptance=not focused, trigger=not focused,
+                               entry_filters=LABELS if entry_preview else None)) if supported else []
     for plan in plans:
         if focused:
-            plan.update(id=f"gold-retest:{plan['event_id']}", strategy=strategy, version=version)
+            plan.update(id=f"{strategy}:{plan['event_id']}", strategy=strategy, version=version)
         if not plan["eligible"]:
             continue
         plan["exit_signals"] = build_exit_signals(plan, events, INTERVALS[timeframe])
@@ -122,10 +136,13 @@ def analyze_confirmed_retest(bars, symbol, timeframe, source, full_history, *, f
             plan.update(rr=round(abs(plan["targets"][0] - actual) / abs(actual - plan["stop"]), 3),
                         net_rr=round(ratio, 3), cost_risk=round(cost_risk, 3))
         if status == "cancelled":
-            plan["reason"] = "Giá đã vô hiệu kịch bản trước khi khớp hoặc không còn đạt R:R sau spread."
+            plan["reason"] = ("Giá mở cửa thu hẹp khoảng trống tới vùng cản."
+                              if outcome.get("cancel_reason") == "Reference fill fails first obstacle room" else
+                              "Giá đã vô hiệu kịch bản trước khi khớp hoặc không còn đạt R:R sau spread.")
     summary = legacy["summary"] | {"strategy": strategy, "trade_gate": "experimental"}
     if not supported:
-        summary["alternative"] = ("Chọn khung Gold được hỗ trợ để xem kế hoạch vào lệnh." if focused else
+        summary["alternative"] = ("Gold Entry thử nghiệm hỗ trợ 1m, 5m, 15m, 1h và 4h." if entry_preview else
+                                  "Chọn khung Gold được hỗ trợ để xem kế hoạch vào lệnh." if focused else
                                   "Bản xác nhận breakout chỉ có kịch bản cho Gold 15m và 30m.")
     return legacy | dict(version=version, execution_model=SIMULATOR_VERSION if focused else STOP_ENTRY_VERSION,
                          summary=summary,

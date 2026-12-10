@@ -5,6 +5,7 @@ import type {
   PrimitiveHit,
 } from "openalgo-charts";
 import type { Plan } from "../lib/types";
+import { isGoldStrategy } from "../lib/types";
 import { tradeMarkers, type TradeMarker } from "../lib/planLifecycle";
 import { overlayPalette } from "./theme";
 import { positionStyle } from "./positionStyle";
@@ -57,7 +58,7 @@ function drawTradePin(
 ) {
   const buy = marker.entry && marker.plan.direction === "BUY";
   const earlyExit = marker.label === "XL" || marker.label === "XS";
-  const name = earlyExit && marker.plan.strategy === "gold-retest" ? "TH" : marker.label;
+  const name = earlyExit && isGoldStrategy(marker.plan.strategy) ? "TH" : marker.label;
   const color = buy || marker.label === "TP1" ? positionStyle.target.badge
     : marker.entry || marker.label === "SL" ? positionStyle.stop.badge
     : "#805511";
@@ -161,7 +162,7 @@ export class TradeOverlay implements IPrimitive {
     ctx.rect(0, 0, rc.plotWidth, rc.plotHeight);
     ctx.clip();
     ctx.textBaseline = "middle";
-    const compact = (this.selected ?? this.plans[0])?.strategy === "gold-retest";
+    const compact = isGoldStrategy((this.selected ?? this.plans[0])?.strategy);
     if (!compact) {
       const [entry, exit] = markers.filter(
         (marker) => marker.plan.id === this.selected?.id && marker.price !== null,

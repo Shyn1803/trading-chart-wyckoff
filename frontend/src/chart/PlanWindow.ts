@@ -5,6 +5,7 @@ import type {
   Chart,
 } from "openalgo-charts";
 import type { Plan } from "../lib/types";
+import { isGoldStrategy } from "../lib/types";
 import { chartTargets, planEnded, planEndTime } from "../lib/planLifecycle";
 import { overlayPalette } from "./theme";
 import { price } from "../lib/format";
@@ -102,7 +103,7 @@ export class PlanWindow implements IPrimitive {
     const end = Math.min(rc.plotWidth, rawEnd);
     if (!Number.isFinite(start + end) || end <= start) return;
     const palette = overlayPalette(this.theme);
-    const compactHistory = ended && p.strategy === "gold-retest";
+    const compactHistory = ended && isGoldStrategy(p.strategy);
     const entry = y(p.entry),
       stop = y(p.stop),
       target = y(p.targets[0]);
@@ -228,7 +229,7 @@ export class PlanWindow implements IPrimitive {
     entryY: number,
     palette: ReturnType<typeof overlayPalette>,
   ) {
-    if (plan.strategy === "gold-retest") {
+    if (isGoldStrategy(plan.strategy)) {
       drawPositionReadout(
         ctx,
         rc,
