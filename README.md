@@ -12,7 +12,7 @@ Trạm phân tích **Gold (XAU/USD) và Bitcoin (BTCUSDT Spot)**, dùng **OpenAl
 
 ## Chiến lược Gold mặc định
 
-XAUUSD dùng `gold-breakout/1.0.0`: phá vỡ biên phiên Á hoặc đỉnh/đáy ngày trước trong phiên London và New York. Hợp nhất là khung 30m và 1h. Thông số được tối ưu trên 2025-2026 và **chưa được kiểm chứng độc lập**; xem [quy tắc, kết quả từng khung và giới hạn](docs/verification/gold-breakout.md).
+XAUUSD dùng `gold-breakout/1.0.0`: phá vỡ biên phiên Á hoặc đỉnh/đáy ngày trước trong phiên London và New York. Hợp nhất là khung 30m và 1h. Thông số được tối ưu trên 2025-2026 và **chưa được kiểm chứng độc lập**; xem [quy tắc, kết quả từng khung và giới hạn](docs/verification/gold-breakout.md). Cách dùng hằng ngày: [hướng dẫn thuật toán Vàng](docs/HUONG-DAN-VANG.md).
 
 ## Chạy bằng Docker
 
