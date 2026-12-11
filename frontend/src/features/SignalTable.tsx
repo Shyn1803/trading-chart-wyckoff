@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import type { Plan } from "../lib/types";
 import { date, dateWithinSession, price } from "../lib/format";
 import { lifecycle } from "../lib/planLifecycle";
+import { PatternDialog } from "./PatternDialog";
 
 function statusTone(plan: Plan, state: ReturnType<typeof lifecycle>) {
   if (plan.manual || plan.status === "manual") return "manual";
@@ -61,6 +62,8 @@ export function SignalTable({
 }) {
   const [filters, setFilters] = useState<Record<string, ColumnFilter>>({});
   const [selections, setSelections] = useState(emptySelections);
+  const [shownPattern, setShownPattern] = useState<Plan | null>(null);
+  const body = useRef<HTMLTableSectionElement>(null);
   const columns = {
     confirmed: { label: "Xác nhận (UTC+7)", value: ({ plan }) => date(plan.confirmed_at) },
     setup: { label: "Setup", value: ({ plan }) => plan.setup, choice: "setup" },
@@ -103,6 +106,29 @@ export function SignalTable({
     }
   }
   const choiceOptions = [["", entries.length] as const, ...[...choiceCounts].sort(([a], [b]) => a.localeCompare(b, "vi"))];
+
+  const newest = [...filtered].reverse();
+  const selectedIndex = newest.findIndex(({ plan }) => plan.id === selected);
+  // Dòng đang chọn có thể nằm ngoài 80 dòng mới nhất.
+  const shown = newest.slice(0, Math.max(80, selectedIndex + 1));
+  const hiddenByFilter = selectedIndex < 0 && entries.some(({ plan }) => plan.id === selected);
+
+  useEffect(() => {
+    if (!hiddenByFilter) return;
+    setFilters({});
+    setSelections(emptySelections);
+    // Chỉ bỏ lọc khi đổi lựa chọn, không phải khi người dùng đang gõ bộ lọc.
+  }, [selected]);
+
+  useEffect(() => {
+    const row = selected
+      ? [...(body.current?.rows ?? [])].find((item) => item.dataset.planId === selected)
+      : undefined;
+    const scroller = row?.closest(".bottom-content");
+    if (!row || !scroller) return;
+    const offset = row.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTo({ top: scroller.scrollTop + offset - (scroller.clientHeight - row.offsetHeight) / 2 });
+  }, [selected, hiddenByFilter]);
 
   function toggleChoice(key: ChoiceColumn, value: string) {
     setSelections((previous) => {
@@ -364,14 +390,13 @@ export function SignalTable({
                 <th />
               </tr>
             </thead>
-            <tbody>
-              {[...filtered]
-                .reverse()
-                .slice(0, 80)
+            <tbody ref={body}>
+              {shown
                 .map(({ plan: p, state }) => {
                   return (
                     <tr
                       key={p.id}
+                      data-plan-id={p.id}
                       tabIndex={0}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
@@ -391,7 +416,23 @@ export function SignalTable({
                         </td>
                       )}
                       <td>
-                        <b>{p.setup}</b>
+                        {p.candle_patterns ? (
+                          <button
+                            type="button"
+                            className="pattern-name"
+                            title="Xem hình mô hình nến"
+                            onKeyDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShownPattern(p);
+                            }}
+                          >
+                            <b>{p.setup}</b>
+                            <small>{p.candle_patterns[0].english}</small>
+                          </button>
+                        ) : (
+                          <b>{p.setup}</b>
+                        )}
                       </td>
                       <td>
                         <span
@@ -411,7 +452,7 @@ export function SignalTable({
                           : `1:${p.rr.toFixed(1)}`}
                       </td>
                       {!spreadAdjusted && (
-                        <td><span className="table-score mono">{p.score}</span></td>
+                        <td><span className="table-score mono">{p.strategy === "candle-pattern" ? "—" : p.score}</span></td>
                       )}
                       <td>
                         <span
@@ -437,6 +478,7 @@ export function SignalTable({
           </table>
         </div>
       )}
+      <PatternDialog plan={shownPattern} onClose={() => setShownPattern(null)} />
       {!filtered.length && (
         <div className="empty-inline">
           {hasActiveFilters

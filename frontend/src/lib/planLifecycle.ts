@@ -43,6 +43,8 @@ export function lifecycle(p: Plan) {
       title: "Kịch bản chỉnh tay",
       action: "Chưa đánh giá lại điểm vào / thoát của phương án này.",
     };
+  if (p.strategy === "candle-pattern")
+    return { ...empty, title: p.context ?? "Mô hình nến", action: p.reason };
   if (!p.eligible || p.status === "watching")
     return {
       ...empty,

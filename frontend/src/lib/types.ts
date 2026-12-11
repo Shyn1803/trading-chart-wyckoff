@@ -1,8 +1,8 @@
 export type SymbolCode = "BTCUSDT" | "XAUUSD";
-export type Strategy = "legacy" | "retest-v2" | "confirmed-retest" | "gold-retest" | "gold-entry" | "gold-breakout";
+export type Strategy = "legacy" | "retest-v2" | "confirmed-retest" | "gold-retest" | "gold-entry" | "gold-breakout" | "candle-pattern";
 export const GOLD_ENTRY_TIMEFRAMES: readonly string[] = ["1m", "5m", "15m", "1h", "4h"];
 export function isGoldStrategy(strategy?: Strategy) {
-  return strategy === "gold-retest" || strategy === "gold-entry" || strategy === "gold-breakout";
+  return strategy === "gold-retest" || strategy === "gold-entry" || strategy === "gold-breakout" || strategy === "candle-pattern";
 }
 export type Bias = "bullish" | "bearish" | "neutral";
 export interface Candle {
@@ -39,8 +39,27 @@ export interface StructureSignal {
   reason: string;
   confirming_ids: string[];
 }
+type CandleCount = { n: number; right: number; wrong: number };
+/** % sau mô hình: giá đi 1 ATR đúng hướng hay ngược hướng trước. */
+export interface CandleStats {
+  all: CandleCount;
+  context: CandleCount | null;
+  base: number;
+  period: string;
+  horizon: number;
+  timeframe: string;
+}
 export interface Plan {
   strategy?: Strategy;
+  /** Mô hình nến: mức đủ bối cảnh. */
+  context?: string;
+  candle_patterns?: {
+    code: string;
+    name: string;
+    english: string;
+    continuation: boolean;
+    stats: CandleStats | null;
+  }[];
   volume_available?: boolean | null;
   volume_confirmed?: boolean;
   entry_mode?: "next_open" | "stop_trigger";
@@ -116,6 +135,15 @@ export interface Analysis {
   version: string;
   events: WyckoffEvent[];
   plans: Plan[];
+  patterns?: Plan[];
+  zones?: {
+    low: number;
+    high: number;
+    kind: "support" | "resistance" | "testing";
+    start: number;
+    touches: number;
+    sources: string[];
+  }[];
   ranges: TradingRange[];
   swings: { kind: string; time: number; price: number; confirmed_at: number }[];
   summary: Summary;
@@ -213,6 +241,8 @@ export interface Layers {
   events: boolean;
   swings: boolean;
   plans: boolean;
+  candles: boolean;
+  zones: boolean;
 }
 export const TIMEFRAMES = ["1m", "5m", "15m", "30m", "1h", "4h", "1d"];
 export const SECONDS: Record<string, number> = {

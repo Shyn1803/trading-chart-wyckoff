@@ -2551,3 +2551,41 @@ table {
     transition-duration: 0.01ms !important;
   }
 }
+
+.pattern-name {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pattern-name b { text-decoration: underline dotted; text-underline-offset: 3px; }
+.pattern-name small { display: block; opacity: 0.65; }
+.pattern-dialog {
+  max-width: min(860px, 94vw);
+  max-height: 90vh;
+  padding: 16px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 10px;
+  background: var(--surface, #12151b);
+  color: inherit;
+}
+.pattern-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.pattern-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.pattern-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.pattern-list figure { width: 250px; margin: 12px 0; text-align: center; }
+.pattern-list svg { max-width: 100%; }
+.pattern-list figcaption { display: grid; gap: 2px; }
+.pattern-list figcaption i { opacity: 0.7; }
+.pattern-list figcaption span { font-size: 12px; opacity: 0.8; }
+.pattern-focus { fill: rgba(128, 128, 128, 0.14); }
+.pattern-history { margin-top: 10px; font-size: 12px; text-align: left; }
+.pattern-history p { margin: 6px 0; }
+.pattern-outcome { display: grid; gap: 3px; margin: 8px 0; }
+.pattern-bar { display: flex; height: 7px; overflow: hidden; border-radius: 4px; }
+.pattern-bar .right { background: #26a69a; }
+.pattern-bar .unclear { background: rgba(128, 128, 128, 0.4); }
+.pattern-bar .wrong { background: #f23645; }

@@ -203,10 +203,10 @@ export function AnalysisPanel({
               ))}
               <div className="risk-reward">
                 <span>
-                  {focused ? "R:R sau spread" : "Reward / Risk"}{" "}
+                  {plan.strategy === "candle-pattern" ? "R:R tham khảo (chưa trừ spread)" : focused ? "R:R sau spread" : "Reward / Risk"}{" "}
                   <b className="mono">1 : {(focused ? plan.net_rr ?? plan.rr : plan.rr).toFixed(2)}</b>
                 </span>
-                {!focused && <span className="score-pill">{plan.score}/100</span>}
+                {!focused && plan.strategy !== "candle-pattern" && <span className="score-pill">{plan.score}/100</span>}
               </div>
             </div>
             {!plan.manual && plan.reason !== lifecycle(plan).action && (
@@ -224,7 +224,7 @@ export function AnalysisPanel({
             )}
             {(plan.strategy === "confirmed-retest" || focused) && (
               <p className="muted tiny">
-                {plan.entry_mode === "stop_trigger" ? "Stop-entry qua cực trị nến retest." : "Entry tham chiếu tại open nến kế tiếp."}
+                {plan.strategy === "candle-pattern" ? "Entry tham khảo khi giá vượt cực trị nến tín hiệu." : plan.entry_mode === "stop_trigger" ? "Stop-entry qua cực trị nến retest." : "Entry tham chiếu tại open nến kế tiếp."}
                 {!focused && plan.net_rr !== undefined && ` R:R sau spread: 1:${plan.net_rr.toFixed(2)}.`}
               </p>
             )}
@@ -233,7 +233,9 @@ export function AnalysisPanel({
                 ? "Chính sách tham chiếu: TP1 / SL, hoặc đóng khi hết phiên."
                 : plan.exit_policy
                 ? "Chính sách tham chiếu: TP1 / SL hoặc thoát sớm khi cặp cấu trúc ngược được xác nhận."
-                : "Chính sách gốc: chốt toàn bộ tại TP1 hoặc SL."}
+                : plan.strategy === "candle-pattern"
+                  ? "Mô hình nến chỉ để quan sát, app không theo dõi kết quả."
+                  : "Chính sách gốc: chốt toàn bộ tại TP1 hoặc SL."}
               {!focused && " TP2 / TP3 là mục tiêu mở rộng để tham khảo."}
             </p>
             {plan.direction === "SHORT" && snapshot?.symbol === "BTCUSDT" && (

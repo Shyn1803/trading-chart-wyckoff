@@ -28,7 +28,7 @@ const defaults: Preferences = {
   capital: 1000,
   riskPercent: 1,
   minScore: 50,
-  layers: { ranges: true, events: true, swings: false, plans: true },
+  layers: { ranges: true, events: true, swings: false, plans: true, candles: true, zones: true },
 };
 
 export type SetPreference = <K extends keyof Preferences>(

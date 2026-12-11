@@ -9,6 +9,7 @@ import {
   Bell,
   BookOpen,
   Camera,
+  CandlestickChart,
   Check,
   ChevronDown,
   Columns2,
@@ -51,7 +52,7 @@ import {
   type Snapshot,
 } from "../lib/types";
 
-type Tab = "signals" | "research" | "history" | "alerts";
+type Tab = "signals" | "candles" | "research" | "history" | "alerts";
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
@@ -265,6 +266,7 @@ export default function App() {
   );
   const original = selectedId
     ? (analysis?.plans.find((p) => p.id === selectedId) ??
+      analysis?.patterns?.find((p) => p.id === selectedId) ??
       (!replay &&
       pinnedPlan?.id === selectedId &&
       pinnedPlan.symbol === symbol &&
@@ -314,7 +316,7 @@ export default function App() {
     setSelectedEvent(null);
     setPinnedPlan(null);
   };
-  const selectPlan = (p: Plan) => {
+  const selectPlan = (p: Plan, move = true) => {
     if (snapshot && p.source !== snapshot.source) {
       showToast(
         "Kế hoạch thuộc nguồn khác; hãy chọn cùng nhà cung cấp để xem trên chart",
@@ -325,16 +327,28 @@ export default function App() {
     if (p.timeframe !== timeframe) setPref("timeframe", p.timeframe);
     setSelectedId(p.id);
     setSelectedEvent(p.event_id);
-    chart.current?.focus(p.time);
+    if (move) chart.current?.focus(p.time);
   };
   const togglePlan = (p: Plan) => {
     if (p.id === selectedId) clearSelection();
     else selectPlan(p);
   };
+  // Bấm trên chart: mở đúng tab để bảng cuộn tới dòng, không kéo chart đi chỗ khác.
+  const revealRow = (p: Plan) => {
+    if (snapshot) focusedSelection.current = `${snapshot.source}:${snapshot.symbol}:${snapshot.timeframe}:${p.id}`;
+    setTab(p.strategy === "candle-pattern" ? "candles" : "signals");
+    setBottomOpen(true);
+  };
+  const pickPlanOnChart = (p: Plan) => {
+    if (p.id === selectedId) return clearSelection();
+    revealRow(p);
+    selectPlan(p, false);
+  };
   const selectEvent = (id: string) => {
     setPinnedPlan(null);
     setSelectedEvent(id);
-    const p = plans.find((p) => p.event_id === id);
+    const p = plans.find((p) => p.event_id === id) ?? analysis?.patterns?.find((p) => p.id === id);
+    if (p) revealRow(p);
     setSelectedId(p?.id ?? null);
   };
   const currentOpen = (analysis?.plans ?? []).filter(
@@ -537,7 +551,7 @@ export default function App() {
     onPriceCountdownChange: (value: boolean) =>
       setPref("priceCountdown", value),
     onEvent: selectEvent,
-    onPlan: togglePlan,
+    onPlan: pickPlanOnChart,
     onEditPlan: editPlan,
     onLoadOlder: loadOlder,
     onAlertAtPrice: (price: number) => {
@@ -623,6 +637,8 @@ export default function App() {
                     ["events", "Sự kiện Wyckoff"],
                     ["swings", "Swing đã xác nhận"],
                     ["plans", "Vùng lệnh và dấu giao dịch"],
+                    ["candles", "Mô hình nến"],
+                    ["zones", "Vùng hỗ trợ / kháng cự"],
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key}>
@@ -855,6 +871,19 @@ export default function App() {
                 <Target size={14} />
                 Tín hiệu<span className="count-badge">{plans.length}</span>
               </button>
+              {gold && (
+                <button
+                  className={tab === "candles" ? "active" : ""}
+                  data-testid="candles-tab"
+                  onClick={() => {
+                    setTab("candles");
+                    setBottomOpen(true);
+                  }}
+                >
+                  <CandlestickChart size={14} />
+                  Mô hình nến<span className="count-badge">{analysis?.patterns?.length ?? 0}</span>
+                </button>
+              )}
               <button
                 disabled={replay}
                 className={tab === "research" ? "active" : ""}
@@ -944,6 +973,13 @@ export default function App() {
                       </button>
                     ) : null
                   }
+                />
+              )}
+              {tab === "candles" && gold && stateAvailable && (
+                <SignalTable
+                  plans={analysis?.patterns ?? []}
+                  selected={selectedPlan?.id ?? null}
+                  onSelect={togglePlan}
                 />
               )}
               {tab === "research" && (

@@ -18,6 +18,7 @@ import { attachCanvasBackground, chartStorage, gridDefaults } from "./canvasSett
 import { attachTimeAxis, timeAxisHeight } from "./timeAxis";
 import { WyckoffOverlay } from "./WyckoffOverlay";
 import { TradeOverlay } from "./TradeOverlay";
+import { CandleOverlay } from "./CandleOverlay";
 import { PlanWindow } from "./PlanWindow";
 import { manualPositionLevels } from "./positionLevels";
 import { chartTargets, planEnded } from "../lib/planLifecycle";
@@ -79,6 +80,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       widget = useRef<Widget | null>(null),
       overlay = useRef<WyckoffOverlay | null>(null);
     const trades = useRef<TradeOverlay | null>(null);
+    const candles = useRef<CandleOverlay | null>(null);
     const bracket = useRef<PlanWindow | null>(null);
     const latest = useRef(props);
     latest.current = props;
@@ -138,6 +140,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
           const bars = w.series.getData();
           const index = bars.findIndex((b) => b.time === time);
           if (index >= 0) {
+            w.chart.setAutoScale(true);
             w.chart.setVisibleLogicalRange({
               from: Math.max(0, index - 65),
               to: index + 35,
@@ -239,6 +242,9 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       const layer = new WyckoffOverlay(null, latest.current.layers, null, null);
       overlay.current = layer;
       w.chart.addPrimitive(layer);
+      const candleLayer = new CandleOverlay();
+      candles.current = candleLayer;
+      w.chart.addPrimitive(candleLayer);
       const tradeLayer = new TradeOverlay();
       trades.current = tradeLayer;
       w.chart.addPrimitive(tradeLayer);
@@ -298,6 +304,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         w.destroy();
         widget.current = null;
         overlay.current = null;
+        candles.current = null;
         trades.current = null;
         bracket.current = null;
         lines.current = [];
@@ -437,6 +444,11 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
     useEffect(() => {
       const w = widget.current;
       if (!w) return;
+      candles.current?.update(
+        props.layers.candles ? (props.analysis?.patterns ?? []) : [],
+        props.selectedEvent,
+        props.theme,
+      );
       overlay.current?.update(
         props.analysis,
         props.layers,

@@ -23,7 +23,7 @@ export class WyckoffOverlay implements IPrimitive {
   constructor(
     private analysis: Analysis | null,
     private layers: Layers,
-    _plan: Plan | null,
+    private plan: Plan | null,
     private selectedEvent: string | null,
   ) {}
   zOrder() {
@@ -39,12 +39,13 @@ export class WyckoffOverlay implements IPrimitive {
   update(
     analysis: Analysis | null,
     layers: Layers,
-    _plan: Plan | null,
+    plan: Plan | null,
     event: string | null,
     theme: "dark" | "light",
   ) {
     this.analysis = analysis;
     this.layers = layers;
+    this.plan = plan;
     this.selectedEvent = event;
     this.theme = theme;
     this.host?.requestUpdate();
@@ -62,6 +63,43 @@ export class WyckoffOverlay implements IPrimitive {
     ctx.textBaseline = "middle";
     const w = rc.plotWidth,
       h = rc.plotHeight;
+    if (this.plan) {
+      const at = x(this.plan.time);
+      if (at >= 0 && at <= w) {
+        ctx.strokeStyle = palette.entry;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(at, 0);
+        ctx.lineTo(at, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    if (this.layers.zones) {
+      for (const zone of this.analysis.zones ?? []) {
+        const left = Math.max(0, x(zone.start));
+        const top = y(zone.high), bottom = y(zone.low);
+        if (!Number.isFinite(left) || bottom < 0 || top > h || left >= w) continue;
+        const [color, fill, name] =
+          zone.kind === "support"
+            ? [palette.profit, palette.supportFill, "HỖ TRỢ"]
+            : zone.kind === "resistance"
+              ? [palette.loss, palette.resistanceFill, "KHÁNG CỰ"]
+              : [palette.warning, palette.entryFill, "ĐANG TEST VÙNG"];
+        ctx.fillStyle = fill;
+        ctx.fillRect(left, top, w - left, Math.max(3, bottom - top));
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.6;
+        ctx.strokeRect(left, top, w - left, Math.max(3, bottom - top));
+        ctx.globalAlpha = 1;
+        const text = `${name} ${zone.low.toFixed(2)}–${zone.high.toFixed(2)} · ${[...zone.sources, `${zone.touches} lần`].join(" · ")}`;
+        const textWidth = ctx.measureText(text).width, middle = (top + bottom) / 2;
+        ctx.fillStyle = palette.surface;
+        ctx.fillRect(w - textWidth - 12, middle - 7, textWidth + 8, 14);
+        ctx.fillStyle = color;
+        ctx.fillText(text, w - textWidth - 8, middle);
+      }
+    }
     if (this.layers.ranges) {
       const range = this.analysis.ranges.at(-1);
       if (range) {

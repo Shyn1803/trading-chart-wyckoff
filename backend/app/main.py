@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.analysis.engine import analyze, VERSION
-from app.analysis import gold_breakout
+from app.analysis import candle_patterns, gold_breakout, zones
 from app.analysis.backtest import SIMULATOR_VERSION
 from app.analysis.research import evaluate
 from app.analysis.policy import policy_manifest
@@ -98,6 +98,10 @@ async def daily_context(symbol: str, strategy: str, end: int | None = None):
     return (await app.state.market.snapshot(symbol, "1d", end))["bars"] or None
 
 
+async def patterns_for(bars, symbol: str, timeframe: str, source: str, daily=None):
+    return await asyncio.to_thread(candle_patterns.detect, bars, symbol, timeframe, source, daily)
+
+
 async def chart_payload(
     symbol: str, timeframe: str, end: int | None = None, replay_index: int | None = None,
     strategy: str = "legacy",
@@ -111,6 +115,8 @@ async def chart_payload(
     analysis = await asyncio.to_thread(
         analyze, bars, symbol, timeframe, snap["source"], False, strategy, daily=daily
     )
+    analysis["patterns"] = await patterns_for(bars, symbol, timeframe, snap["source"], daily)
+    analysis["zones"] = zones.detect(bars, symbol, timeframe, daily)
     if snap["status"] in ("stale", "unavailable", "delayed"):
         analysis["summary"]["trade_gate"] = "blocked"
         for p in analysis["plans"]:
@@ -212,9 +218,12 @@ async def replay(req: ReplayRequest):
     if any(a.time >= b.time for a, b in zip(bars, bars[1:])):
         raise HTTPException(422, "Replay bars must be strictly chronological")
     daily = await daily_context(req.symbol, req.strategy)
-    return await asyncio.to_thread(
+    analysis = await asyncio.to_thread(
         analyze, bars, req.symbol, req.timeframe, req.source, False, req.strategy, daily=daily
     )
+    analysis["patterns"] = await patterns_for(bars, req.symbol, req.timeframe, req.source, daily)
+    analysis["zones"] = zones.detect(bars, req.symbol, req.timeframe, daily)
+    return analysis
 
 
 @app.get("/api/signals")
