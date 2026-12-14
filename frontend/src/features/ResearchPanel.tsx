@@ -64,7 +64,7 @@ export function ResearchPanel({
           <FlaskConical size={16} />
           <b>Strategy Lab</b>
           <span className="muted small">
-            {strategy === "gold-entry" ? "Gold Entry thử nghiệm · " : ""}{strategy === "gold-breakout" ? "TP/SL + đóng theo giờ · tối đa 4 lệnh song song" : "TP/SL + thoát cấu trúc · một vị thế"}
+            {strategy === "gold-breakout" ? "Phá TL + Hồi EMA + Retest S/R + Mô hình nến đủ ĐK · SL râu · Dời SL cấu trúc" : "TP/SL + thoát cấu trúc · một vị thế"}
           </span>
         </div>
         <div>

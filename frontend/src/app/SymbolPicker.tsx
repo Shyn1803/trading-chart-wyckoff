@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import type { SymbolCode } from "../lib/types";
+import { INSTRUMENTS, getInstrument, type SymbolCode } from "../lib/types";
 
-const instruments = [
-  { code: "XAUUSD", name: "Vàng / USD", source: "Deriv", category: "Vàng", icon: "Au", aliases: "gold vang", kind: "gold" },
-  { code: "BTCUSDT", name: "Bitcoin / Tether", source: "Binance", category: "Spot", icon: "₿", aliases: "btc coin crypto", kind: "bitcoin" },
-] as const;
+const CATEGORIES = ["Tất cả", "Kim loại", "Dầu", "Forex", "Chỉ số", "Crypto"] as const;
 
 export function SymbolPicker({ symbol, onSelect, disabled }: {
   symbol: SymbolCode;
@@ -16,17 +13,20 @@ export function SymbolPicker({ symbol, onSelect, disabled }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("Tất cả");
   const [cursor, setCursor] = useState(0);
-  const current = instruments.find((row) => row.code === symbol)!;
+  const current = getInstrument(symbol);
   const normalize = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}|[\s/-]/gu, "").toLowerCase();
-  const matches = instruments.filter((row) =>
-    normalize(`${row.code} ${row.name} ${row.source} ${row.aliases}`).includes(normalize(query)),
-  );
+  const matches = INSTRUMENTS.filter((row) => {
+    if (category !== "Tất cả" && row.category !== category) return false;
+    return normalize(`${row.code} ${row.name} ${row.source} ${row.category} ${row.aliases}`).includes(normalize(query));
+  });
 
   function open() {
     if (disabled || !dialog.current || dialog.current.open) return;
     setQuery("");
-    setCursor(instruments.findIndex((row) => row.code === symbol));
+    setCategory("Tất cả");
+    setCursor(Math.max(0, INSTRUMENTS.findIndex((row) => row.code === symbol)));
     dialog.current.showModal();
     input.current?.focus();
   }
@@ -59,13 +59,13 @@ export function SymbolPicker({ symbol, onSelect, disabled }: {
       <dialog ref={dialog} className="symbol-dialog" aria-labelledby="symbol-dialog-title"
         onClose={() => trigger.current?.focus()}>
         <div className="symbol-dialog-header">
-          <h2 id="symbol-dialog-title">Chọn mã giao dịch</h2>
+          <h2 id="symbol-dialog-title">Chọn mã giao dịch ({INSTRUMENTS.length})</h2>
           <button type="button" className="icon-button" aria-label="Đóng tìm mã"
             onClick={() => dialog.current?.close()}><X size={17} /></button>
         </div>
         <label className="symbol-search">
           <Search size={16} />
-          <input ref={input} aria-label="Tìm mã giao dịch" placeholder="Tìm XAUUSD, BTCUSDT…" value={query}
+          <input ref={input} aria-label="Tìm mã giao dịch" placeholder="Tìm XAUUSD, XAGUSD, WTIUSD, EURUSD, US500, BTCUSDT…" value={query}
             onChange={(e) => { setQuery(e.target.value); setCursor(0); }}
             onKeyDown={(e) => {
               if (!matches.length) return;
@@ -79,6 +79,20 @@ export function SymbolPicker({ symbol, onSelect, disabled }: {
               }
             }} />
         </label>
+        <div className="symbol-tabs" role="tablist" aria-label="Nhóm tài sản">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={category === cat}
+              className={`symbol-tab ${category === cat ? "active" : ""}`}
+              onClick={() => { setCategory(cat); setCursor(0); }}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
         <div className="symbol-results">
           {matches.map((row, index) => (
             <button type="button" key={row.code} data-testid={`symbol-${row.code}`}

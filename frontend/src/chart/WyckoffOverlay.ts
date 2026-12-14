@@ -15,10 +15,17 @@ type HitBox = {
   height: number;
 };
 
+function segmentDistance(p: { x: number; y: number }, x1: number, y1: number, x2: number, y2: number) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const k = Math.max(0, Math.min(1, ((p.x - x1) * dx + (p.y - y1) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p.x - x1 - k * dx, p.y - y1 - k * dy);
+}
+
 /** All geometry uses the chart's time/price scales, including zoom, pan and DPR. */
 export class WyckoffOverlay implements IPrimitive {
   private host: PrimitiveHost | null = null;
   private hits: HitBox[] = [];
+  private hover: { x: number; y: number } | null = null;
   private theme: "dark" | "light" = "dark";
   constructor(
     private analysis: Analysis | null,
@@ -28,6 +35,10 @@ export class WyckoffOverlay implements IPrimitive {
   ) {}
   zOrder() {
     return "normal" as const;
+  }
+  setHover(point: { x: number; y: number } | null) {
+    this.hover = point;
+    this.host?.requestUpdate();
   }
   attached(host: PrimitiveHost) {
     this.host = host;
@@ -63,6 +74,91 @@ export class WyckoffOverlay implements IPrimitive {
     ctx.textBaseline = "middle";
     const w = rc.plotWidth,
       h = rc.plotHeight;
+    let zoneTip: { text: string; color: string } | null = null;
+    let lineTip: { text: string; color: string; distance: number } | null = null;
+    if (this.layers.zones) {
+      // Đang chọn một mô hình nến hoặc lệnh 3 trụ cột thì hiện đúng các vùng S/R của thời điểm đó.
+      const then = this.plan?.zones?.length ? this.plan.zones : undefined;
+      const isEntryFactors = Boolean(this.plan?.entry_factors);
+      const right = then && this.plan
+        ? Math.min(w, x(this.plan.reference_outcome?.exit_time ?? this.plan.time) + (isEntryFactors ? 80 : 40))
+        : w;
+      // Mô hình nến đơn lẻ dựa vào một vùng thì chỉ vẽ vùng đó; lệnh 3 trụ cột vẽ cả vùng đỡ lẫn vùng cản phía trước.
+      const matched = isEntryFactors ? then : then?.filter((zone) => zone.hit);
+      for (const zone of (matched?.length ? matched : then) ?? this.analysis.zones ?? []) {
+        const left = Math.max(0, x(zone.start));
+        const top = y(zone.high), bottom = y(zone.low);
+        if (!Number.isFinite(left) || bottom < 0 || top > h || left >= right) continue;
+        const [color, fill, name] =
+          zone.kind === "support"
+            ? [palette.profit, palette.supportFill, "HỖ TRỢ"]
+            : zone.kind === "resistance"
+              ? [palette.loss, palette.resistanceFill, "KHÁNG CỰ"]
+              : [palette.warning, palette.entryFill, "ĐANG TEST VÙNG"];
+        ctx.fillStyle = fill;
+        ctx.fillRect(left, top, right - left, Math.max(3, bottom - top));
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = zone.hit ? 1 : 0.35;
+        ctx.lineWidth = zone.hit ? 1.5 : 1;
+        ctx.strokeRect(left, top, right - left, Math.max(3, bottom - top));
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1;
+        if (this.hover && this.hover.x >= left && this.hover.x <= right && this.hover.y >= top - 3 && this.hover.y <= Math.max(bottom, top + 3) + 3)
+          zoneTip = {
+            text: `${name} ${zone.low.toFixed(2)}–${zone.high.toFixed(2)} · ${[...zone.sources, `${zone.touches} lần`, ...(zone.hit ? ["vùng mô hình đang xét"] : [])].join(" · ")}`,
+            color,
+          };
+      }
+    }
+    if (this.layers.trendlines) {
+      for (const line of this.analysis.trendlines ?? []) {
+        const x1 = x(line.start), x2 = x(line.end);
+        if (x2 <= x1 || x1 > w || (!line.active && x2 < 0)) continue;
+        const y1 = y(line.start_price), y2 = y(line.end_price);
+        // Đường đã phá hoặc bị bỏ xa dừng tại đó; đường còn hiệu lực kéo tới mép phải.
+        const reach = line.active ? w : x2;
+        const endY = y1 + ((y2 - y1) * (reach - x1)) / (x2 - x1);
+        const color = palette.ink;
+        const near = this.hover ? segmentDistance(this.hover, x1, y1, reach, endY) : Infinity;
+        const at = this.plan?.time;
+        const atSignal = at !== undefined && line.formed <= at && (line.active || line.end >= at);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = near <= 6 || atSignal || line.active ? 1 : 0.35;
+        ctx.lineWidth = near <= 6 || atSignal ? 2.2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(reach, endY);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = 1;
+        if (near <= 6 && (!lineTip || near < lineTip.distance))
+          lineTip = {
+            text: `Trendline ${line.side === "support" ? "hỗ trợ" : "kháng cự"} · ${line.touches} chạm · ${line.broken ? "đã phá" : line.active ? "còn hiệu lực" : "đã cũ, giá đi xa"}`,
+            color,
+            distance: near,
+          };
+      }
+      const shape = this.analysis.shape;
+      if (shape) {
+        for (const edge of [shape.upper, shape.lower]) {
+          const x1 = x(edge.start), x2 = x(edge.end);
+          if (x2 <= x1 || x1 > w || x2 < 0) continue;
+          const y1 = y(edge.start_price), y2 = y(edge.end_price);
+          const near = this.hover ? segmentDistance(this.hover, x1, y1, x2, y2) : Infinity;
+          ctx.strokeStyle = palette.ink;
+          ctx.lineWidth = near <= 6 ? 2 : 1;
+          ctx.setLineDash([2, 4]);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.lineWidth = 1;
+          if (near <= 6 && (!lineTip || near <= lineTip.distance))
+            lineTip = { text: `Mô hình hiện tại: ${shape.name}`, color: palette.ink, distance: near };
+        }
+      }
+    }
     if (this.plan) {
       const at = x(this.plan.time);
       if (at >= 0 && at <= w) {
@@ -73,31 +169,6 @@ export class WyckoffOverlay implements IPrimitive {
         ctx.lineTo(at, h);
         ctx.stroke();
         ctx.setLineDash([]);
-      }
-    }
-    if (this.layers.zones) {
-      for (const zone of this.analysis.zones ?? []) {
-        const left = Math.max(0, x(zone.start));
-        const top = y(zone.high), bottom = y(zone.low);
-        if (!Number.isFinite(left) || bottom < 0 || top > h || left >= w) continue;
-        const [color, fill, name] =
-          zone.kind === "support"
-            ? [palette.profit, palette.supportFill, "HỖ TRỢ"]
-            : zone.kind === "resistance"
-              ? [palette.loss, palette.resistanceFill, "KHÁNG CỰ"]
-              : [palette.warning, palette.entryFill, "ĐANG TEST VÙNG"];
-        ctx.fillStyle = fill;
-        ctx.fillRect(left, top, w - left, Math.max(3, bottom - top));
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = 0.6;
-        ctx.strokeRect(left, top, w - left, Math.max(3, bottom - top));
-        ctx.globalAlpha = 1;
-        const text = `${name} ${zone.low.toFixed(2)}–${zone.high.toFixed(2)} · ${[...zone.sources, `${zone.touches} lần`].join(" · ")}`;
-        const textWidth = ctx.measureText(text).width, middle = (top + bottom) / 2;
-        ctx.fillStyle = palette.surface;
-        ctx.fillRect(w - textWidth - 12, middle - 7, textWidth + 8, 14);
-        ctx.fillStyle = color;
-        ctx.fillText(text, w - textWidth - 8, middle);
       }
     }
     if (this.layers.ranges) {
@@ -216,6 +287,21 @@ export class WyckoffOverlay implements IPrimitive {
           height: 20,
         });
       }
+    }
+    // Một ô chú thích duy nhất: đường được ưu tiên hơn vùng.
+    const tip: { text: string; color: string } | null = lineTip ?? zoneTip;
+    if (tip && this.hover) {
+      const width = ctx.measureText(tip.text).width + 14;
+      const left = Math.max(4, Math.min(this.hover.x + 12, w - width - 4));
+      const top = Math.max(4, this.hover.y - 28);
+      ctx.fillStyle = palette.surface;
+      ctx.strokeStyle = tip.color;
+      ctx.beginPath();
+      ctx.roundRect(left, top, width, 20, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = tip.color;
+      ctx.fillText(tip.text, left + 7, top + 10);
     }
     ctx.restore();
   }

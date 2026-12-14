@@ -6,7 +6,7 @@ import os
 import time
 from collections.abc import AsyncIterator
 import websockets
-from app.models import Candle, INTERVALS
+from app.models import Candle, INTERVALS, SYMBOL_META
 
 
 def parse_binance(data: dict) -> tuple[Candle, int] | None:
@@ -60,10 +60,11 @@ async def stream_candles(
         ping_interval=20,
     ) as ws:
         if source == "deriv":
+            upstream = SYMBOL_META.get(symbol, {}).get("upstream", "frxXAUUSD")
             await ws.send(
                 json.dumps(
                     {
-                        "ticks_history": "frxXAUUSD",
+                        "ticks_history": upstream,
                         "end": "latest",
                         "count": 2,
                         "style": "candles",

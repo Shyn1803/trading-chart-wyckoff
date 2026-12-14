@@ -11,6 +11,12 @@ export class CandleOverlay implements IPrimitive {
   private patterns: Plan[] = [];
   private selected: string | null = null;
   private theme: "dark" | "light" = "dark";
+  private all = false;
+  private hover: { x: number; y: number } | null = null;
+  setHover(point: { x: number; y: number } | null) {
+    this.hover = point;
+    this.host?.requestUpdate();
+  }
   zOrder() {
     return "normal" as const;
   }
@@ -21,7 +27,8 @@ export class CandleOverlay implements IPrimitive {
     this.host = null;
     this.hits = [];
   }
-  update(patterns: Plan[], selected: string | null, theme: "dark" | "light") {
+  update(patterns: Plan[], selected: string | null, theme: "dark" | "light", all = false) {
+    this.all = all;
     this.patterns = patterns;
     this.selected = selected;
     this.theme = theme;
@@ -37,10 +44,13 @@ export class CandleOverlay implements IPrimitive {
     ctx.font = '10px "IBM Plex Mono", monospace';
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
-    const labels: { x: number; y: number; width: number }[] = [];
-    // Mục đang chọn và mô hình đủ bối cảnh được ưu tiên chỗ ghi tên.
-    const rank = (p: Plan) => (p.id === this.selected ? 0 : p.context === "Đủ bối cảnh" ? 1 : 2);
-    for (const p of [...this.patterns].sort((a, b) => rank(a) - rank(b) || b.time - a.time)) {
+    // Mặc định chỉ đánh dấu mô hình đang chọn hoặc hỏng tối đa hai điều kiện.
+    const strong = (p: Plan) =>
+      p.id === this.selected || (p.checks?.filter((c) => c.status === "fail").length ?? 9) <= 2;
+    const full = (p: Plan) => p.context === "Đủ điều kiện" || p.context === "Chờ nến xác nhận";
+    let tip: { text: string; x: number; y: number; color: string; distance: number } | null = null;
+    for (const p of this.patterns) {
+      if (!this.all && !strong(p)) continue;
       const px = x(p.time);
       if (px < 4 || px > rc.plotWidth - 4) continue;
       const bull = p.direction === "BUY";
@@ -48,10 +58,9 @@ export class CandleOverlay implements IPrimitive {
       const py = rc.priceScale.priceToY(p.stop) + (bull ? 6 : -6);
       if (py < 6 || py > rc.plotHeight - 6) continue;
       const color = bull ? palette.profit : palette.loss;
-      const strong = rank(p) < 2;
-      const size = strong ? 5 : 3;
+      const size = p.id === this.selected || full(p) ? 5 : 3;
       ctx.fillStyle = color;
-      ctx.globalAlpha = strong ? 1 : 0.65;
+      ctx.globalAlpha = p.id === this.selected || full(p) ? 1 : strong(p) ? 0.75 : 0.4;
       ctx.beginPath();
       ctx.moveTo(px, py + (bull ? -size : size));
       ctx.lineTo(px - size, py + (bull ? size : -size));
@@ -62,28 +71,25 @@ export class CandleOverlay implements IPrimitive {
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
-      let box = { id: p.id, x: px - 7, y: py - 7, width: 14, height: 14 };
-      const width = ctx.measureText(p.setup).width + 8;
-      const labelY = py + (bull ? 14 : -14);
-      if (
-        labelY > 8 && labelY < rc.plotHeight - 8 &&
-        !labels.some((o) => Math.abs(o.x - px) < (o.width + width) / 2 && Math.abs(o.y - labelY) < 14)
-      ) {
-        labels.push({ x: px, y: labelY, width });
-        ctx.globalAlpha = 1;
-        if (strong) {
-          ctx.fillStyle = bull ? palette.bullBg : palette.bearBg;
-          ctx.beginPath();
-          ctx.roundRect(px - width / 2, labelY - 7, width, 14, 3);
-          ctx.fill();
-        }
-        ctx.fillStyle = color;
-        ctx.globalAlpha = strong ? 1 : 0.75;
-        ctx.fillText(p.setup, px, labelY);
-        box = { id: p.id, x: px - width / 2, y: Math.min(py, labelY) - 7, width, height: 28 };
-      }
       ctx.globalAlpha = 1;
-      this.hits.push(box);
+      this.hits.push({ id: p.id, x: px - 7, y: py - 7, width: 14, height: 14 });
+      const distance = this.hover ? Math.hypot(this.hover.x - px, this.hover.y - py) : Infinity;
+      // Chữ chỉ hiện cho mục đang chọn hoặc khi rê chuột vào dấu.
+      if ((distance <= 9 || p.id === this.selected) && (!tip || distance < tip.distance))
+        tip = { text: `${p.setup} · ${p.context}`, x: px, y: py + (bull ? 16 : -16), color, distance };
+    }
+    if (tip) {
+      const width = ctx.measureText(tip.text).width + 12;
+      const left = Math.max(4, Math.min(tip.x - width / 2, rc.plotWidth - width - 4));
+      ctx.fillStyle = palette.surface;
+      ctx.strokeStyle = tip.color;
+      ctx.beginPath();
+      ctx.roundRect(left, tip.y - 9, width, 18, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = tip.color;
+      ctx.textAlign = "left";
+      ctx.fillText(tip.text, left + 6, tip.y);
     }
     ctx.restore();
   }

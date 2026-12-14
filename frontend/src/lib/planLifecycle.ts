@@ -19,6 +19,7 @@ export function planEnded(p: Plan, lastTime: number): boolean {
       "expired",
       "structure_exit",
       "time_exit",
+      "trailing_stop",
     ].includes(p.status) ||
       (p.status === "watching" && lastTime >= p.expires_at))
   );
@@ -27,6 +28,11 @@ export function planEndTime(p: Plan, lastTime: number): number | null {
   if (!planEnded(p, lastTime)) return null;
   if (p.status === "expired" || p.status === "watching") return p.expires_at;
   return p.reference_outcome?.exit_time ?? null;
+}
+function movedText(o: Plan["reference_outcome"]) {
+  const moves = o?.stop_moves ?? [];
+  const last = moves[moves.length - 1];
+  return last ? `Dấu hiệu đảo chiều: SL đã dời ${moves.length} lần, mức mới nhất ${last.price.toFixed(2)}.` : "";
 }
 export function lifecycle(p: Plan) {
   const empty = {
@@ -69,6 +75,13 @@ export function lifecycle(p: Plan) {
         tone: "warning" as Tone,
         title: "Đã thoát sớm · cấu trúc ngược",
         action: `${o?.exit_signal?.reason ?? "Cặp sự kiện ngược hướng được xác nhận"}. Thoát tham chiếu tại giá mở cửa nến kế tiếp, trước TP1 / SL.`,
+      };
+    case "trailing_stop":
+      return {
+        ...result,
+        tone: ((o?.r ?? 0) > 0 ? "profit" : "loss") as Tone,
+        title: "Chạm SL đã dời",
+        action: `${movedText(o)} Đóng ${(o?.r ?? 0) > 0 ? "lãi +" : "lỗ "}${(o?.r ?? 0).toFixed(2)}R.`,
       };
     case "time_exit":
       return {
@@ -117,8 +130,8 @@ export function lifecycle(p: Plan) {
           : "Đang mở theo giá tham chiếu",
         action: o?.warning_signal
           ? `${o.warning_signal.reason}. ${o.warning_signal.action === "exit" ? "Đã xác nhận gợi ý thoát; chờ nến tiếp theo để ghi giá thoát tham chiếu." : "Cảnh báo chưa phải điểm thoát."}`
-          : p.exit_policy === "session-time"
-            ? "Theo dõi TP1 / SL; đóng lệnh khi hết phiên."
+          : p.exit_policy === "reversal-trail"
+            ? `Theo dõi TP1 / SL, không đóng theo giờ. ${o?.stop_moves?.length ? movedText(o) : "SL chưa dời."}`
           : p.exit_policy
             ? "Theo dõi TP1 / SL và cặp cấu trúc ngược để gợi ý thoát sớm."
             : "Chốt toàn bộ tại TP1; cắt lỗ tại SL. Chưa có nến đóng xác nhận thoát.",
@@ -172,6 +185,9 @@ export interface TradeMarker {
   label: string;
   tone: Tone;
   entry: boolean;
+  /** Dấu DỜI: mức SL trước khi dời. */
+  from?: number;
+  why?: "pinbar" | "reversal" | "volume";
 }
 export function tradeMarkers(plans: Plan[]): TradeMarker[] {
   return plans.flatMap<TradeMarker>((p) => {
@@ -214,10 +230,17 @@ export function tradeMarkers(plans: Plan[]): TradeMarker[] {
                   : "XS"
                 : p.status === "time_exit"
                   ? "TG"
+                  : p.status === "trailing_stop"
+                  ? "SL"
                   : "?",
         tone: l.tone,
         entry: false,
       });
+    let from = p.stop;
+    for (const move of p.reference_outcome?.stop_moves ?? []) {
+      markers.push({ plan: p, time: move.time, price: move.price, from, why: move.reason, label: "DỜI", tone: "warning", entry: false });
+      from = move.price;
+    }
     const warning = p.reference_outcome?.warning_signal;
     if (warning && warning.time !== l.exitTime)
       markers.push({

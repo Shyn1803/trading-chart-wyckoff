@@ -1,8 +1,7 @@
 import { useEffect } from "react";
 import { ChevronRight, RefreshCw, X } from "lucide-react";
 import { compact, date, price, sourceLabel } from "../lib/format";
-import type { Snapshot, SymbolCode } from "../lib/types";
-import { GOLD_ENTRY_TIMEFRAMES } from "../lib/types";
+import { getInstrument, isCryptoSymbol, type Snapshot, type SymbolCode } from "../lib/types";
 import type { Preferences, SetPreference } from "./preferences";
 interface Props {
   prefs: Preferences;
@@ -86,11 +85,11 @@ export function TerminalDialogs({
                 values.get("theme") === "light" ? "light" : "dark",
               );
               setPref("priceCountdown", values.has("priceCountdown"));
-              setPref("capital", Number(values.get("capital")));
-              if (symbol === "XAUUSD")
-                setPref("goldEntryPreview", values.has("goldEntryPreview"));
-              if (symbol !== "XAUUSD")
+              // Gold đã chốt thuật toán nên không còn phần mô phỏng trong cài đặt.
+              if (isCryptoSymbol(symbol)) {
+                setPref("capital", Number(values.get("capital")));
                 setPref("riskPercent", Number(values.get("riskPercent")));
+              }
               setSettings(false);
               showToast("Đã lưu cài đặt workspace");
             }}
@@ -134,28 +133,22 @@ export function TerminalDialogs({
                 Cài đặt Canvas và thang giá <ChevronRight size={15} />
               </button>
             </fieldset>
-            <fieldset className="settings-group">
-              <legend>Mô phỏng {symbol === "XAUUSD" ? "Gold" : "BTC"}</legend>
-              {symbol === "XAUUSD" && (
+            {isCryptoSymbol(symbol) && (
+              <fieldset className="settings-group">
+                <legend>Mô phỏng Crypto</legend>
                 <label className="setting-row">
-                  {`Gold Entry thử nghiệm (${GOLD_ENTRY_TIMEFRAMES.join(", ")})`}
-                  <input type="checkbox" name="goldEntryPreview" defaultChecked={prefs.goldEntryPreview} />
+                  Vốn giả định (USD)
+                  <input
+                    aria-label="Vốn giả định"
+                    name="capital"
+                    type="number"
+                    min="1"
+                    max="1000000000"
+                    step="any"
+                    required
+                    defaultValue={prefs.capital}
+                  />
                 </label>
-              )}
-              <label className="setting-row">
-                Vốn giả định (USD)
-                <input
-                  aria-label="Vốn giả định"
-                  name="capital"
-                  type="number"
-                  min="1"
-                  max="1000000000"
-                  step="any"
-                  required
-                  defaultValue={prefs.capital}
-                />
-              </label>
-              {symbol !== "XAUUSD" && (
                 <label className="setting-row">
                   Rủi ro mỗi kế hoạch (%)
                   <input
@@ -169,13 +162,9 @@ export function TerminalDialogs({
                     defaultValue={prefs.riskPercent}
                   />
                 </label>
-              )}
-              <p className="notice">
-                {symbol === "XAUUSD"
-                  ? "Gold dùng ngân sách 1% vốn, bước 0,01 lot, spread tham chiếu $0,26/oz và giả định đòn bẩy 1:100, trần ký quỹ 30%."
-                  : "Khối lượng BTC là quy đổi tham chiếu."}
-              </p>
-            </fieldset>
+                <p className="notice">Khối lượng BTC là quy đổi tham chiếu.</p>
+              </fieldset>
+            )}
             <div className="settings-actions">
               <button
                 className="secondary-button"
@@ -216,9 +205,7 @@ export function TerminalDialogs({
             {[
               [
                 "Sản phẩm",
-                symbol === "BTCUSDT"
-                  ? "BTCUSDT Spot"
-                  : "XAU/USD giá tham chiếu",
+                `${symbol} · ${getInstrument(symbol).name}`,
               ],
               ["Nhà cung cấp", sourceLabel[live.snapshot?.source ?? ""] ?? "—"],
               ["Trạng thái", live.snapshot?.status ?? "connecting"],
@@ -226,8 +213,10 @@ export function TerminalDialogs({
               [
                 "Volume",
                 live.snapshot?.volume_type === "exchange"
-                  ? "Giao dịch tại Binance"
-                  : "Không có dữ liệu",
+                  ? "Theo sàn cung cấp"
+                  : live.snapshot?.volume_type === "proxy"
+                    ? "Tham khảo: Binance XAUUSDT"
+                    : "Không có dữ liệu",
               ],
               [
                 "Thời gian nhận",
@@ -235,7 +224,7 @@ export function TerminalDialogs({
               ],
               ["Nến thiếu / gap", String(live.snapshot?.gap_count ?? "—")],
               ["ATR", price(live.snapshot?.analysis.summary.atr)],
-              ...(symbol === "BTCUSDT"
+              ...(live.snapshot?.volume_type === "exchange"
                 ? [
                     [
                       "Volume nến mới nhất",

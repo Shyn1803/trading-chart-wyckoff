@@ -2,29 +2,6 @@ import { expect, test } from "./fixtures";
 
 test.use({ startOnGold: true });
 
-test("Gold Entry preview is opt-in and scoped to its five timeframes", async ({ page }) => {
-  const chart = (timeframe: string, strategy: string) => page.waitForResponse((response) => {
-    const url = new URL(response.url());
-    return response.ok() && url.pathname === "/api/chart" && url.searchParams.get("timeframe") === timeframe &&
-      url.searchParams.get("strategy") === strategy;
-  });
-  const baseline = chart("15m", "gold-breakout");
-  await page.goto("/");
-  await baseline;
-  await page.getByRole("button", { name: "Cài đặt workspace" }).click();
-  await page.getByRole("checkbox", { name: /Gold Entry thử nghiệm/ }).check();
-  const preview = chart("15m", "gold-entry");
-  await page.getByRole("dialog", { name: "Cài đặt workspace" }).locator('button[type="submit"]').click();
-  expect((await (await preview).json()).analysis.version).toBe("gold-entry/1.0.0-preview");
-
-  const fourHours = chart("4h", "gold-entry");
-  await page.getByTestId("timeframe-4h").click();
-  await fourHours;
-  const thirtyMinutes = chart("30m", "gold-breakout");
-  await page.getByTestId("timeframe-30m").click();
-  await thirtyMinutes;
-});
-
 test("Gold opens directly in the session breakout strategy across chart, replay and Strategy Lab", async ({
   page,
 }) => {

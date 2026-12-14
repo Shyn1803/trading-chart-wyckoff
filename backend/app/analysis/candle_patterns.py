@@ -1,19 +1,21 @@
 """Nhận diện mô hình nến Nhật để hiển thị; không phải tín hiệu vào lệnh.
 
-Mỗi mô hình kèm ba điều kiện bối cảnh: xu hướng ngược trước đó, nằm tại
-hỗ trợ/kháng cự, nến kế tiếp xác nhận. Kiểm định cho thấy chưa có lợi thế
-(docs/verification/gold-breakout.md).
+Mỗi mô hình được chấm 10 điều kiện (CHECKS). Tiêu chí xu hướng, vị trí và xác
+nhận khác nhau giữa mô hình đảo chiều, theo đà và 3 nến. Đạt đủ điều kiện
+không có nghĩa là có lợi thế; xem thống kê trong candle_stats.json.
 """
 
 import json
+from bisect import bisect_right
 from collections import namedtuple
 from pathlib import Path
 
 from app.analysis.gold_breakout import DAY, atr_series, daily_rows, london_offset
-from app.models import Candle, INTERVALS
+from app.analysis.zones import builder, nearest
+from app.models import Candle, INTERVALS, is_crypto, is_price_action_symbol
 
 STRATEGY = "candle-pattern"
-VERSION = "candle-patterns/1.0.0"
+VERSION = "candle-patterns/2.0.0"
 
 # mã: ((tiếng Việt, tiếng Anh) khi báo tăng, ... khi báo giảm)
 NAMES = {
@@ -34,7 +36,12 @@ NAMES = {
 }
 ORDER = list(NAMES)  # mô hình nhiều nến đứng trước để làm tên chính
 WIDE = {"soldiers", "star", "outside_up", "inside_up"}
-CONTINUATION = {"soldiers", "bignen", "marubozu"}
+CONTINUATION = {"soldiers", "bignen", "marubozu"}  # theo đà
+CHECKS = {
+    "closed": "Nến đã đóng", "trend": "Xu hướng trước", "location": "Vị trí",
+    "shape": "Hình dạng và bóng nến", "size": "Kích thước", "volume": "Khối lượng", "confirm": "Nến xác nhận",
+    "higher": "Khung lớn hơn", "session": "Phiên giao dịch", "reward": "SL và R:R",
+}
 
 C = namedtuple("C", "o h l c")
 
@@ -114,43 +121,161 @@ def match(bars: list[Candle], i: int, sign: int, atr: float) -> list[str]:
     return sorted(found, key=ORDER.index)
 
 
-def swings(bars: list[Candle], k: int = 3):
-    highs, lows = [], []
-    for j in range(k, len(bars) - k):
-        window = bars[j - k:j + k + 1]
-        if bars[j].high >= max(b.high for b in window):
-            highs.append(j)
-        if bars[j].low <= min(b.low for b in window):
-            lows.append(j)
-    return highs, lows
+def describe(zone: dict) -> str:
+    return f'vùng {zone["low"]:.2f}–{zone["high"]:.2f} ({", ".join(zone["sources"])}; {zone["touches"]} lần)'
 
 
-def detect(bars: list[Candle], symbol: str, timeframe: str, source: str, daily=None) -> list[dict]:
+def higher_trends(bars: list[Candle], step: int, rows):
+    """-> hàm (i) trả [(khung, hướng)] chỉ từ nến khung lớn đã đóng khi nến i đóng."""
+    frames = []
+    for name in ("1h", "4h"):
+        seconds = INTERVALS[name]
+        if seconds <= step:
+            continue
+        closes: dict[int, float] = {}
+        for bar in bars:
+            closes[bar.time // seconds * seconds + seconds] = bar.close
+        frames.append((name, list(closes), list(closes.values())))
+    if not frames and step < DAY:
+        frames.append(("1d", [(row[0] + 1) * DAY for row in rows], [row[1] for row in rows]))
+
+    def at(i):
+        out = []
+        for name, ends, values in frames:
+            known = bisect_right(ends, bars[i].time + step)
+            if known < 20:
+                continue
+            last = values[known - 20:known]
+            out.append((name, 1 if last[-1] > sum(last) / 20 else -1))
+        return out
+
+    return at
+
+
+def detect(
+    bars: list[Candle], symbol: str, timeframe: str, source: str, daily=None, volumes=None
+) -> list[dict]:
     bars = [b for b in bars if b.closed]
-    if symbol != "XAUUSD" or len(bars) < 20:
+    if not is_price_action_symbol(symbol) or len(bars) < 20:
         return []
     step = INTERVALS[timeframe]
-    atr = atr_series(bars, max(1, 56 * 900 // step))
-    rows = daily_rows(daily or bars)
-    highs, lows = swings(bars)
-    days: dict[int, list[int]] = {}
-    for i, bar in enumerate(bars):
-        days.setdefault(bar.time // DAY, []).append(i)
+    atr = atr_series(bars, max(14, 56 * 900 // step))
+    rows = daily_rows(daily or bars, include_weekends=is_crypto(symbol))
+    higher = higher_trends(bars, step, rows)
+    zones_at = builder(bars, timeframe, daily)
+    traded = [(volumes or {}).get(bar.time, bar.volume) for bar in bars]
 
-    def levels(i):
-        """Mức đã biết tại nến i: đỉnh/đáy ngày trước, biên phiên Á, swing đã xác nhận."""
-        day = bars[i].time // DAY
-        out = []
-        previous = [row for row in rows if row[0] < day]
-        if previous:
-            out += [("đỉnh ngày trước", previous[-1][2]), ("đáy ngày trước", previous[-1][3])]
-        asia_end = day * DAY + (7 - london_offset(day)) * 3600
-        asia = [bars[j] for j in days[day] if bars[j].time < asia_end]
-        if bars[i].time >= asia_end and len(asia) >= 4:
-            out += [("đỉnh phiên Á", max(b.high for b in asia)), ("đáy phiên Á", min(b.low for b in asia))]
-        out += [("đỉnh swing", bars[j].high) for j in [h for h in highs if h <= i - 6][-6:]]
-        out += [("đáy swing", bars[j].low) for j in [low for low in lows if low <= i - 6][-6:]]
-        return out
+    def evaluate(i, sign, found):
+        """-> (danh sách điều kiện, mức trigger, SL, số nến phải chờ thêm, vùng giá lúc đó, vùng khớp)."""
+        main, bar, a = found[0], bars[i], atr[i]
+        momentum, three = main in CONTINUATION, main in WIDE - {"soldiers"}
+        size = 3 if main in WIDE else 1 if main in ("hammer", "invhammer", "dragonfly", "bignen", "marubozu", "doji") else 2
+        first = i - size + 1
+        span = bars[first:i + 1]
+        low, high = min(b.low for b in span), max(b.high for b in span)
+        word = "tăng" if sign == 1 else "giảm"
+        trigger = bar.high if sign == 1 else bar.low
+        stop = (low if sign == 1 else high) - sign * .1 * a
+        known = zones_at(i, a)
+        hit = None
+        checks = []
+
+        def add(key, status, detail):
+            checks.append(dict(key=key, label=CHECKS[key], status=status, detail=detail))
+
+        def mark(ok):
+            return "pass" if ok else "fail"
+
+        add("closed", "pass", "Chỉ xét nến đã đóng.")
+
+        if first < 11:
+            add("trend", "na", "Chưa đủ nến phía trước.")
+        else:
+            move = (bars[first - 1].close - bars[first - 11].close) * sign
+            before = bars[first - 10:first]
+            flat = max(b.high for b in before) - min(b.low for b in before) <= 3 * a
+            if main == "soldiers":
+                add("trend", mark(abs(move) >= a or flat), "Cần một đà rõ hoặc vùng đi ngang trước đó.")
+            elif momentum:
+                add("trend", mark(move >= a or flat), f"Theo đà: cần đà {word} sẵn có hoặc vừa thoát vùng đi ngang.")
+            else:
+                add("trend", mark(move <= -a), f"Đảo chiều: cần đà {'giảm' if sign == 1 else 'tăng'} trước đó (≥1 ATR).")
+
+        # "near" là mép vùng giá chạm trước, "far" là mép xa theo hướng báo.
+        near_edge = lambda z: z["low"] if sign == 1 else z["high"]
+        far_edge = lambda z: z["high"] if sign == 1 else z["low"]
+        if momentum:
+            hit = next((z for z in known if (span[0].open - far_edge(z)) * sign <= 0 < (bar.close - far_edge(z)) * sign), None)
+            blocked = next((z for z in known if (far_edge(z) - bar.close) * sign > 0
+                            and (near_edge(z) - bar.close) * sign <= a), None)
+            add("location", mark(hit or not blocked),
+                f"Vừa phá {describe(hit)}." if hit else f"Cản ngay phía trước: {describe(blocked)}." if blocked
+                else "Không có cản trong 1 ATR phía trước.")
+        else:
+            extreme = low if sign == 1 else high
+            touching = [z for z in known if z["low"] - .25 * a <= extreme <= z["high"] + .25 * a
+                        and (bar.close - (z["low"] + z["high"]) / 2) * sign > 0]
+            hit = min(touching, key=lambda z: abs((z["low"] + z["high"]) / 2 - extreme), default=None)
+            side = "hỗ trợ" if sign == 1 else "kháng cự"
+            add("location", mark(hit), f"Tại {side}: {describe(hit)}." if hit else f"Không nằm tại {side}.")
+
+        body = abs(bar.close - bar.open)
+        wick = bar.high - max(bar.open, bar.close) if sign == 1 else min(bar.open, bar.close) - bar.low
+        if main in ("invhammer", "doji"):
+            add("shape", "na", "Dạng này vốn có bóng hoặc thân đặc biệt; bắt buộc chờ xác nhận.")
+        else:
+            # Thân rất nhỏ (doji chuồn chuồn) vẫn được phép có bóng ngược ngắn.
+            add("shape", mark(wick <= max(body, .2 * (bar.high - bar.low))),
+                "Bóng ngược hướng phải ngắn hơn thân.")
+
+        add("size", mark(high - low >= a), f"Biên độ mô hình {(high - low) / a:.1f} ATR (cần ≥1).")
+
+        past = [v for v in traded[max(0, i - 20):i] if v]
+        if traded[i] is None or len(past) < 10:
+            add("volume", "na", "Không có dữ liệu khối lượng.")
+        else:
+            ratio = traded[i] * len(past) / sum(past)
+            add("volume", mark(ratio >= 1), f"Bằng {ratio:.1f} lần trung bình 20 nến (cần ≥1).")
+
+        wait = 0 if three else 1
+        if three:
+            add("confirm", "pass", "Nến thứ ba của mô hình đã là xác nhận.")
+        elif i + 1 >= len(bars):
+            add("confirm", "pending", "Chờ nến kế tiếp đóng.")
+        elif momentum:
+            middle = (bar.open + bar.close) / 2
+            add("confirm", mark((bars[i + 1].close - middle) * sign > 0), "Nến kế giữ được quá nửa thân nến tín hiệu.")
+        else:
+            add("confirm", mark((bars[i + 1].close - trigger) * sign > 0),
+                f"Nến kế phải đóng {'trên' if sign == 1 else 'dưới'} {trigger:.2f}.")
+
+        trends = higher(i)
+        against = [name for name, direction in trends if direction != sign]
+        if not trends:
+            add("higher", "na", "Chưa đủ dữ liệu khung lớn.")
+        else:
+            add("higher", mark(not against),
+                f"Ngược hướng: {', '.join(against)}." if against
+                else f"Cùng hướng {word}: {', '.join(name for name, _ in trends)}.")
+
+        day = bar.time // DAY
+        start = day * DAY + (7 - london_offset(day)) * 3600
+        if step >= INTERVALS["4h"]:
+            add("session", "na", "Không áp dụng cho khung lớn.")
+        else:
+            add("session", mark(start <= bar.time < day * DAY + 18 * 3600),
+                "Trong phiên London/New York. App không có lịch tin, bạn tự kiểm tra.")
+
+        risk = (trigger - stop) * sign
+        ahead = [z for z in known if z is not hit and (far_edge(z) - trigger) * sign > 0]
+        if not ahead:
+            add("reward", "pass", "SL ngoài mô hình; không có cản phía trước.")
+        else:
+            zone = min(ahead, key=lambda z: (near_edge(z) - trigger) * sign)
+            room = max(0, (near_edge(zone) - trigger) * sign) / risk
+            where = "nằm ngay tại giá vào" if room == 0 else f"cách {room:.1f}R"
+            add("reward", mark(room >= 2), f"SL ngoài mô hình; cản gần nhất ({describe(zone)}) {where}, cần ≥2R.")
+        return checks, trigger, stop, wait, known, hit
 
     result = []
     for i in range(2, len(bars)):
@@ -158,49 +283,40 @@ def detect(bars: list[Candle], symbol: str, timeframe: str, source: str, daily=N
             found = match(bars, i, sign, atr[i])
             if not found:
                 continue
-            bar, a = bars[i], atr[i]
-            span = bars[i - 2:i + 1] if WIDE.intersection(found) else bars[i - 1:i + 1]
-            low, high = min(b.low for b in span), max(b.high for b in span)
-            extreme = low if sign == 1 else high
-            first = i - 2 if WIDE.intersection(found) else i - 1
-            reversal = any(name not in CONTINUATION for name in found)
-            trend = first >= 11 and (bars[first - 1].close - bars[first - 11].close) * sign <= -a
-            near = next((f"{label} {value:.2f}" for label, value in levels(i)
-                         if abs(extreme - value) <= .25 * a and (bar.close - value) * sign > 0), None)
-            trigger = bar.high if sign == 1 else bar.low
-            confirmed = None if i + 1 >= len(bars) else (bars[i + 1].close - trigger) * sign > 0
-            if reversal and trend and near and confirmed:
-                context = "Đủ bối cảnh"
-            elif reversal and trend and near and confirmed is None:
+            checks, trigger, stop, wait, known, hit = evaluate(i, sign, found)
+            shown = nearest(known)
+            if hit is not None and hit not in shown:
+                shown.append(hit)
+            applicable = [c for c in checks if c["status"] != "na"]
+            passed = sum(c["status"] == "pass" for c in applicable)
+            if passed == len(applicable):
+                context = "Đủ điều kiện"
+            elif all(c["status"] == "pass" or c["status"] == "pending" for c in applicable):
                 context = "Chờ nến xác nhận"
             else:
-                context = "Thiếu bối cảnh"
-            stop = (low if sign == 1 else high) - sign * .1 * a
+                context = f"Đạt {passed}/{len(applicable)}"
             risk = (trigger - stop) * sign
             patterns = [dict(zip(("code", "name", "english"), (code, *NAMES[code][0 if sign == 1 else 1])),
                              continuation=code in CONTINUATION, stats=history(timeframe, code, sign))
                         for code in found]
             names = [f'{item["name"]} ({item["english"]})' for item in patterns]
             word = "tăng" if sign == 1 else "giảm"
+            bar = bars[i]
             identity = f"{STRATEGY}:{source}:{symbol}:{timeframe}:{bar.time}:{sign}"
-            yes = {True: "có", False: "không", None: "chưa đóng"}
+            symbols = {"pass": "✓", "fail": "✗", "pending": "…", "na": "–"}
             result.append(dict(
                 id=identity, event_id=identity, strategy=STRATEGY, version=VERSION,
                 symbol=symbol, source=source, timeframe=timeframe,
                 setup=patterns[0]["name"] + (f" +{len(patterns) - 1}" if len(patterns) > 1 else ""),
-                candle_patterns=patterns,
+                candle_patterns=patterns, checks=checks, confirm_bars=wait,
+                zones=[z | {"hit": z is hit} for z in shown],
                 direction="BUY" if sign == 1 else "SHORT",
                 time=bar.time, confirmed_at=bar.time + step, expires_at=bar.time + 11 * step,
                 entry=trigger, entry_low=trigger, entry_high=trigger, stop=stop,
                 targets=[trigger + sign * 2 * risk], rr=2.0, score=75, eligible=False,
                 status="watching", context=context,
                 reason=f"{context} · mô hình báo {word}. Mức Entry/SL/TP chỉ để tham khảo, chưa được kiểm định là có lợi thế.",
-                evidence=[
-                    "Mô hình: " + ", ".join(names) + ".",
-                    f"Xu hướng ngược trước đó: {yes[bool(trend)]}.",
-                    f"Tại hỗ trợ/kháng cự: {near or 'không'}.",
-                    f"Nến kế xác nhận: {yes[confirmed]}.",
-                    f"Entry khi vượt cực trị nến tín hiệu {trigger:.2f}; SL ngoài mô hình; TP 2R.",
-                ],
+                evidence=["Mô hình: " + ", ".join(names) + "."]
+                + [f"{symbols[c['status']]} {c['label']}: {c['detail']}" for c in checks],
             ))
     return result

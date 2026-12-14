@@ -9,92 +9,376 @@ MONDAY = 20_457  # 2026-01-05, London = UTC
 
 
 def candle(time, open_, close, high=None, low=None):
-    return Candle(time=time, open=open_, close=close,
-                  high=max(open_, close) + .5 if high is None else high,
-                  low=min(open_, close) - .5 if low is None else low)
+    return Candle(
+        time=time,
+        open=open_,
+        close=close,
+        high=max(open_, close) + .5 if high is None else high,
+        low=min(open_, close) - .5 if low is None else low,
+    )
 
 
 def rising_daily(day, days=90):
-    """Đủ lịch sử ngày với xu hướng tăng; ngày trước có đỉnh 130, đáy 90."""
-    rows = [(day - n, 100.0 - n * .1, 130.0, 90.0) for n in range(days, 0, -1)]
+    """Đủ lịch sử ngày với xu hướng tăng; không đặt vùng cản ngay sát giá hiện tại."""
+    rows = [(day - n, 1800.0 + (days - n) * 2.0, 1805.0 + (days - n) * 2.0, 1795.0 + (days - n) * 2.0)
+            for n in range(days, 0, -1)]
     return [row for row in rows if g.weekday(row[0])]
 
 
-def session(closes_after_asia):
-    """48 nến 30m: phiên Á đi ngang quanh 100 (đỉnh 100.5), sau 07:00 theo closes."""
-    start = MONDAY * g.DAY
-    closes = [100.0] * 14 + closes_after_asia
-    closes += [closes[-1]] * (48 - len(closes))
-    return [candle(start + i * STEP, closes[i - 1] if i else 100.0, close) for i, close in enumerate(closes)]
-
-
-def london_asia(bars):
-    return [p for p in g.build_plans(bars, "XAUUSD", "30m", "test", rising_daily(MONDAY))
-            if p["setup"] == "London · biên Á"]
-
-
-def test_fresh_break_enters_at_next_open():
-    bars = session([100.0, 102.0, 102.0])
-    plan = london_asia(bars)[0]
-    assert plan["direction"] == "BUY"
-    assert plan["time"] == bars[15].time
-    assert plan["entry"] == bars[16].open
-    assert plan["stop"] < bars[15].close < plan["targets"][0]
-
-
-def test_price_already_beyond_level_is_not_chased():
-    bars = session([102.0])
-    # Phá ngay nến 07:00; các nến sau vẫn nằm ngoài mốc, không phát thêm tín hiệu.
-    assert [p["time"] for p in london_asia(bars)] == [bars[14].time]
-
-
-def test_take_profit_stop_and_session_exit():
-    quiet = session([100.0, 102.0, 102.0])
-    assert london_asia(quiet)[0]["reference_outcome"]["outcome"] == "time_exit"
-    assert london_asia(session([100.0, 102.0, 102.0, 140.0]))[0]["reference_outcome"]["outcome"] == "tp"
-    stopped = london_asia(session([100.0, 102.0, 102.0, 60.0]))[0]
-    assert stopped["reference_outcome"]["outcome"] == "sl"
-    assert stopped["status"] == "invalidated"
-    exit_time = london_asia(quiet)[0]["reference_outcome"]["exit_time"]
-    assert exit_time + STEP == MONDAY * g.DAY + 21 * 3600
-
-
-def random_bars(days=100, seed=11):
+def random_bars(days=140, seed=11):
+    """Giữ hàm dùng chung cho test_trendlines, test_zones, test_candle_patterns."""
     rng, price, bars = random.Random(seed), 2000.0, []
     for day in range(MONDAY, MONDAY + days):
         if not g.weekday(day):
             continue
         for slot in range(42):  # nghỉ 21:00-24:00 UTC
             close = price + rng.gauss(0, 3)
-            bars.append(candle(day * g.DAY + slot * STEP, price, close,
-                               max(price, close) + rng.random(), min(price, close) - rng.random()))
+            bars.append(candle(
+                day * g.DAY + slot * STEP,
+                price,
+                close,
+                max(price, close) + rng.random(),
+                min(price, close) - rng.random(),
+            ))
             price = close
     return bars
 
 
+def descending_tl_break_bars(*, fomo_spike: bool = False):
+    """Dựng chuỗi nến 30m có trendline kháng cự giảm rõ (2 đỉnh pivot),
+    cụm nến đảo chiều tăng, rồi nến phá lên dứt khoát (hoặc nến FOMO quá lớn)."""
+    start = MONDAY * g.DAY + 6 * 3600
+    # Các đỉnh giảm dần ở index 10 (high=2020) và index 20 (high=2014) -> slope = -0.6/nến
+    # Tới index 28 đường kháng cự ở ~2009.2; sau đó phá lên!
+    prices = [
+        # 0..10: đi lên đỉnh 1 tại idx 10 (2020)
+        (2005, 2006), (2006, 2007), (2007, 2008), (2008, 2010), (2010, 2012),
+        (2012, 2014), (2014, 2015), (2015, 2016), (2016, 2018), (2018, 2019),
+        (2019, 2019.5),  # idx 10: pivot high 1 (high=2020)
+        # 11..15: giảm nhẹ
+        (2019.5, 2017), (2017, 2015), (2015, 2013), (2013, 2011), (2011, 2010),
+        # 16..20: hồi lên đỉnh 2 thấp hơn tại idx 20 (high=2014)
+        (2010, 2011), (2011, 2012), (2012, 2012.5), (2012.5, 2013),
+        (2013, 2013.5),  # idx 20: pivot high 2 (high=2014)
+        # 21..26: lùi xuống đáy tích lũy rồi tạo engulfing tăng tại idx 27
+        (2013.5, 2012), (2012, 2010), (2010, 2008), (2008, 2007), (2007, 2006),
+        (2006, 2005.5),  # idx 26: đỏ nhẹ
+        (2005.4, 2007.5),  # idx 27: nhấn chìm tăng (bullish engulfing)
+    ]
+    bars = [candle(start + i * STEP, o, c) for i, (o, c) in enumerate(prices)]
+    # idx 28: nến phá trendline kháng cự (~2009.2)
+    if fomo_spike:
+        # Biên độ quá lớn (> 2.4 ATR) -> bị loại vì FOMO
+        bars.append(candle(start + 28 * STEP, 2007.5, 2026.0, high=2027.0, low=2006.0))
+    else:
+        # Nến phá dứt khoát (~1.2 ATR, đóng sát đỉnh)
+        bars.append(candle(start + 28 * STEP, 2007.5, 2011.2, high=2011.4, low=2007.0))
+    # Thêm vài nến chạy tiếp sau khi vào lệnh
+    for k in range(29, 36):
+        prev = bars[-1].close
+        bars.append(candle(start + k * STEP, prev, prev + 1.5))
+    return bars
+
+
+def test_decisive_tl_break_enters_next_open_with_wick_sl_and_3r_tp():
+    bars = descending_tl_break_bars(fomo_spike=False)
+    plans = [p for p in g.build_plans(bars, "XAUUSD", "30m", "test", rising_daily(MONDAY))
+             if p["setup"] == g.CONFLUENCE_SLEEVE.label]
+    assert len(plans) == 1
+    plan = plans[0]
+    assert plan["direction"] == "BUY"
+    assert plan["time"] == bars[28].time
+    assert plan["entry"] == bars[29].open
+    # SL phải nằm dưới râu nến phá (low=2007.0)
+    assert plan["stop"] < bars[28].low
+    risk = bars[28].close - plan["stop"]
+    assert abs((plan["targets"][0] - bars[28].close) - 3.0 * risk) < 1e-6
+
+
+def test_fomo_oversized_break_candle_is_rejected():
+    bars = descending_tl_break_bars(fomo_spike=True)
+    plans = [p for p in g.build_plans(bars, "XAUUSD", "30m", "test", rising_daily(MONDAY))
+             if p["setup"] == g.CONFLUENCE_SLEEVE.label]
+    assert plans == []
+
+
+def test_break_candle_closing_beyond_tl_start_is_rejected():
+    """Nến phá đóng vượt quá điểm bắt đầu (start_price = 2020.0) của trendline -> loại (FOMO)."""
+    bars = descending_tl_break_bars(fomo_spike=False)
+    # Điểm bắt đầu trendline kháng cự ở idx 10 có high = 2020.0; đẩy giá đóng idx 28 vượt 2020.0
+    # nhưng vẫn giữ biên nhỏ bằng cách nâng nhẹ 2 nến trước không vượt TL, hoặc nâng close vượt 2020.1
+    # Ở chuỗi mẫu ATR ~ 2.0 -> kéo trendline thấp hơn (high idx 10 = 2012.0, idx 20 = 2010.0) để nến phá ~1.5 ATR vượt 2012.0
+    start = MONDAY * g.DAY + 6 * 3600
+    bars2 = []
+    # Tạo 2 đỉnh nông 2011.5 (idx 10) và 2010.2 (idx 20) -> slope = -0.13/nến, tại idx 28 đường TL ở ~2009.16
+    vals = [
+        (2008, 2008.5), (2008.5, 2009), (2009, 2009.5), (2009.5, 2010), (2010, 2010.2),
+        (2010.2, 2010.4), (2010.4, 2010.6), (2010.6, 2010.8), (2010.8, 2010.9), (2010.9, 2011.0),
+        (2011.0, 2011.0),  # idx 10: high=2011.5 (điểm bắt đầu TL)
+        (2011.0, 2010.0), (2010.0, 2009.2), (2009.2, 2008.5), (2008.5, 2008.0), (2008.0, 2007.8),
+        (2007.8, 2008.2), (2008.2, 2008.6), (2008.6, 2009.0), (2009.0, 2009.4),
+        (2009.4, 2009.7),  # idx 20: high=2010.2
+        (2009.7, 2009.0), (2009.0, 2008.2), (2008.2, 2007.5), (2007.5, 2007.2), (2007.2, 2007.0),
+        (2007.0, 2006.8),
+        (2006.7, 2008.8),  # idx 27: engulfing tăng
+    ]
+    for i, (o, c) in enumerate(vals):
+        bars2.append(candle(start + i * STEP, o, c))
+    # idx 28: phá TL (~2009.16) và đóng tận 2012.2 (> điểm đầu TL 2011.5) với biên vừa phải
+    bars2.append(candle(start + 28 * STEP, 2008.8, 2012.2, high=2012.3, low=2008.6))
+    for k in range(29, 34):
+        prev = bars2[-1].close
+        bars2.append(candle(start + k * STEP, prev, prev + 0.5))
+    assert g.build_plans(bars2, "XAUUSD", "30m", "test", rising_daily(MONDAY)) == []
+
+
+def test_manual_reversal_stop_applies_from_next_bar_and_only_tightens():
+    start = MONDAY * g.DAY + 6 * 3600
+    closes = [100.0, 102.0, 104.0, 104.0, 90.0]
+    bars = [candle(start + i * STEP, closes[i - 1] if i else 100.0, c) for i, c in enumerate(closes)]
+    signal = dict(index=1, sign=1, stop=95.0, target=200.0, end=start + 10 * STEP)
+    loose, _ = g.simulate(bars, STEP, signal, {2: {1: 90.0}})
+    assert loose["outcome"] == "sl" and loose["stop_moves"] == [] and loose["exit_price"] < 95.01
+    moved, at = g.simulate(bars, STEP, signal, {3: {1: 101.0}})
+    assert moved["outcome"] == "trail" and moved["exit_price"] == 101.0 and at == 4
+    assert moved["stop_moves"] == [{"time": bars[3].time, "price": 101.0, "reason": "reversal"}]
+
+
+def test_p6_structure_stop_moves_without_r_threshold():
+    """Dời SL P6 thuần cấu trúc: kích hoạt khi có cụm đảo chiều hoặc gãy TL mà không cần mốc +R."""
+    start = MONDAY * g.DAY + 6 * 3600
+    # Dựng 25 nến đủ cho build_stop_context: tạo swing low xác nhận ở idx 15, sau đó vào lệnh ở idx 16
+    # rồi tạo cụm 2 nến đảo chiều giảm ở idx 19, 20 trong khi giá vẫn đang lỗ nhẹ so với entry.
+    bars = []
+    p = 2000.0
+    for i in range(15):
+        bars.append(candle(start + i * STEP, p, p + 0.5, high=p + 1.0, low=p - 0.5))
+        p += 0.3
+    # idx 15: đáy swing thấp cục bộ rõ (2002.0), sau đó idx 16..18 cao hơn để xác nhận tại idx 18
+    bars.append(candle(start + 15 * STEP, 2004.0, 2003.5, high=2004.5, low=2002.0))
+    bars.append(candle(start + 16 * STEP, 2003.5, 2006.0, high=2006.5, low=2003.0))  # tín hiệu
+    bars.append(candle(start + 17 * STEP, 2006.0, 2006.2, high=2006.6, low=2004.5))  # entry = 2006.0
+    bars.append(candle(start + 18 * STEP, 2006.2, 2006.6, high=2007.0, low=2005.0))  # xác nhận swing 2002.0
+    # idx 19: nến đỏ nhấn chìm giảm (bearish engulfing), giá đang dưới entry (lỗ nhẹ -> 0 phụ thuộc +R!)
+    bars.append(candle(start + 19 * STEP, 2006.7, 2005.5, high=2007.0, low=2005.2))
+    # idx 20: sao băng / pinbar đỉnh ngược lệnh -> cụm >= 2 nến đảo chiều trong 5 nến!
+    bars.append(candle(start + 20 * STEP, 2005.5, 2005.4, high=2008.2, low=2005.2))
+    # idx 21: xuyên xuống dưới swing SL mới (~2001.8) nhưng vẫn trên SL ban đầu (1995.0)
+    bars.append(candle(start + 21 * STEP, 2005.4, 2000.5, high=2005.5, low=2000.0))
+
+    ctx = g.build_stop_context(bars, "30m")
+    signal = dict(index=16, sign=1, stop=1995.0, target=2040.0, end=start + 30 * STEP)
+    outcome, exit_idx = g.simulate(bars, STEP, signal, stop_ctx=ctx)
+    assert outcome["stop_moves"], "P6 phải dời SL theo cụm đảo chiều ngay cả khi chưa đạt mốc +R"
+    assert outcome["outcome"] == "trail"
+    assert exit_idx == 21
+    assert outcome["exit_price"] > 1995.0
+
+
+def test_p6_armed_reversal_moves_sl_when_new_swing_confirms_later():
+    """Nếu cụm đảo chiều xuất hiện trước khi swing mới xác nhận, SL vẫn tự kéo ngay khi swing xác nhận."""
+    start = MONDAY * g.DAY + 6 * 3600
+    bars = []
+    # 0..15: tạo một đỉnh swing cũ cao hơn SL (2023.5 ở idx 5), rồi đi xuống vùng 2015
+    highs_pre = [2020, 2021, 2021.5, 2022, 2022.5, 2023.5, 2022, 2021, 2020, 2019, 2018.5, 2018, 2017.5, 2017, 2016.5, 2016]
+    for i, hi in enumerate(highs_pre):
+        bars.append(candle(start + i * STEP, hi - 0.5, hi - 0.8, high=hi, low=hi - 1.0))
+    # idx 16: nến tín hiệu SELL, idx 17: vào lệnh SELL @ 2015.0, SL = 2022.0 (< đỉnh cũ 2023.5), TP = 1990.0
+    bars.append(candle(start + 16 * STEP, 2015.5, 2015.0, high=2016.0, low=2014.5))
+    bars.append(candle(start + 17 * STEP, 2015.0, 2012.0, high=2015.2, low=2011.8))  # entry
+    # idx 18..19: tạo cụm đảo chiều tăng (đáy nhíp + marubozu tăng) -> bật armed_reason (nhưng piv_hi vẫn là 2023.5 > SL)
+    bars.append(candle(start + 18 * STEP, 2012.0, 2012.8, high=2013.0, low=2011.8))
+    bars.append(candle(start + 19 * STEP, 2012.8, 2016.5, high=2016.6, low=2012.8))
+    # idx 20: tạo đỉnh hồi cục bộ (high = 2017.0 < SL 2022.0), cần 3 nến phải (21, 22, 23) mới xác nhận!
+    bars.append(candle(start + 20 * STEP, 2016.5, 2015.5, high=2017.0, low=2015.2))
+    bars.append(candle(start + 21 * STEP, 2015.5, 2014.5, high=2015.6, low=2014.2))
+    bars.append(candle(start + 22 * STEP, 2014.5, 2013.8, high=2014.7, low=2013.5))
+    bars.append(candle(start + 23 * STEP, 2013.8, 2013.0, high=2014.0, low=2012.8))  # xác nhận swing 2017.0 -> dời SL!
+    # idx 24: giật ngược lên 2018.5 -> phải chạm SL đã dời (~2017.2) thay vì giữ tới SL cũ (2022.0)
+    bars.append(candle(start + 24 * STEP, 2013.0, 2018.5, high=2019.0, low=2012.9))
+
+    ctx = g.build_stop_context(bars, "30m")
+    signal = dict(index=16, sign=-1, stop=2022.0, target=1990.0, end=start + 40 * STEP)
+    outcome, exit_idx = g.simulate(bars, STEP, signal, stop_ctx=ctx)
+    assert outcome["stop_moves"], "Phải kéo SL xuống dưới swing 2017.0 ngay khi xác nhận tại idx 23"
+    assert outcome["stop_moves"][-1]["time"] == bars[23].time
+    assert outcome["outcome"] == "trail"
+    assert exit_idx == 24
+    assert outcome["exit_price"] < 2018.5
+
+
+def test_c2_continuation_cluster_trails_stop_to_last_two_bars():
+    """Cụm mô hình tiếp diễn thuận chiều (nhấn chìm + marubozu cùng hướng) tự kéo SL sát 2 nến cuối."""
+    start = MONDAY * g.DAY + 6 * 3600
+    bars = [candle(start + i * STEP, 2020.0, 2019.8, high=2020.3, low=2019.5) for i in range(16)]
+    # idx 16: tín hiệu SELL, idx 17: entry SELL @ 2019.5, SL = 2024.0, TP = 2000.0
+    bars.append(candle(start + 16 * STEP, 2019.8, 2019.5, high=2020.0, low=2019.3))
+    bars.append(candle(start + 17 * STEP, 2019.5, 2020.1, high=2020.2, low=2019.4))  # xanh nhẹ trước nhấn chìm
+    # idx 18: nhấn chìm giảm (bearish engulfing)
+    bars.append(candle(start + 18 * STEP, 2020.2, 2018.8, high=2020.3, low=2018.7))
+    # idx 19: nến nghỉ nhẹ
+    bars.append(candle(start + 19 * STEP, 2018.8, 2018.5, high=2019.0, low=2018.4))
+    # idx 20: marubozu giảm mạnh -> đủ 2 nến tiếp diễn mạnh (idx 18 & 20) -> kéo SL xuống sát đỉnh idx 19..20 (~2019.1)
+    bars.append(candle(start + 20 * STEP, 2018.5, 2016.5, high=2018.5, low=2016.5))
+    # idx 21: giật ngược lên 2020.0 -> phải thoát lãi ở SL đã dời (~2019.1) thay vì giữ tới SL cũ 2024.0
+    bars.append(candle(start + 21 * STEP, 2016.5, 2020.0, high=2020.2, low=2016.4))
+
+    ctx = g.build_stop_context(bars, "30m")
+    signal = dict(index=16, sign=-1, stop=2024.0, target=2000.0, end=start + 40 * STEP)
+    outcome, exit_idx = g.simulate(bars, STEP, signal, stop_ctx=ctx)
+    assert any(m["reason"] == "cụm tiếp diễn thuận chiều" for m in outcome["stop_moves"])
+    assert outcome["outcome"] == "trail"
+    assert exit_idx == 21
+    assert outcome["exit_price"] < 2019.5  # đã khóa lãi dưới entry 2019.5!
+
+
+def test_doji_base_with_same_direction_patterns_trails_stop_under_dojis():
+    """Đang BUY gặp cụm nến Doji/thân nhỏ liên tiếp kèm ≥2 tín hiệu mô hình tăng → kéo SL sát dưới cụm Doji."""
+    start = MONDAY * g.DAY + 6 * 3600
+    bars = [candle(start + i * STEP, 3704.0, 3704.5, high=3705.2, low=3703.5) for i in range(15)]
+    # idx 15: tín hiệu BUY; idx 16: entry BUY @ 3706.9, SL = 3703.0, TP = 3718.0
+    bars.append(candle(start + 15 * STEP, 3704.2, 3706.8, high=3706.9, low=3703.5))
+    bars.append(candle(start + 16 * STEP, 3706.9, 3709.5, high=3709.8, low=3706.3))  # entry
+    bars.append(candle(start + 17 * STEP, 3709.5, 3712.0, high=3712.5, low=3709.4))  # tăng mạnh
+    # idx 18..20: đi ngang tạo cụm nến Doji/thân nhỏ quanh đáy phẳng 3709.4 kèm 2 đáy nhíp (tweezer tăng)
+    bars.append(candle(start + 18 * STEP, 3710.8, 3709.9, high=3711.1, low=3709.5))  # đỏ nhẹ
+    bars.append(candle(start + 19 * STEP, 3709.9, 3710.3, high=3710.7, low=3709.48))  # thân nhỏ + tweezer tăng #1
+    bars.append(candle(start + 20 * STEP, 3710.2, 3709.8, high=3710.7, low=3709.40))  # thân nhỏ đỏ
+    bars.append(candle(start + 21 * STEP, 3709.8, 3709.95, high=3710.2, low=3709.41))  # Doji + tweezer tăng #2 -> dời SL!
+    # idx 22: rơi thủng đáy cụm Doji (3709.40) xuống 3707.5 -> phải chốt lãi trên entry 3706.9!
+    bars.append(candle(start + 22 * STEP, 3709.9, 3707.5, high=3710.0, low=3707.4))
+
+    ctx = g.build_stop_context(bars, "30m")
+    signal = dict(index=15, sign=1, stop=3703.0, target=3718.0, end=start + 40 * STEP)
+    outcome, exit_idx = g.simulate(bars, STEP, signal, stop_ctx=ctx)
+    assert any(m["reason"] == "nền doji + tín hiệu thuận chiều" for m in outcome["stop_moves"])
+    assert outcome["outcome"] == "trail"
+    assert exit_idx == 22
+    assert outcome["exit_price"] > 3708.5  # chốt lãi sạch trên entry 3706.9!
+
+
 def test_no_lookahead_and_no_duplicate_entries():
-    bars = random_bars()
+    bars = random_bars(days=200, seed=11)
     full = g.build_plans(bars, "XAUUSD", "30m", "test")
-    assert len(full) > 20
-    keys = [(p["time"], p["direction"]) for p in full if p["status"] != "cancelled"]
+    assert len(full) >= 3
+    keys = [(p["setup"], p["time"], p["direction"]) for p in full if p["status"] != "cancelled"]
     assert len(keys) == len(set(keys))
-    for cut in (len(bars) - 500, len(bars) - 137, len(bars) - 1):
+    for cut in (len(bars) - 600, len(bars) - 200, len(bars) - 10):
         prefix = {p["id"]: p for p in g.build_plans(bars[:cut], "XAUUSD", "30m", "test")}
         last = bars[cut - 1].time
-        assert set(prefix) == {p["id"] for p in full if p["time"] <= last}
+        # Bỏ 1 nến sát mép cắt vì find_signals cần br + 1 < len(bars) để có thể vào ở nến kế
+        safe_last = bars[cut - 2].time
+        assert {pid for pid in prefix if prefix[pid]["time"] <= safe_last} == {
+            p["id"] for p in full if p["time"] <= safe_last
+        }
         for plan in full:
             outcome = plan["reference_outcome"]
-            if outcome["exit_time"] is not None and outcome["exit_time"] < last:
+            if outcome["exit_time"] is not None and outcome["exit_time"] < safe_last:
                 assert prefix[plan["id"]]["reference_outcome"] == outcome
 
 
+def test_ema_pullback_entry_triggers_with_ema_factors():
+    """Hồi EMA-1D (EMA48 trên 30m) + D1 3/3 + mô hình nến mạnh bật dứt khoát → vào lệnh ema-pb."""
+    start = MONDAY * g.DAY + 6 * 3600
+    bars = []
+    # 0..55: xu hướng tăng nhẹ nhàng để EMA48 dốc lên và giá nằm trên EMA48 (~2-3 ATR)
+    p = 2000.0
+    for i in range(56):
+        step_up = 0.55 if i % 2 == 0 else -0.15
+        o, c = p, p + step_up
+        bars.append(candle(start + i * STEP, o, c, high=max(o, c) + 0.5, low=min(o, c) - 0.5))
+        p = c
+    # 56..63: kéo hồi nhẹ nhàng (nến nhỏ xen kẽ, không xả mạnh tạo cụm bán) về sát EMA48
+    ema_ref = g._ema_series([b.close for b in bars], 48)[-1]
+    for k in range(8):
+        idx = 56 + k
+        target_c = p - (p - (ema_ref + 0.35)) * (k + 1) / 8
+        o = bars[-1].close
+        c = target_c if k % 2 == 0 else o + 0.1
+        bars.append(candle(start + idx * STEP, o, c, high=max(o, c) + 0.45, low=min(o, c) - 0.45))
+    # 64: chạm nhẹ sát EMA48 với râu dưới rồi rút lên nhẹ
+    ema_64 = g._ema_series([b.close for b in bars], 48)[-1]
+    bars.append(candle(start + 64 * STEP, ema_64 + 0.25, ema_64 + 0.05, high=ema_64 + 0.4, low=ema_64 - 0.15))
+    # 65: nến bật Marubozu + Nhấn chìm tăng mạnh ngay trên EMA48 (không FOMO, đóng sát đỉnh)
+    ema_65 = g._ema_series([b.close for b in bars], 48)[-1]
+    bars.append(candle(start + 65 * STEP, ema_65 + 0.0, ema_65 + 2.2, high=ema_65 + 2.22, low=ema_65 - 0.05))
+    # Các nến sau để vào lệnh tại open idx 66
+    for k in range(66, 73):
+        prev = bars[-1].close
+        bars.append(candle(start + k * STEP, prev, prev + 1.0))
+
+    plans = g.build_plans(bars, "XAUUSD", "30m", "test", rising_daily(MONDAY))
+    ema_plans = [pl for pl in plans if pl["setup"] == g.EMA_PB_SLEEVE.label]
+    assert ema_plans, f"Kỳ vọng có lệnh Hồi EMA 1D, thực tế: {[pl['setup'] for pl in plans]}"
+    pl = ema_plans[0]
+    assert pl["direction"] == "BUY"
+    assert pl["entry_factors"]["kind"] == "ema_pb"
+    assert pl["entry_factors"]["ema"]["period"] == 48
+    assert len(pl["entry_factors"]["ema"]["points"]) >= 10
+    sig_bar = next(b for b in bars if b.time == pl["time"])
+    assert pl["stop"] < sig_bar.low
+
+
+def test_all_three_sleeves_independent_and_causal():
+    """3 nguồn (Phá TL + Hồi EMA-1D + Retest S/R) chạy tách riêng độc lập:
+    không nguồn nào chặn lệnh nguồn cũ (Phá TL), trong cùng 1 nguồn không chồng lệnh."""
+    bars = random_bars(days=260, seed=11)
+    plans = g.build_plans(bars, "XAUUSD", "30m", "test")
+    assert len(plans) >= 8
+    setups = {p["setup"] for p in plans}
+    assert len(setups) >= 2, f"Kỳ vọng có nhiều hơn 1 nguồn entry hoạt động, thực tế: {setups}"
+
+    # Trong cùng 1 nguồn entry (theo sleeve key) không bao giờ mở 2 lệnh chồng nhau
+    prev_exit_by_sleeve: dict[str, int] = {}
+    for p in plans:
+        sleeve_key = p["id"].split(":")[5]
+        out = p["reference_outcome"]
+        if out["entry_time"] is not None:
+            assert out["entry_time"] >= prev_exit_by_sleeve.get(sleeve_key, -1)
+            prev_exit_by_sleeve[sleeve_key] = out["exit_time"] if out["exit_time"] is not None else 10**18
+        ef = p["entry_factors"]
+        assert ef and ef["kind"] in ("tl_break", "ema_pb", "sr_retest", "candle_qualified")
+        if ef["kind"] == "tl_break":
+            assert ef["trendline"]["touch_count"] >= 2
+        elif ef["kind"] == "ema_pb":
+            assert ef["ema"]["period"] == 48 and len(ef["ema"]["points"]) >= 2
+        elif ef["kind"] == "sr_retest":
+            assert ef["sr_retest"]["touches"] >= 3 and ef["sr_retest"]["wait_bars"] >= 2
+        elif ef["kind"] == "candle_qualified":
+            assert ef["candle_pattern"]["passed"] >= ef["candle_pattern"]["total"] - 1 > 0
+            assert ef["candle_pattern"].get("skipped") in (None, "session", "confirm")
+
+    # Đảm bảo 100% lệnh Phá TL cũ không hề bị nguồn mới chặn hay tác động
+    ctx = g.build_stop_context(bars, "30m")
+    tl_only_sigs = [
+        s for s in g.find_signals(bars, STEP, timeframe="30m", ctx=ctx)
+        if s["sleeve"].key == g.CONFLUENCE_SLEEVE.key
+    ]
+    tl_only_times, busy = [], 0
+    for s in tl_only_sigs:
+        if s["index"] < busy:
+            continue
+        _, ex = g.simulate(bars, STEP, s, stop_ctx=ctx, spread=g.spread_for("XAUUSD"))
+        busy = len(bars) + 1 if ex is None else ex
+        tl_only_times.append(bars[s["index"]].time)
+    prod_tl_times = [p["time"] for p in plans if p["setup"] == g.CONFLUENCE_SLEEVE.label]
+    assert prod_tl_times == tl_only_times
+
+
 def test_engine_report_and_unsupported_inputs():
-    bars = random_bars()
+    bars = random_bars(days=200, seed=11)
     result = analyze(bars, "XAUUSD", "30m", "test", True, "gold-breakout")
     assert result["version"] == g.VERSION and result["plans"]
     report = g.report(result["plans"])
     closed = [t for t in report["trades"] if t["outcome"] in g.CLOSED]
     assert report["metrics"]["trades"] == len(closed)
     assert report["equity"][-1]["r"] == round(sum(t["r"] for t in closed), 4)
-    assert not analyze(bars, "BTCUSDT", "30m", "test", True, "gold-breakout")["plans"]
-    assert not analyze(bars, "XAUUSD", "1d", "test", True, "gold-breakout")["plans"]
+    assert analyze(bars, "BTCUSDT", "30m", "test", True, "gold-breakout")["plans"]
+    assert not analyze(bars, "UNKNOWN", "30m", "test", True, "gold-breakout")["plans"]
+    daily_bars = [
+        candle(MONDAY * g.DAY + i * g.DAY, 2000.0 + i * 2.0, 2001.5 + i * 2.0, high=2002.5 + i * 2.0, low=1999.0 + i * 2.0)
+        for i in range(120)
+    ]
+    res_1d = analyze(daily_bars, "XAUUSD", "1d", "test", True, "gold-breakout")
+    assert res_1d["version"] == g.VERSION
+    assert "không phát lệnh" not in res_1d["summary"].get("alternative", "")

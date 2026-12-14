@@ -1,5 +1,7 @@
 # Gold session breakout (`gold-breakout/1.0.0`)
 
+> **Từ gold-breakout/2.0.0:** bỏ đóng theo giờ, thêm dời SL theo dấu hiệu đảo chiều. Các số bên dưới thuộc bản 1.0.0 (đóng theo giờ, SL cố định). Số của bản mới nằm ở [HUONG-DAN-VANG.md](../HUONG-DAN-VANG.md).
+
 Chiến lược mặc định cho XAUUSD trong app. Mã: `backend/app/analysis/gold_breakout.py`.
 
 ## Quy tắc

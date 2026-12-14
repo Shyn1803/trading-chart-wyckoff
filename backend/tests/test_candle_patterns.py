@@ -40,8 +40,41 @@ def test_opposing_pin_bar_cancels_the_pattern():
     assert "harami" in {c["code"] for p in last for c in p["candle_patterns"]}
 
 
-def test_only_closed_gold_candles_and_no_lookahead():
-    assert cp.detect(downtrend_then_engulfing(), "BTCUSDT", "15m", "test") == []
+def test_every_pattern_gets_the_same_checks():
+    found = cp.detect(random_bars(days=20), "XAUUSD", "15m", "test")
+    assert {c["key"] for p in found for c in p["checks"]} == set(cp.CHECKS)
+    assert all([c["key"] for c in p["checks"]] == list(cp.CHECKS) for p in found)
+    for plan in found:
+        statuses = [c["status"] for c in plan["checks"] if c["status"] != "na"]
+        assert (plan["context"] == "Đủ điều kiện") == all(s == "pass" for s in statuses)
+
+
+def test_momentum_pattern_is_not_judged_as_a_reversal():
+    bars = [candle(i, 100 + i, 101.5 + i, 99.5 + i, 101 + i) for i in range(20)]
+    bars.append(candle(20, 120, 126, 120, 126))  # marubozu tăng trong đà tăng
+    last = next(p for p in cp.detect(bars, "XAUUSD", "15m", "test")
+                if p["time"] == bars[-1].time and p["direction"] == "BUY")
+    assert last["candle_patterns"][0]["continuation"]
+    assert next(c for c in last["checks"] if c["key"] == "trend")["status"] == "pass"
+
+
+def test_volume_check_uses_the_supplied_volumes_only():
+    bars = downtrend_then_engulfing()
+    last = bars[-1].time
+
+    def volume_check(volumes):
+        plan = next(p for p in cp.detect(bars, "XAUUSD", "15m", "test", volumes=volumes)
+                    if p["time"] == last and p["direction"] == "BUY")
+        return next(c for c in plan["checks"] if c["key"] == "volume")["status"]
+
+    assert volume_check(None) == "na"
+    assert volume_check({b.time: 100.0 for b in bars} | {last: 250.0}) == "pass"
+    assert volume_check({b.time: 100.0 for b in bars} | {last: 40.0}) == "fail"
+
+
+def test_only_closed_candles_and_no_lookahead():
+    assert cp.detect(downtrend_then_engulfing(), "UNKNOWN", "15m", "test") == []
+    assert cp.detect(downtrend_then_engulfing(), "BTCUSDT", "15m", "test")
     bars = random_bars(days=20)
     full = cp.detect(bars, "XAUUSD", "30m", "test")
     assert len(full) > 100

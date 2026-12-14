@@ -270,14 +270,17 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       const offHover = w.chart.on("crosshair:move", (event) => {
         if (event.source === "linked") return;
         const plot = event.paneIndex === 0 ? w.chart.plotRect(0) : null;
-        planWindow.setHover(
+        const point =
           event.point && plot && event.pointerType !== "touch"
             ? {
                 x: event.point.x - plot.left,
                 y: event.point.y - plot.top,
               }
-            : null,
-        );
+            : null;
+        planWindow.setHover(point);
+        layer.setHover(point);
+        candleLayer.setHover(point);
+        tradeLayer.setHover(point);
       });
       const offPan = w.chart.on("pan", () => {
         if (
@@ -448,6 +451,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         props.layers.candles ? (props.analysis?.patterns ?? []) : [],
         props.selectedEvent,
         props.theme,
+        props.layers.allCandles,
       );
       overlay.current?.update(
         props.analysis,

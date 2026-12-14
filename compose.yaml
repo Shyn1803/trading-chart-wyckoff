@@ -7,6 +7,7 @@ services:
       DATABASE_PATH: /data/wyckoff.db
       TWELVE_DATA_API_KEY: ${TWELVE_DATA_API_KEY:-}
       BINANCE_BASE_URL: ${BINANCE_BASE_URL:-https://data-api.binance.vision}
+      GOLD_VOLUME_URL: ${GOLD_VOLUME_URL-https://fapi.binance.com/fapi/v1/klines}
       DERIV_WS_URL: ${DERIV_WS_URL:-wss://api.derivws.com/trading/v1/options/ws/public}
     volumes:
       - market-data:/data

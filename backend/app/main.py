@@ -7,12 +7,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.analysis.engine import analyze, VERSION
-from app.analysis import candle_patterns, gold_breakout, zones
+from app.analysis import candle_patterns, gold_breakout, trendlines, zones
 from app.analysis.backtest import SIMULATOR_VERSION
 from app.analysis.research import evaluate
 from app.analysis.policy import policy_manifest
 from app.market.service import MarketService
-from app.models import SYMBOLS, INTERVALS, AlertRequest, BacktestRequest, ReplayRequest, Strategy
+from app.models import SYMBOLS, SYMBOL_META, INTERVALS, AlertRequest, BacktestRequest, ReplayRequest, Strategy, is_crypto, is_price_action_symbol
 from app.storage import Storage
 
 
@@ -82,7 +82,10 @@ def markets():
             {
                 "symbol": s,
                 "name": n,
-                "product": "spot" if s == "BTCUSDT" else "gold-reference",
+                "category": SYMBOL_META[s]["category"],
+                "source": SYMBOL_META[s]["source"],
+                "decimals": SYMBOL_META[s]["decimals"],
+                "product": "spot" if is_crypto(s) else "price-action-reference",
             }
             for s, n in SYMBOLS.items()
         ],
@@ -93,13 +96,20 @@ def markets():
 
 async def daily_context(symbol: str, strategy: str, end: int | None = None):
     """Nến ngày cho xu hướng/mốc ngày trước; cửa sổ chart ngắn không đủ 50 ngày."""
-    if strategy != gold_breakout.STRATEGY or symbol != "XAUUSD":
+    if strategy != gold_breakout.STRATEGY or not is_price_action_symbol(symbol):
         return None
     return (await app.state.market.snapshot(symbol, "1d", end))["bars"] or None
 
 
-async def patterns_for(bars, symbol: str, timeframe: str, source: str, daily=None):
-    return await asyncio.to_thread(candle_patterns.detect, bars, symbol, timeframe, source, daily)
+def with_volume(bars, strategy: str, volumes: dict):
+    """Chỉ luật dời SL của gold-breakout cần volume tham khảo; chiến lược khác giữ nến gốc."""
+    if strategy != gold_breakout.STRATEGY or not volumes:
+        return bars
+    return [b.model_copy(update={"volume": volumes.get(b.time, b.volume)}) for b in bars]
+
+
+async def patterns_for(bars, symbol: str, timeframe: str, source: str, daily=None, volumes=None):
+    return await asyncio.to_thread(candle_patterns.detect, bars, symbol, timeframe, source, daily, volumes)
 
 
 async def chart_payload(
@@ -111,12 +121,16 @@ async def chart_payload(
     bars = snap["bars"]
     if replay_index is not None:
         bars = [b for b in bars if b.closed][:replay_index]
-    daily = await daily_context(symbol, strategy, end)
+    daily = bars if timeframe == "1d" else await daily_context(symbol, strategy, end)
+    volumes = await app.state.market.gold_volume(timeframe, end) if symbol == "XAUUSD" else {}
     analysis = await asyncio.to_thread(
-        analyze, bars, symbol, timeframe, snap["source"], False, strategy, daily=daily
+        analyze, with_volume(bars, strategy, volumes), symbol, timeframe, snap["source"], False, strategy,
+        daily=daily,
     )
-    analysis["patterns"] = await patterns_for(bars, symbol, timeframe, snap["source"], daily)
+    analysis["patterns"] = await patterns_for(bars, symbol, timeframe, snap["source"], daily, volumes)
     analysis["zones"] = zones.detect(bars, symbol, timeframe, daily)
+    analysis["trendlines"] = trendlines.detect(bars, symbol, timeframe)
+    analysis["shape"] = trendlines.shape(bars, symbol, timeframe)
     if snap["status"] in ("stale", "unavailable", "delayed"):
         analysis["summary"]["trade_gate"] = "blocked"
         for p in analysis["plans"]:
@@ -126,10 +140,16 @@ async def chart_payload(
         analysis["summary"]["trade_gate"] = "experimental" if strategy != "legacy" else "ready"
     if replay_index is None and end is None and snap["status"] == "live":
         app.state.storage.record_signals(analysis["plans"])
+    # Ngoài luật dời SL ở trên, luật Wyckoff và tín hiệu không dùng volume của sàn khác.
+    shown = [b.model_dump() for b in bars]
+    if volumes and any(b["time"] in volumes for b in shown):
+        for b in shown:
+            b["volume"] = volumes.get(b["time"], b["volume"])
+        snap = snap | {"volume_type": "proxy", "message": "Giá tham chiếu · volume tham khảo từ Binance XAUUSDT"}
     return {
         **snap,
         "strategy": strategy,
-        "bars": [b.model_dump() for b in bars],
+        "bars": shown,
         "analysis": analysis,
         "replay": replay_index is not None,
     }
@@ -180,8 +200,10 @@ async def backtest(req: BacktestRequest):
     if len(snap["bars"]) < 50:
         raise HTTPException(409, "Không đủ dữ liệu để backtest")
     daily = await daily_context(req.symbol, req.strategy)
+    volumes = await app.state.market.gold_volume(req.timeframe) if req.symbol == "XAUUSD" else {}
     analysis = await asyncio.to_thread(
-        analyze, snap["bars"], req.symbol, req.timeframe, snap["source"], True, req.strategy, daily=daily
+        analyze, with_volume(snap["bars"], req.strategy, volumes), req.symbol, req.timeframe, snap["source"], True,
+        req.strategy, daily=daily,
     )
     if req.strategy == gold_breakout.STRATEGY:
         result = gold_breakout.report(analysis["plans"])
@@ -217,12 +239,20 @@ async def replay(req: ReplayRequest):
     bars = [b for b in req.bars if b.closed][: req.index]
     if any(a.time >= b.time for a, b in zip(bars, bars[1:])):
         raise HTTPException(422, "Replay bars must be strictly chronological")
+    volumes = {}
+    if req.symbol == "XAUUSD":
+        # Nến replay mang volume tham khảo; tách ra để phân tích giống hệt lúc live.
+        volumes = {b.time: b.volume for b in bars if b.volume is not None}
+        bars = [b.model_copy(update={"volume": None}) for b in bars]
     daily = await daily_context(req.symbol, req.strategy)
     analysis = await asyncio.to_thread(
-        analyze, bars, req.symbol, req.timeframe, req.source, False, req.strategy, daily=daily
+        analyze, with_volume(bars, req.strategy, volumes), req.symbol, req.timeframe, req.source, False,
+        req.strategy, daily=daily,
     )
-    analysis["patterns"] = await patterns_for(bars, req.symbol, req.timeframe, req.source, daily)
+    analysis["patterns"] = await patterns_for(bars, req.symbol, req.timeframe, req.source, daily, volumes)
     analysis["zones"] = zones.detect(bars, req.symbol, req.timeframe, daily)
+    analysis["trendlines"] = trendlines.detect(bars, req.symbol, req.timeframe)
+    analysis["shape"] = trendlines.shape(bars, req.symbol, req.timeframe)
     return analysis
 
 

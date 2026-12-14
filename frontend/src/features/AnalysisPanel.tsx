@@ -83,7 +83,7 @@ export function AnalysisPanel({
     <aside className="analysis-panel" aria-label="Phân tích Wyckoff">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">{snapshot?.strategy === "gold-entry" ? "GOLD ENTRY THỬ NGHIỆM" : "WYCKOFF ENGINE"}</span>
+          <span className="eyebrow">WYCKOFF ENGINE</span>
           <h2>Góc nhìn thị trường</h2>
         </div>
         <span
@@ -229,8 +229,8 @@ export function AnalysisPanel({
               </p>
             )}
             <p className="muted tiny">
-              {plan.exit_policy === "session-time"
-                ? "Chính sách tham chiếu: TP1 / SL, hoặc đóng khi hết phiên."
+              {plan.exit_policy === "reversal-trail"
+                ? "Chính sách tham chiếu: TP1 / SL, dời SL khi có dấu hiệu đảo chiều; không đóng theo giờ."
                 : plan.exit_policy
                 ? "Chính sách tham chiếu: TP1 / SL hoặc thoát sớm khi cặp cấu trúc ngược được xác nhận."
                 : plan.strategy === "candle-pattern"
@@ -238,9 +238,9 @@ export function AnalysisPanel({
                   : "Chính sách gốc: chốt toàn bộ tại TP1 hoặc SL."}
               {!focused && " TP2 / TP3 là mục tiêu mở rộng để tham khảo."}
             </p>
-            {plan.direction === "SHORT" && snapshot?.symbol === "BTCUSDT" && (
+            {plan.direction === "SHORT" && snapshot?.source === "binance" && (
               <p className="muted tiny">
-                Kịch bản giảm tham chiếu; BTC Spot không hỗ trợ mở vị thế short.
+                Kịch bản giảm tham chiếu; Spot không hỗ trợ mở vị thế short.
               </p>
             )}
             <p className="muted tiny">
@@ -259,8 +259,8 @@ export function AnalysisPanel({
                   {ounces ? `${(ounces / 100).toFixed(2)} lot · Rủi ro dự kiến $${price(ounces * riskPerOunce)}`
                     : `Bỏ qua · 0,01 lot cần ngân sách $${price(riskPerOunce)} và đủ ký quỹ`}
                 </small> : <small>
-                  {quantity.toFixed(snapshot?.symbol === "BTCUSDT" ? 5 : 3)}{" "}
-                  {snapshot?.symbol === "BTCUSDT" ? "BTC" : "oz tham chiếu"} ·{" "}
+                  {quantity.toFixed(snapshot?.source === "binance" ? 5 : 3)}{" "}
+                  {snapshot?.symbol ?? "đơn vị"} ·{" "}
                   {riskPercent}% vốn
                 </small>}
               </span>
@@ -374,7 +374,9 @@ export function AnalysisPanel({
           <b>{sourceLabel[snapshot?.source ?? ""] ?? "Nguồn dữ liệu"}</b>
           {snapshot?.volume_type === "exchange"
             ? "Volume giao dịch của riêng sàn Binance."
-            : "Không có volume giao dịch. Các quy tắc cần volume bị hạn chế."}
+            : snapshot?.volume_type === "proxy"
+              ? "Volume tham khảo từ hợp đồng XAUUSDT trên Binance, không phải toàn thị trường vàng."
+              : "Không có volume giao dịch. Các quy tắc cần volume bị hạn chế."}
           <small>
             {snapshot?.transport ?? "Đang kết nối"} ·{" "}
             {snapshot?.latency_ms ?? "—"} ms

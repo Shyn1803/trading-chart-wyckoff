@@ -71,7 +71,7 @@ function History({ stats, up }: { stats: CandleStats | null; up: boolean }) {
     <div className="pattern-history">
       <p>Thực tế trong {stats.horizon} nến sau đó: giá đi {up ? "lên" : "xuống"} 1 ATR trước (đúng) hay đi ngược 1 ATR trước.</p>
       <Outcome title="Mọi lần xuất hiện" count={stats.all} />
-      {stats.context && <Outcome title="Khi đủ bối cảnh" count={stats.context} />}
+      {stats.context && <Outcome title="Khi đủ điều kiện (chưa tính volume)" count={stats.context} />}
       <p>
         Nến bất kỳ: đúng {stats.base}%.{" "}
         <b>{Math.abs(edge) <= 5 ? "Gần như không khác nến bất kỳ." : edge > 0 ? `Hơn ${edge} điểm %.` : `Kém ${-edge} điểm %.`}</b>
@@ -91,11 +91,22 @@ export function PatternDialog({ plan, onClose }: { plan: Plan | null; onClose: (
   return (
     <dialog ref={dialog} className="pattern-dialog" onClose={onClose} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}>
       <header>
-        <b>Mô hình nến {up ? "tăng" : "giảm"}</b>
+        <b>Mô hình nến {up ? "tăng" : "giảm"} · {plan.context}</b>
         <button type="button" className="icon-button" aria-label="Đóng hình mô hình nến" onClick={() => dialog.current?.close()}>
           <X size={15} />
         </button>
       </header>
+      {plan.checks && (
+        <ol className="pattern-checks">
+          {plan.checks.map((c) => (
+            <li key={c.key} className={c.status}>
+              <i aria-hidden="true">{{ pass: "✓", fail: "✗", pending: "…", na: "–" }[c.status]}</i>
+              <b>{c.label}</b>
+              <span>{c.detail}</span>
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="pattern-list">
         {plan.candle_patterns.map((p) => (
           <figure key={p.code}>

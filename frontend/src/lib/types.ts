@@ -1,6 +1,41 @@
-export type SymbolCode = "BTCUSDT" | "XAUUSD";
+export const INSTRUMENTS = [
+  // Kim loại quý
+  { code: "XAUUSD", name: "Vàng / USD", source: "Deriv", backendSource: "deriv", category: "Kim loại", icon: "Au", aliases: "gold vang kim loai", kind: "gold", decimals: 2 },
+  { code: "XAGUSD", name: "Bạc / USD", source: "Deriv", backendSource: "deriv", category: "Kim loại", icon: "Ag", aliases: "silver bac kim loai", kind: "silver", decimals: 3 },
+  { code: "XPTUSD", name: "Bạch kim / USD", source: "Deriv", backendSource: "deriv", category: "Kim loại", icon: "Pt", aliases: "platinum bach kim", kind: "silver", decimals: 2 },
+  { code: "XPDUSD", name: "Palladium / USD", source: "Deriv", backendSource: "deriv", category: "Kim loại", icon: "Pd", aliases: "palladium kim loai", kind: "silver", decimals: 2 },
+  // Dầu & Năng lượng
+  { code: "WTIUSD", name: "Dầu thô WTI / USD", source: "Yahoo", backendSource: "yahoo", category: "Dầu", icon: "OIL", aliases: "oil dau wti crude usoil nang luong", kind: "oil", decimals: 2 },
+  { code: "BRENTUSD", name: "Dầu thô Brent / USD", source: "Yahoo", backendSource: "yahoo", category: "Dầu", icon: "BRN", aliases: "oil dau brent ukoil nang luong", kind: "oil", decimals: 2 },
+  // Tiền tệ Forex
+  { code: "EURUSD", name: "Euro / USD", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "€", aliases: "forex tien te euro eu", kind: "forex", decimals: 5 },
+  { code: "GBPUSD", name: "Bảng Anh / USD", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "£", aliases: "forex tien te pound gu", kind: "forex", decimals: 5 },
+  { code: "USDJPY", name: "USD / Yên Nhật", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "¥", aliases: "forex tien te yen uj", kind: "forex", decimals: 3 },
+  { code: "AUDUSD", name: "Đô Úc / USD", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "A$", aliases: "forex tien te aussie au", kind: "forex", decimals: 5 },
+  { code: "USDCAD", name: "USD / Đô Canada", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "C$", aliases: "forex tien te cad ucad", kind: "forex", decimals: 5 },
+  { code: "USDCHF", name: "USD / Franc Thụy Sĩ", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "Fr", aliases: "forex tien te swiss uchf", kind: "forex", decimals: 5 },
+  { code: "NZDUSD", name: "Đô New Zealand / USD", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "N$", aliases: "forex tien te kiwi nu", kind: "forex", decimals: 5 },
+  { code: "EURJPY", name: "Euro / Yên Nhật", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "EJ", aliases: "forex tien te ej", kind: "forex", decimals: 3 },
+  { code: "GBPJPY", name: "Bảng Anh / Yên Nhật", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "GJ", aliases: "forex tien te gj", kind: "forex", decimals: 3 },
+  { code: "EURGBP", name: "Euro / Bảng Anh", source: "Deriv", backendSource: "deriv", category: "Forex", icon: "EG", aliases: "forex tien te eg", kind: "forex", decimals: 5 },
+  // Chỉ số chứng khoán
+  { code: "US500", name: "S&P 500 (US500)", source: "Deriv", backendSource: "deriv", category: "Chỉ số", icon: "SP", aliases: "sp500 spx chi so chung khoan index", kind: "index", decimals: 2 },
+  { code: "US100", name: "Nasdaq 100 (US100)", source: "Deriv", backendSource: "deriv", category: "Chỉ số", icon: "NQ", aliases: "nasdaq ndx chi so chung khoan index", kind: "index", decimals: 2 },
+  // Crypto
+  { code: "BTCUSDT", name: "Bitcoin / Tether", source: "Binance", backendSource: "binance", category: "Crypto", icon: "₿", aliases: "btc coin crypto bitcoin", kind: "bitcoin", decimals: 2 },
+  { code: "ETHUSDT", name: "Ethereum / Tether", source: "Binance", backendSource: "binance", category: "Crypto", icon: "Ξ", aliases: "eth coin crypto ethereum", kind: "bitcoin", decimals: 2 },
+  { code: "SOLUSDT", name: "Solana / Tether", source: "Binance", backendSource: "binance", category: "Crypto", icon: "◎", aliases: "sol coin crypto solana", kind: "bitcoin", decimals: 2 },
+] as const;
+
+export type SymbolCode = (typeof INSTRUMENTS)[number]["code"];
+export const SYMBOL_CODES = new Set<string>(INSTRUMENTS.map((i) => i.code));
+export function getInstrument(symbol?: string) {
+  return INSTRUMENTS.find((i) => i.code === symbol) ?? INSTRUMENTS[0];
+}
+export function isCryptoSymbol(symbol?: string) {
+  return getInstrument(symbol).category === "Crypto";
+}
 export type Strategy = "legacy" | "retest-v2" | "confirmed-retest" | "gold-retest" | "gold-entry" | "gold-breakout" | "candle-pattern";
-export const GOLD_ENTRY_TIMEFRAMES: readonly string[] = ["1m", "5m", "15m", "1h", "4h"];
 export function isGoldStrategy(strategy?: Strategy) {
   return strategy === "gold-retest" || strategy === "gold-entry" || strategy === "gold-breakout" || strategy === "candle-pattern";
 }
@@ -49,10 +84,91 @@ export interface CandleStats {
   horizon: number;
   timeframe: string;
 }
+export interface Trendline {
+  side: "support" | "resistance";
+  start: number;
+  start_price: number;
+  formed: number;
+  end: number;
+  end_price: number;
+  touches: number;
+  broken: boolean;
+  active: boolean;
+}
+export interface Zone {
+  low: number;
+  high: number;
+  kind: "support" | "resistance" | "testing";
+  start: number;
+  touches: number;
+  sources: string[];
+  hit?: boolean;
+}
+export interface EntryFactors {
+  kind?: "tl_break" | "ema_pb" | "sr_retest" | "candle_qualified";
+  trendline?: {
+    side: "support" | "resistance";
+    start: number;
+    start_price: number;
+    end: number;
+    end_price: number;
+    touches: { time: number; price: number }[];
+    touch_count: number;
+    age: number;
+  };
+  ema?: {
+    period: number;
+    value: number;
+    points: { time: number; price: number }[];
+    pattern: string;
+  };
+  sr_retest?: {
+    low: number;
+    high: number;
+    touches: number;
+    sources: string[];
+    break_time: number;
+    break_price: number;
+    wait_bars: number;
+  };
+  candle_pattern?: {
+    name: string;
+    pattern_time: number;
+    confirm_time: number;
+    wait_bars: number;
+    passed: number;
+    total: number;
+    skipped?: "session" | "confirm" | null;
+  };
+  cluster: {
+    start: number;
+    end: number;
+    with_count: number;
+    against_count: number;
+    patterns: string[];
+    events: { time: number; price: number; kind: "with" | "against"; names: string[] }[];
+  };
+  break_candle: {
+    time: number;
+    body_atr: number;
+    range_atr: number;
+    wick_price: number;
+  };
+  sr: {
+    ahead_atr: number;
+    ahead_price: number | null;
+  };
+  d1_vote: number;
+}
 export interface Plan {
+  /** Vùng hỗ trợ/kháng cự đã biết lúc mô hình nến / tín hiệu hình thành. */
+  zones?: Zone[];
+  /** Hình học 3 trụ cột (phá TL + cụm 5 nến + S/R + D1) để vẽ trực tiếp lên chart. */
+  entry_factors?: EntryFactors | null;
   strategy?: Strategy;
   /** Mô hình nến: mức đủ bối cảnh. */
   context?: string;
+  checks?: { key: string; label: string; status: "pass" | "fail" | "pending" | "na"; detail: string }[];
   candle_patterns?: {
     code: string;
     name: string;
@@ -103,7 +219,9 @@ export interface Plan {
       | "ambiguous"
       | "ambiguous_entry"
       | "structure_exit"
-      | "time_exit";
+      | "time_exit"
+      | "trail";
+    stop_moves?: { time: number; price: number; reason: 'pinbar' | 'reversal' | 'volume' }[];
     warning_signal?: StructureSignal;
     exit_signal?: StructureSignal;
     r: number;
@@ -136,14 +254,13 @@ export interface Analysis {
   events: WyckoffEvent[];
   plans: Plan[];
   patterns?: Plan[];
-  zones?: {
-    low: number;
-    high: number;
-    kind: "support" | "resistance" | "testing";
-    start: number;
-    touches: number;
-    sources: string[];
-  }[];
+  trendlines?: Trendline[];
+  shape?: {
+    name: string;
+    upper: { start: number; start_price: number; end: number; end_price: number };
+    lower: { start: number; start_price: number; end: number; end_price: number };
+  } | null;
+  zones?: Zone[];
   ranges: TradingRange[];
   swings: { kind: string; time: number; price: number; confirmed_at: number }[];
   summary: Summary;
@@ -243,6 +360,8 @@ export interface Layers {
   plans: boolean;
   candles: boolean;
   zones: boolean;
+  trendlines: boolean;
+  allCandles: boolean;
 }
 export const TIMEFRAMES = ["1m", "5m", "15m", "30m", "1h", "4h", "1d"];
 export const SECONDS: Record<string, number> = {

@@ -5,7 +5,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from app.models import Candle
+from app.models import Candle, SYMBOL_META
 
 
 class Storage:
@@ -121,7 +121,7 @@ class Storage:
             "created": int(time.time()),
             "triggered": None,
             "source": data.get("source")
-            or ("binance" if data["symbol"] == "BTCUSDT" else "deriv"),
+            or SYMBOL_META.get(data["symbol"], {}).get("source", "deriv"),
         }
         with self.lock, self.db:
             self.db.execute(
@@ -145,7 +145,7 @@ class Storage:
 
     def observe(self, symbol: str, price: float, source: str | None = None):
         now = int(time.time())
-        source = source or ("binance" if symbol == "BTCUSDT" else "deriv")
+        source = source or SYMBOL_META.get(symbol, {}).get("source", "deriv")
         with self.lock, self.db:
             self.db.execute(
                 "INSERT OR REPLACE INTO observations VALUES(?,?,?)",

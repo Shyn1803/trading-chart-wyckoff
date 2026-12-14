@@ -1,7 +1,7 @@
 import { Check, Crosshair, Download, ListFilter, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { Plan } from "../lib/types";
+import { getInstrument, type Plan } from "../lib/types";
 import { date, dateWithinSession, price } from "../lib/format";
 import { lifecycle } from "../lib/planLifecycle";
 import { PatternDialog } from "./PatternDialog";
@@ -26,12 +26,28 @@ const entryTime = ({ plan, state }: SignalEntry) =>
   state.entryTime ? dateWithinSession(state.entryTime, plan.confirmed_at) : "Chưa vào";
 const exitTime = ({ plan, state }: SignalEntry) => {
   if (state.exitTime) {
-    const value = state.exitPrice === null ? "Chưa rõ giá" : price(state.exitPrice);
+    const dec = getInstrument(plan.symbol).decimals;
+    const value = state.exitPrice === null ? "Chưa rõ giá" : price(state.exitPrice, dec);
     return `${value} · ${dateWithinSession(state.exitTime, plan.confirmed_at)}`;
   }
   const time = state.cancelledTime ?? state.uncertainTime;
   return time ? dateWithinSession(time, plan.confirmed_at) : "—";
 };
+
+function rawR({ plan, state }: SignalEntry): number | undefined {
+  if (plan.strategy === "candle-pattern" || state.exitTime === null || state.exitPrice === null) {
+    return undefined;
+  }
+  const entryPrice = plan.reference_outcome?.entry_price ?? plan.entry;
+  const risk = Math.abs(entryPrice - plan.stop);
+  if (!Number.isFinite(risk) || risk <= 0) return undefined;
+  const sign = plan.direction === "BUY" ? 1 : -1;
+  return ((state.exitPrice - entryPrice) * sign) / risk;
+}
+
+function formatR(value: number) {
+  return `${value > 0 ? "+" : ""}${value.toFixed(2)}R`;
+}
 
 function matchesFilter(value: string | number | undefined, column: FilterColumn, filter: ColumnFilter) {
   if (!filter.from.trim() && !filter.to?.trim()) return true;
@@ -75,6 +91,7 @@ export function SignalTable({
     status: { label: "Trạng thái", value: ({ state }) => state.title, choice: "status" },
     entryTime: { label: "Vào tham chiếu", value: entryTime },
     exitTime: { label: "Kết thúc", value: exitTime },
+    resultR: { label: "Lời/Lỗ (R)", value: rawR, numeric: true },
   } satisfies Record<string, FilterColumn>;
   type Column = keyof typeof columns;
   const [openColumn, setOpenColumn] = useState<Column | null>(null);
@@ -106,6 +123,15 @@ export function SignalTable({
     }
   }
   const choiceOptions = [["", entries.length] as const, ...[...choiceCounts].sort(([a], [b]) => a.localeCompare(b, "vi"))];
+
+  const showR = plans.some((p) => p.strategy !== "candle-pattern");
+  const closedRs = showR
+    ? filtered.map((entry) => rawR(entry)).filter((v): v is number => v !== undefined)
+    : [];
+  const totalRawR = closedRs.reduce((sum, v) => sum + v, 0);
+  const winCount = closedRs.filter((v) => v > 0).length;
+  const lossCount = closedRs.filter((v) => v < 0).length;
+  const winRate = closedRs.length ? (winCount / closedRs.length) * 100 : 0;
 
   const newest = [...filtered].reverse();
   const selectedIndex = newest.findIndex(({ plan }) => plan.id === selected);
@@ -216,10 +242,14 @@ export function SignalTable({
         "exit_event_ids",
         "exit_decision_at",
         "net_rr",
+        "r_raw",
         "volume_available",
         "volume_confirmed",
       ],
-      ...filtered.map(({ plan: p, state }) => [
+      ...filtered.map((entry) => {
+        const { plan: p, state } = entry;
+        const rVal = rawR(entry);
+        return [
         p.symbol,
         p.source,
         p.timeframe,
@@ -258,9 +288,11 @@ export function SignalTable({
             ).toISOString()
           : "",
         p.net_rr ?? "",
+        rVal === undefined ? "" : Number(rVal.toFixed(4)),
         p.volume_available ?? "",
         p.volume_confirmed ?? "",
-      ]),
+      ];
+      }),
     ];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
@@ -304,9 +336,23 @@ export function SignalTable({
         </button>,
         exportHost,
       )}
-      {(summary || hasActiveFilters) && (
+      {(summary || hasActiveFilters || (showR && filtered.length > 0)) && (
         <div className="table-caption">
-          {summary}
+          <div className="table-caption-left">
+            {summary}
+            {showR && filtered.length > 0 && (
+              <span className="signal-r-summary" data-testid="signal-total-r">
+                Tổng R raw:{" "}
+                <strong className={`mono ${totalRawR > 0 ? "bullish" : totalRawR < 0 ? "bearish" : "muted"}`}>
+                  {formatR(totalRawR)}
+                </strong>
+                <span className="muted">
+                  {" "}· {closedRs.length} lệnh đóng
+                  {closedRs.length > 0 && ` (${winCount} thắng / ${lossCount} thua · ${winRate.toFixed(1)}%)`}
+                </span>
+              </span>
+            )}
+          </div>
           {hasActiveFilters && (
             <button type="button" className="text-button" onClick={() => {
               setFilters({});
@@ -385,6 +431,7 @@ export function SignalTable({
                 {header("ratio")}
                 {!spreadAdjusted && header("score")}
                 {header("status")}
+                {showR && header("resultR")}
                 {header("entryTime")}
                 {header("exitTime")}
                 <th />
@@ -392,7 +439,11 @@ export function SignalTable({
             </thead>
             <tbody ref={body}>
               {shown
-                .map(({ plan: p, state }) => {
+                .map((entry) => {
+                  const { plan: p, state } = entry;
+                  const dec = getInstrument(p.symbol).decimals;
+                  const rVal = rawR(entry);
+                  const netR = p.reference_outcome?.r;
                   return (
                     <tr
                       key={p.id}
@@ -411,7 +462,7 @@ export function SignalTable({
                       <td className="mono muted">{date(p.confirmed_at)}</td>
                       {history && (
                         <td>
-                          {p.symbol === "BTCUSDT" ? "BTC / USDT" : "XAU / USD"}{" "}
+                          {p.symbol}{" "}
                           <small className="muted">{p.timeframe}</small>
                         </td>
                       )}
@@ -441,9 +492,9 @@ export function SignalTable({
                           {p.direction}
                         </span>
                       </td>
-                      <td className="mono">{price(p.entry)}</td>
-                      <td className="mono bearish">{price(p.stop)}</td>
-                      <td className="mono bullish">{price(p.targets[0])}</td>
+                      <td className="mono">{price(p.entry, dec)}</td>
+                      <td className="mono bearish">{price(p.stop, dec)}</td>
+                      <td className="mono bullish">{price(p.targets[0], dec)}</td>
                       <td className="mono">
                         {spreadAdjusted
                           ? p.net_rr === undefined
@@ -462,6 +513,20 @@ export function SignalTable({
                           {state.title}
                         </span>
                       </td>
+                      {showR && (
+                        <td
+                          className={`mono signal-r-cell ${
+                            rVal === undefined ? "muted" : rVal > 0 ? "bullish" : rVal < 0 ? "bearish" : "muted"
+                          }`}
+                          title={
+                            rVal !== undefined && netR !== undefined
+                              ? `R raw: ${formatR(rVal)} · R sau spread: ${formatR(netR)}`
+                              : undefined
+                          }
+                        >
+                          {rVal === undefined ? "—" : formatR(rVal)}
+                        </td>
+                      )}
                       <td className="mono">
                         {entryTime({ plan: p, state })}
                       </td>
@@ -475,6 +540,19 @@ export function SignalTable({
                   );
                 })}
             </tbody>
+            {showR && closedRs.length > 0 && (
+              <tfoot>
+                <tr className="signal-total-row">
+                  <td colSpan={8 + (history ? 1 : 0) + (spreadAdjusted ? 0 : 1)}>
+                    <b>Tổng cộng ({closedRs.length} lệnh đóng · {winCount} thắng / {lossCount} thua · {winRate.toFixed(1)}%)</b>
+                  </td>
+                  <td className={`mono signal-r-cell ${totalRawR > 0 ? "bullish" : totalRawR < 0 ? "bearish" : "muted"}`}>
+                    <b>{formatR(totalRawR)}</b>
+                  </td>
+                  <td colSpan={3} />
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       )}

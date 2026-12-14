@@ -4,8 +4,8 @@ import type {
   PrimitiveRenderContext,
   PrimitiveHit,
 } from "openalgo-charts";
-import type { Plan } from "../lib/types";
-import { isGoldStrategy } from "../lib/types";
+import { getInstrument, isGoldStrategy, type Plan } from "../lib/types";
+import { price as fmtPrice } from "../lib/format";
 import { tradeMarkers, type TradeMarker } from "../lib/planLifecycle";
 import { overlayPalette } from "./theme";
 import { positionStyle } from "./positionStyle";
@@ -81,10 +81,6 @@ function drawTradePin(
   }
   if (marker.price !== null) {
     const above = y + h / 2 < py;
-    const candle = candles.find(({ x, w }) => Math.abs(x + w / 2 - px) < 0.25);
-    const anchor = candle
-      ? (above ? Math.min(py, candle.y) : Math.max(py, candle.y + candle.h))
-      : py;
     const edge = above ? y + h - 1 : y + 1;
     const tip = edge + (above ? 6 : -6);
     ctx.beginPath();
@@ -93,15 +89,6 @@ function drawTradePin(
     ctx.lineTo(centerX, tip);
     ctx.closePath();
     ctx.fill();
-    if (Math.abs(anchor - tip) > 9 || Math.abs(centerX - px) > 4) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(centerX, tip);
-      ctx.lineTo(px, tip);
-      ctx.lineTo(px, anchor);
-      ctx.stroke();
-    }
   }
   ctx.fillStyle = positionStyle.text;
   ctx.fillText(name, centerX, y + h / 2);
@@ -112,13 +99,18 @@ function drawTradePin(
 /** Reference entries/exits use the same time and price transforms as candles. */
 export class TradeOverlay implements IPrimitive {
   private host: PrimitiveHost | null = null;
-  private hits: { id: string; x: number; y: number; w: number; h: number }[] =
+  private hits: { id: string; x: number; y: number; w: number; h: number; tip?: string }[] =
     [];
+  private hover: { x: number; y: number } | null = null;
   private plans: Plan[] = [];
   private selected: Plan | null = null;
   private theme: "dark" | "light" = "dark";
   private firstTime = Infinity;
   private lastTime = -Infinity;
+  setHover(point: { x: number; y: number } | null) {
+    this.hover = point;
+    this.host?.requestUpdate();
+  }
   zOrder() {
     return "top" as const;
   }
@@ -180,6 +172,327 @@ export class TradeOverlay implements IPrimitive {
     }
     const occupied: MarkerBox[] = [];
     const halfBar = Math.max(0.5, rc.timeScale.barSpacing / 2);
+
+    // Vẽ đầy đủ 3 trụ cột khi vào entry (cụm 5 nến + phá trendline + điểm râu SL + đường trống S/R).
+    for (const plan of this.plans) {
+      const ef = plan.entry_factors;
+      if (!ef) continue;
+      const active = plan.id === this.selected?.id;
+      const buy = plan.direction === "BUY";
+
+      // 1. Cụm 5 nến mô hình
+      const cx0 = x(ef.cluster.start) - halfBar;
+      const cx1 = x(ef.cluster.end) + halfBar;
+      if (Number.isFinite(cx0 + cx1) && cx1 >= 0 && cx0 <= rc.plotWidth) {
+        ctx.fillStyle = active
+          ? (this.theme === "dark" ? "rgba(139, 92, 246, 0.16)" : "rgba(124, 58, 237, 0.12)")
+          : (this.theme === "dark" ? "rgba(139, 92, 246, 0.07)" : "rgba(124, 58, 237, 0.05)");
+        ctx.fillRect(cx0, 0, Math.max(4, cx1 - cx0), rc.plotHeight);
+        ctx.strokeStyle = active ? "rgba(167, 139, 250, 0.7)" : "rgba(167, 139, 250, 0.28)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(cx0, 0.5, Math.max(4, cx1 - cx0), rc.plotHeight - 1);
+        if (active) {
+          ctx.font = '600 10px "Be Vietnam Pro", sans-serif';
+          ctx.textAlign = "left";
+          ctx.fillStyle = this.theme === "dark" ? "#d8b4fe" : "#6d28d9";
+          ctx.fillText(
+            `Cụm 5 nến (+${ef.cluster.with_count}/-${ef.cluster.against_count})`,
+            Math.max(4, cx0 + 4),
+            rc.plotHeight - 12,
+          );
+        }
+        // Dấu tam giác mô hình nến trong cụm 5 nến
+        for (const ev of ef.cluster.events) {
+          const ex = x(ev.time);
+          const ey = y(ev.price);
+          if (!Number.isFinite(ex + ey) || ex < 0 || ex > rc.plotWidth) continue;
+          const upArrow = (ev.kind === "with") === buy;
+          const sz = active ? 4.5 : 3;
+          const py = ey + (upArrow ? 8 : -8);
+          ctx.fillStyle = ev.kind === "with" ? positionStyle.target.badge : positionStyle.stop.badge;
+          ctx.globalAlpha = active ? 0.95 : 0.45;
+          ctx.beginPath();
+          ctx.moveTo(ex, py + (upArrow ? -sz : sz));
+          ctx.lineTo(ex - sz, py + (upArrow ? sz : -sz));
+          ctx.lineTo(ex + sz, py + (upArrow ? sz : -sz));
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (active) {
+            this.hits.push({
+              id: plan.id,
+              x: ex - 7,
+              y: py - 7,
+              w: 14,
+              h: 14,
+              tip: `${ev.kind === "with" ? "MH thuận" : "MH ngược"}: ${ev.names.join(", ")}`,
+            });
+          }
+        }
+      }
+
+      // 2a. Đường Trendline bị phá + điểm chạm + hình thoi tại điểm phá
+      const tl = ef.trendline;
+      if (tl) {
+        const tx1 = x(tl.start), ty1 = y(tl.start_price);
+        const tx2 = x(tl.end), ty2 = y(tl.end_price);
+        if (Number.isFinite(tx1 + ty1 + tx2 + ty2) && Math.max(tx1, tx2) >= 0 && Math.min(tx1, tx2) <= rc.plotWidth) {
+          const tlColor = this.theme === "dark" ? "#fbbf24" : "#d97706";
+          ctx.strokeStyle = tlColor;
+          ctx.globalAlpha = active ? 1 : 0.45;
+          ctx.lineWidth = active ? 2.6 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(tx1, ty1);
+          ctx.lineTo(tx2, ty2);
+          ctx.stroke();
+
+          // Chấm tròn tại các điểm chạm trendline
+          for (const pt of tl.touches) {
+            const px = x(pt.time), py = y(pt.price);
+            if (!Number.isFinite(px + py)) continue;
+            ctx.fillStyle = tlColor;
+            ctx.beginPath();
+            ctx.arc(px, py, active ? 4 : 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            if (active) {
+              ctx.strokeStyle = palette.surface;
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          }
+
+          // Hình thoi cam tại điểm phá trendline
+          ctx.fillStyle = "#f97316";
+          ctx.beginPath();
+          ctx.moveTo(tx2, ty2 - 6);
+          ctx.lineTo(tx2 + 6, ty2);
+          ctx.lineTo(tx2, ty2 + 6);
+          ctx.lineTo(tx2 - 6, ty2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          if (active) {
+            const tlLabel = `Phá TL (${tl.touch_count} chạm · ${tl.age} nến)`;
+            ctx.font = '600 10.5px "Be Vietnam Pro", sans-serif';
+            ctx.textAlign = "left";
+            const lw = Math.ceil(ctx.measureText(tlLabel).width) + 12;
+            const lx = Math.max(4, Math.min(rc.plotWidth - lw - 4, tx2 - lw - 10));
+            const ly = Math.max(24, Math.min(rc.plotHeight - 24, buy ? ty2 - 22 : ty2 + 8));
+            ctx.fillStyle = this.theme === "dark" ? "rgba(146, 64, 14, 0.92)" : "rgba(217, 119, 6, 0.92)";
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, lw, 18, 4);
+            ctx.fill();
+            ctx.fillStyle = "#fef3c7";
+            ctx.fillText(tlLabel, lx + 6, ly + 9);
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // 2b. Đường EMA 1D khi vào bằng Pullback EMA
+      const ema = ef.ema;
+      if (ema && ema.points.length >= 2) {
+        const pts = ema.points
+          .map((pt) => ({ px: x(pt.time), py: y(pt.price) }))
+          .filter((p) => Number.isFinite(p.px + p.py));
+        if (pts.length >= 2 && Math.max(...pts.map((p) => p.px)) >= 0 && Math.min(...pts.map((p) => p.px)) <= rc.plotWidth) {
+          const emaColor = this.theme === "dark" ? "#38bdf8" : "#0284c7";
+          ctx.strokeStyle = emaColor;
+          ctx.globalAlpha = active ? 0.95 : 0.4;
+          ctx.lineWidth = active ? 2.4 : 1.4;
+          ctx.beginPath();
+          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py)));
+          ctx.stroke();
+
+          const lastPt = pts[pts.length - 1];
+          ctx.fillStyle = "#0ea5e9";
+          ctx.beginPath();
+          ctx.arc(lastPt.px, lastPt.py, active ? 5 : 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          if (active) {
+            const emaLabel = `Hồi EMA ${ema.period}${ema.pattern ? ` · ${ema.pattern}` : ""}`;
+            ctx.font = '600 10.5px "Be Vietnam Pro", sans-serif';
+            ctx.textAlign = "left";
+            const lw = Math.ceil(ctx.measureText(emaLabel).width) + 12;
+            const lx = Math.max(4, Math.min(rc.plotWidth - lw - 4, lastPt.px - lw - 10));
+            const ly = Math.max(24, Math.min(rc.plotHeight - 24, buy ? lastPt.py + 8 : lastPt.py - 24));
+            ctx.fillStyle = this.theme === "dark" ? "rgba(7, 89, 133, 0.92)" : "rgba(2, 132, 199, 0.92)";
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, lw, 18, 4);
+            ctx.fill();
+            ctx.fillStyle = "#e0f2fe";
+            ctx.fillText(emaLabel, lx + 6, ly + 9);
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // 2c. Vùng S/R mạnh vừa phá & hồi Retest (Role Reversal)
+      const srRetest = ef.sr_retest;
+      if (srRetest) {
+        const rx1 = x(srRetest.break_time) - halfBar;
+        const rx2 = x(ef.break_candle.time) + halfBar;
+        const ryTop = y(srRetest.high);
+        const ryBot = y(srRetest.low);
+        const ryEdge = y(srRetest.break_price);
+        if (Number.isFinite(rx1 + rx2 + ryTop + ryBot) && Math.max(rx1, rx2) >= 0 && Math.min(rx1, rx2) <= rc.plotWidth) {
+          const zColor = this.theme === "dark" ? "#2dd4bf" : "#0d9488";
+          ctx.globalAlpha = active ? 1 : 0.45;
+          ctx.fillStyle = this.theme === "dark" ? "rgba(45, 212, 191, 0.16)" : "rgba(13, 148, 136, 0.14)";
+          ctx.fillRect(rx1, Math.min(ryTop, ryBot), Math.max(6, rx2 - rx1), Math.max(4, Math.abs(ryBot - ryTop)));
+          ctx.strokeStyle = zColor;
+          ctx.lineWidth = active ? 1.8 : 1.1;
+          ctx.setLineDash([4, 3]);
+          ctx.strokeRect(rx1, Math.min(ryTop, ryBot), Math.max(6, rx2 - rx1), Math.max(4, Math.abs(ryBot - ryTop)));
+          ctx.setLineDash([]);
+
+          // Điểm phá vùng (tròn nhỏ) + điểm Retest (hình thoi)
+          const bx0 = x(srRetest.break_time);
+          const bx1 = x(ef.break_candle.time);
+          if (Number.isFinite(bx0 + ryEdge)) {
+            ctx.fillStyle = zColor;
+            ctx.beginPath();
+            ctx.arc(bx0, ryEdge, active ? 3.8 : 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          if (Number.isFinite(bx1 + ryEdge)) {
+            ctx.fillStyle = "#14b8a6";
+            ctx.beginPath();
+            ctx.moveTo(bx1, ryEdge - 6);
+            ctx.lineTo(bx1 + 6, ryEdge);
+            ctx.lineTo(bx1, ryEdge + 6);
+            ctx.lineTo(bx1 - 6, ryEdge);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            if (active) {
+              const srLabel = `Retest S/R (${srRetest.touches} chạm · ${srRetest.wait_bars} nến)`;
+              ctx.font = '600 10.5px "Be Vietnam Pro", sans-serif';
+              ctx.textAlign = "left";
+              const lw = Math.ceil(ctx.measureText(srLabel).width) + 12;
+              const lx = Math.max(4, Math.min(rc.plotWidth - lw - 4, bx1 - lw - 10));
+              const ly = Math.max(24, Math.min(rc.plotHeight - 24, buy ? Math.max(ryTop, ryBot) + 6 : Math.min(ryTop, ryBot) - 24));
+              ctx.fillStyle = this.theme === "dark" ? "rgba(17, 94, 89, 0.94)" : "rgba(13, 148, 136, 0.92)";
+              ctx.beginPath();
+              ctx.roundRect(lx, ly, lw, 18, 4);
+              ctx.fill();
+              ctx.fillStyle = "#ccfbf1";
+              ctx.fillText(srLabel, lx + 6, ly + 9);
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // 2d. Mô hình nến đủ điều kiện (đánh dấu nến mô hình + nhãn Đủ ĐK)
+      const cp = ef.candle_pattern;
+      if (cp) {
+        const px0 = x(cp.pattern_time);
+        const py0 = y(ef.break_candle.wick_price);
+        if (Number.isFinite(px0 + py0) && px0 >= 0 && px0 <= rc.plotWidth) {
+          ctx.globalAlpha = active ? 1 : 0.45;
+          ctx.fillStyle = "#f43f5e";
+          ctx.beginPath();
+          ctx.moveTo(px0, py0 - 6);
+          ctx.lineTo(px0 + 6, py0);
+          ctx.lineTo(px0, py0 + 6);
+          ctx.lineTo(px0 - 6, py0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          if (active) {
+            const skipTag = cp.skipped === "session" ? " · 24/24" : cp.skipped === "confirm" ? " · hồi nhẹ" : "";
+            const cpLabel = `${cp.name} · ${cp.passed}/${cp.total} ĐK${skipTag}`;
+            ctx.font = '600 10.5px "Be Vietnam Pro", sans-serif';
+            ctx.textAlign = "left";
+            const lw = Math.ceil(ctx.measureText(cpLabel).width) + 12;
+            const lx = Math.max(4, Math.min(rc.plotWidth - lw - 4, px0 - lw / 2));
+            const ly = Math.max(24, Math.min(rc.plotHeight - 24, buy ? py0 + 10 : py0 - 26));
+            ctx.fillStyle = this.theme === "dark" ? "rgba(136, 19, 55, 0.94)" : "rgba(225, 29, 72, 0.92)";
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, lw, 18, 4);
+            ctx.fill();
+            ctx.fillStyle = "#ffe4e6";
+            ctx.fillText(cpLabel, lx + 6, ly + 9);
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // 3. Dấu neo SL dưới râu nến phá + khoảng trống tới vùng cản S/R (cho lệnh đang chọn)
+      if (active) {
+        const bx = x(ef.break_candle.time);
+        const wy = y(ef.break_candle.wick_price);
+        const sy = y(plan.stop);
+        if (Number.isFinite(bx + wy + sy) && bx >= 0 && bx <= rc.plotWidth) {
+          ctx.strokeStyle = positionStyle.stop.badge;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(bx, wy);
+          ctx.lineTo(bx, sy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if (ef.sr.ahead_price !== null) {
+          const ey = y(plan.entry);
+          const ay = y(ef.sr.ahead_price);
+          const gx = bx + halfBar * 2.5;
+          if (Number.isFinite(gx + ey + ay) && gx >= 0 && gx <= rc.plotWidth) {
+            ctx.strokeStyle = this.theme === "dark" ? "rgba(248, 113, 113, 0.65)" : "rgba(220, 38, 38, 0.55)";
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(gx, ey);
+            ctx.lineTo(gx, ay);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+      }
+    }
+
+    // SL đã dời: đường ngang màu cam từ nến quyết định tới lần dời kế tiếp hoặc lúc đóng vị thế.
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 2;
+    for (const plan of this.plans) {
+      const outcome = plan.reference_outcome;
+      const moves = outcome?.stop_moves ?? [];
+      moves.forEach((move, k) => {
+        const end = moves[k + 1]?.time ?? outcome?.exit_time ?? this.lastTime;
+        const left = x(move.time) - halfBar, right = x(end) + halfBar, level = y(move.price);
+        if (!Number.isFinite(left + right + level)) return;
+        ctx.beginPath();
+        ctx.moveTo(left, level);
+        ctx.lineTo(right, level);
+        ctx.stroke();
+        // Bước nối dọc khi SL siết lên từ mức trước
+        const prevPrice = k === 0 ? plan.stop : moves[k - 1].price;
+        const prevY = y(prevPrice);
+        if (Number.isFinite(prevY)) {
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(left, prevY);
+          ctx.lineTo(left, level);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      });
+    }
+    ctx.lineWidth = 1;
     const candles: MarkerBox[] = [];
     for (const bar of rc.bars?.() ?? []) {
       const center = x(bar.time);
@@ -198,11 +511,128 @@ export class TradeOverlay implements IPrimitive {
         !Number.isFinite(px + py) || px < 0 || px > rc.plotWidth ||
         py < 0 || py > rc.plotHeight
       ) continue;
+      // Dấu DỜI nằm cùng phía với SL: dưới giá cho lệnh mua, trên giá cho lệnh bán.
       const below = marker.price === null ||
-        (marker.entry === (marker.plan.direction === "BUY"));
+        ((marker.entry || marker.label === "DỜI") === (marker.plan.direction === "BUY"));
       const active = marker.plan.id === this.selected?.id;
       const hit = drawTradePin(ctx, rc, marker, px, py, below ? 1 : -1, candles, occupied, active);
-      if (hit) this.hits.unshift({ ...hit, id: marker.plan.id });
+      if (hit)
+        this.hits.unshift({
+          ...hit,
+          id: marker.plan.id,
+          tip: marker.from === undefined
+            ? undefined
+            : `SL dời ${fmtPrice(marker.from, getInstrument(marker.plan.symbol).decimals)} → ${fmtPrice(marker.price!, getInstrument(marker.plan.symbol).decimals)} · ${
+                marker.why === "pinbar"
+                  ? "pinbar ngược ở nến đầu"
+                  : marker.why === "volume"
+                    ? "pinbar ngược, khối lượng lớn"
+                    : marker.why && marker.why !== "reversal"
+                      ? marker.why
+                      : "đảo chiều cấu trúc (Swing)"
+              }`,
+        });
+    }
+    // Hộp tóm tắt nhanh đủ yếu tố vào entry ở góc trên trái khi chọn lệnh 3 trụ cột.
+    const selEf = this.selected?.entry_factors;
+    if (selEf && this.selected && rc.plotWidth >= 460) {
+      const p = this.selected;
+      const d1Txt = selEf.d1_vote > 0 ? `Tăng (+${selEf.d1_vote}/3)` : `Giảm (${selEf.d1_vote}/3)`;
+      const aheadTxt = selEf.sr.ahead_atr < 50 ? `${selEf.sr.ahead_atr.toFixed(1)} ATR` : "thoáng (>10 ATR)";
+      const patsTxt = selEf.cluster.patterns.slice(0, 3).join(", ") || "thuận chiều";
+      const mvCnt = p.reference_outcome?.stop_moves?.length ?? 0;
+      const dec = getInstrument(p.symbol).decimals;
+      const leadLine = selEf.candle_pattern
+        ? {
+            k: "1. Mô hình nến:",
+            v: `${selEf.candle_pattern.name} · ${selEf.candle_pattern.passed}/${selEf.candle_pattern.total} ĐK${
+              selEf.candle_pattern.skipped === "session"
+                ? " (ngoài phiên)"
+                : selEf.candle_pattern.skipped === "confirm"
+                  ? " (hồi nhẹ)"
+                  : selEf.candle_pattern.wait_bars
+                    ? " (đã xác nhận)"
+                    : ""
+            }`,
+            c: "#fb7185",
+          }
+        : selEf.ema
+          ? {
+              k: "1. Hồi EMA 1D:",
+              v: `EMA ${selEf.ema.period} @ ${fmtPrice(selEf.ema.value, dec)}${selEf.ema.pattern ? ` · ${selEf.ema.pattern}` : ""} · nến biên ${selEf.break_candle.range_atr} ATR`,
+              c: "#38bdf8",
+            }
+          : selEf.sr_retest
+            ? {
+                k: "1. Retest S/R:",
+                v: `vùng ${selEf.sr_retest.touches} chạm (phá trước ${selEf.sr_retest.wait_bars} nến) · nến biên ${selEf.break_candle.range_atr} ATR`,
+                c: "#2dd4bf",
+              }
+            : {
+                k: "1. Phá TL:",
+                v: `${selEf.trendline?.side === "resistance" ? "kháng cự" : "hỗ trợ"} (${selEf.trendline?.touch_count ?? 2} chạm · ${selEf.trendline?.age ?? 6} nến) · nến biên ${selEf.break_candle.range_atr} ATR`,
+                c: "#fbbf24",
+              };
+      const hudLines = [
+        leadLine,
+        { k: "2. Cụm 5 nến:", v: `+${selEf.cluster.with_count} (${patsTxt}) ≥ -${selEf.cluster.against_count}`, c: "#c4b5fd" },
+        { k: "3. Vùng S/R & D1:", v: `trống ${aheadTxt} · D1 ${d1Txt}`, c: "#6ee7b7" },
+        { k: "4. SL & Dời SL:", v: `SL ${p.direction === "BUY" ? "dưới" : "trên"} râu ${fmtPrice(p.stop, dec)} · TP 3R · Trail T1+C2+Doji (${mvCnt} lần)`, c: "#93c5fd" },
+      ];
+      ctx.font = '600 11px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = "left";
+      const maxLineW = Math.max(
+        220,
+        ...hudLines.map((l) => ctx.measureText(`${l.k} ${l.v}`).width),
+      );
+      const boxW = Math.min(rc.plotWidth - 20, maxLineW + 22);
+      const boxH = 18 + hudLines.length * 17 + 8;
+      const bx = Math.max(10, rc.plotWidth - boxW - 10), by = 10;
+      ctx.fillStyle = this.theme === "dark" ? "rgba(15, 22, 32, 0.88)" : "rgba(255, 255, 255, 0.92)";
+      ctx.strokeStyle = this.theme === "dark" ? "rgba(71, 85, 105, 0.8)" : "rgba(148, 163, 184, 0.8)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = palette.ink;
+      ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
+      ctx.fillText(
+        `YẾU TỐ ENTRY · ${p.direction === "BUY" ? "MUA" : "BÁN"} @ ${fmtPrice(p.entry, dec)}`,
+        bx + 10,
+        by + 12,
+      );
+      let ly = by + 29;
+      for (const line of hudLines) {
+        ctx.font = '700 10.5px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = line.c;
+        ctx.fillText(line.k, bx + 10, ly);
+        const kw = ctx.measureText(line.k).width + 5;
+        ctx.font = '500 10.5px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = palette.ink;
+        ctx.fillText(line.v, bx + 10 + kw, ly);
+        ly += 17;
+      }
+    }
+
+    const over = this.hover;
+    const found = over && this.hits.find(
+      (b) => b.tip && over.x >= b.x && over.x <= b.x + b.w && over.y >= b.y && over.y <= b.y + b.h,
+    );
+    if (found?.tip) {
+      ctx.font = '600 11px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = "left";
+      const width = ctx.measureText(found.tip).width + 14;
+      const left = Math.max(4, Math.min(found.x + found.w / 2 - width / 2, rc.plotWidth - width - 4));
+      const top = found.y > 30 ? found.y - 26 : found.y + found.h + 6;
+      ctx.fillStyle = palette.surface;
+      ctx.strokeStyle = palette.ink;
+      ctx.beginPath();
+      ctx.roundRect(left, top, width, 20, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = palette.ink;
+      ctx.fillText(found.tip, left + 7, top + 10);
     }
     ctx.restore();
   }

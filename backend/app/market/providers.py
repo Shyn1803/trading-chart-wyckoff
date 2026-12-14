@@ -5,13 +5,18 @@ import time
 from datetime import datetime, timezone
 import httpx
 import websockets
-from app.models import Candle, INTERVALS
+from app.models import Candle, INTERVALS, SYMBOL_META
 
 
 async def binance_bars(
-    client: httpx.AsyncClient, timeframe: str, limit: int = 1000, end: int | None = None
+    client: httpx.AsyncClient,
+    timeframe: str,
+    limit: int = 1000,
+    end: int | None = None,
+    symbol: str = "BTCUSDT",
 ) -> list[Candle]:
-    params = {"symbol": "BTCUSDT", "interval": timeframe, "limit": min(limit, 1000)}
+    upstream = SYMBOL_META.get(symbol, {}).get("upstream", symbol)
+    params = {"symbol": upstream, "interval": timeframe, "limit": min(limit, 1000)}
     if end:
         params["endTime"] = end * 1000 - 1
     errors = []
@@ -42,11 +47,15 @@ async def binance_bars(
 
 
 async def deriv_bars(
-    timeframe: str, limit: int = 1000, end: int | None = None
+    timeframe: str,
+    limit: int = 1000,
+    end: int | None = None,
+    symbol: str = "XAUUSD",
 ) -> list[Candle]:
     url = os.getenv(
         "DERIV_WS_URL", "wss://api.derivws.com/trading/v1/options/ws/public"
     )
+    upstream = SYMBOL_META.get(symbol, {}).get("upstream", "frxXAUUSD")
     # Public candle history; no login, account creation or trading requests.
     async with websockets.connect(
         url, open_timeout=12, close_timeout=2, max_size=4_000_000, proxy=None
@@ -54,7 +63,7 @@ async def deriv_bars(
         await ws.send(
             json.dumps(
                 {
-                    "ticks_history": "frxXAUUSD",
+                    "ticks_history": upstream,
                     "end": end - 1 if end else "latest",
                     "count": min(limit, 1000),
                     "style": "candles",
@@ -79,6 +88,96 @@ async def deriv_bars(
             )
             for r in data.get("candles", [])
         ]
+
+
+async def yahoo_bars(
+    client: httpx.AsyncClient,
+    timeframe: str,
+    limit: int = 1000,
+    end: int | None = None,
+    symbol: str = "WTIUSD",
+) -> list[Candle]:
+    """Lấy dữ liệu nến công khai từ Yahoo Finance (dùng cho dầu WTI/Brent)."""
+    upstream = SYMBOL_META.get(symbol, {}).get("upstream", symbol)
+    resample_4h = timeframe == "4h"
+    y_interval = "1h" if resample_4h else timeframe
+    span_seconds = {
+        "1m": 7 * 86400,
+        "5m": 30 * 86400,
+        "15m": 58 * 86400,
+        "30m": 58 * 86400,
+        "1h": 180 * 86400,
+        "1d": 730 * 86400,
+    }[y_interval]
+    now = int(time.time())
+    period2 = (end - 1) if end else now
+    period1 = max(1, period2 - span_seconds)
+    params = {"interval": y_interval, "period1": period1, "period2": period2}
+    headers = {"User-Agent": "Mozilla/5.0"}
+    errors = []
+    for host in ("https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"):
+        try:
+            response = await client.get(
+                f"{host}/v8/finance/chart/{upstream}", params=params, headers=headers
+            )
+            response.raise_for_status()
+            payload = response.json()
+            result = (payload.get("chart", {}).get("result") or [None])[0]
+            if not result:
+                raise ValueError("empty result")
+            stamps = result.get("timestamp") or []
+            quote = (result.get("indicators", {}).get("quote") or [{}])[0]
+            opens = quote.get("open") or []
+            highs = quote.get("high") or []
+            lows = quote.get("low") or []
+            closes = quote.get("close") or []
+            vols = quote.get("volume") or []
+            step = INTERVALS[y_interval]
+            raw: list[Candle] = []
+            for t, o, h, l, c, v in zip(stamps, opens, highs, lows, closes, vols):
+                if None in (t, o, h, l, c):
+                    continue
+                fo, fh, fl, fc = float(o), float(h), float(l), float(c)
+                if min(fo, fh, fl, fc) <= 0:
+                    continue
+                fh = max(fh, fo, fc)
+                fl = min(fl, fo, fc)
+                fv = float(v) if v is not None and float(v) >= 0 else None
+                ts = int(t)
+                raw.append(
+                    Candle(
+                        time=ts,
+                        open=fo,
+                        high=fh,
+                        low=fl,
+                        close=fc,
+                        volume=fv,
+                        closed=ts + step <= now,
+                    )
+                )
+            if resample_4h:
+                groups: dict[int, list[Candle]] = {}
+                for bar in raw:
+                    groups.setdefault(bar.time // 14400 * 14400, []).append(bar)
+                out: list[Candle] = []
+                for start_t, gbars in sorted(groups.items()):
+                    vol_vals = [b.volume for b in gbars if b.volume is not None]
+                    out.append(
+                        Candle(
+                            time=start_t,
+                            open=gbars[0].open,
+                            high=max(b.high for b in gbars),
+                            low=min(b.low for b in gbars),
+                            close=gbars[-1].close,
+                            volume=sum(vol_vals) if vol_vals else None,
+                            closed=start_t + 14400 <= now,
+                        )
+                    )
+                return out[-min(limit, 1000):]
+            return raw[-min(limit, 1000):]
+        except (httpx.HTTPError, ValueError, TypeError, KeyError) as e:
+            errors.append(type(e).__name__)
+    raise RuntimeError("Yahoo Finance unavailable: " + ", ".join(errors))
 
 
 async def twelve_bars(
@@ -108,7 +207,6 @@ async def twelve_bars(
     response.raise_for_status()
     data = response.json()
     if data.get("status") == "error":
-        # Do not leak provider response strings that could contain credentials.
         raise RuntimeError(
             f"Twelve Data request denied ({data.get('code', 'unknown')})"
         )
@@ -132,3 +230,21 @@ async def twelve_bars(
             )
         )
     return bars
+
+
+GOLD_VOLUME_URL = "https://fapi.binance.com/fapi/v1/klines"
+
+
+async def gold_volume(
+    client: httpx.AsyncClient, timeframe: str, end: int | None = None
+) -> dict[int, float]:
+    """Khối lượng khớp của hợp đồng XAUUSDT trên Binance Futures, theo giờ mở nến."""
+    url = os.getenv("GOLD_VOLUME_URL", GOLD_VOLUME_URL)
+    if not url:
+        return {}
+    params = {"symbol": "XAUUSDT", "interval": timeframe, "limit": 1000}
+    if end:
+        params["endTime"] = end * 1000 - 1
+    response = await client.get(url, params=params)
+    response.raise_for_status()
+    return {int(r[0]) // 1000: float(r[5]) for r in response.json()}

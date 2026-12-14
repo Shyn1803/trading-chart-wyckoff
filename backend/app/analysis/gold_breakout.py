@@ -1,51 +1,78 @@
-"""Gold session breakout: phá vỡ mốc phiên Á / ngày trước, vào ở open nến kế tiếp.
+"""Multi-pillar price-action confluence (V3.1) + pure-structure swing SL trailing (P6/T1/C2).
 
-Bốn nguồn độc lập (mỗi nguồn tối đa một lệnh mở). Thông số được tối ưu trên
-XAUUSD 30m giai đoạn 2025-2026; các khung khác dùng cùng thông số.
-Xem docs/verification/gold-breakout.md.
+3 nguồn entry cân bằng (hoàn toàn nhân quả, vào ở open nến kế tiếp, 1 lệnh mở tại 1 thời điểm):
+  1. Phá Trendline (tl-confluence): phá trendline (≥2 chạm, tuổi ≥6 nến) bằng nến dứt khoát không FOMO
+     (biên ≤2,4 ATR, vượt đường ≤1,8 ATR, chưa vượt điểm bắt đầu trendline) + cụm 5 nến + S/R ≥2 ATR + D1.
+  2. Hồi EMA 1D (ema-pb): giá kéo hồi về EMA khung ~1 ngày (EMA48 trên 30m, EMA24 trên 1h, EMA96 trên 15m)
+     đang dốc thuận xu hướng D1 đồng thuận 3/3 + mô hình nến mạnh bật dứt khoát + cụm 5 nến + S/R ≥2 ATR.
+  3. Retest vùng S/R mạnh (sr-retest): phá vùng S/R ≥3 chạm rồi hồi chạm lại mặt ngoài vùng trong 2..12 nến
+     (Role Reversal) + mô hình nến bật ngay tại nến tín hiệu + cụm 5 nến + đường trống S/R kế ≥2 ATR + D1.
+
+Chung cho cả 3 nguồn:
+  - Khung giờ hoạt động <21h UTC; nến tín hiệu dứt khoát không FOMO (biên ≤2,4 ATR, thân ≥0,45 ATR, đóng ≥65%).
+  - SL đặt ngay dưới/trên bóng râu nến tín hiệu (∓0,25 ATR, sàn rủi ro 1,0 ATR); TP cố định 3,0R.
+  - Dời SL thuần cấu trúc T1 + C2 (không dùng ngưỡng +R, chỉ siết chặt và có hiệu lực từ nến sau).
 """
 
+from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from app.models import Candle, INTERVALS
+from app.models import Candle, INTERVALS, SYMBOL_META, is_crypto, is_price_action_symbol, spread_for
 
 STRATEGY = "gold-breakout"
-VERSION = "gold-breakout/1.0.0"
+VERSION = "gold-breakout/3.1.0"
 ROUND_TRIP_SPREAD = .26
 DAY = 86400
 TRENDS = (10, 20, 50)
-WINDOW_HOURS = 5
+
+# Tham số chung & 3 nguồn entry đã kiểm định 11 năm (2016–2026)
+MIN_TL_TOUCHES = 2
+MIN_TL_AGE = 6
+MAX_BREAK_RANGE_ATR = 2.4
+MAX_BREAK_OVER_ATR = 1.8
+MIN_BREAK_BODY_ATR = 0.45
+MIN_BREAK_CLOSEPOS = 0.65
+MIN_SR_ROOM_ATR = 2.0
+MIN_SR_RETEST_TOUCHES = 3
+SR_RETEST_MIN_WAIT = 2
+SR_RETEST_MAX_WAIT = 12
+SL_WICK_BUFFER_ATR = 0.25
+MIN_RISK_ATR = 1.0
+TARGET_RR = 3.0
+SWING_PIVOT = 3
+
+STRONG_REVERSAL_CODES = {
+    "engulf", "star", "outside_up", "piercing", "tweezer",
+    "hammer", "invhammer", "dragonfly", "soldiers", "bignen", "marubozu",
+}
+CONTINUATION_TRAIL_CODES = {"marubozu", "bignen", "soldiers", "outside_up", "engulf"}
+STRONG_EMA_ENTRY_CODES = {"marubozu", "bignen", "engulf", "outside_up", "soldiers", "piercing"}
 
 
 @dataclass(frozen=True)
 class Sleeve:
     key: str
     label: str
-    session: int  # giờ London bắt đầu chờ tín hiệu
-    level: str  # "asia" | "day"
+    session: int
+    level: str
     rr: float
     stop_atr: float
     trend: bool
-    exit_hour: int  # giờ UTC đóng muộn nhất
+    exit_hour: int
 
 
-# Vàng nghỉ từ 21:00 UTC (mùa hè) nên không nguồn nào giữ lệnh quá 21:00.
-SLEEVES = (
-    Sleeve("ldn-asia", "London · biên Á", 7, "asia", 2.0, 3, True, 21),
-    Sleeve("ny-asia", "New York · biên Á", 13, "asia", 3.0, 2, True, 21),
-    Sleeve("ldn-day", "London · ngày trước", 7, "day", 1.5, 1, False, 20),
-    Sleeve("ny-day", "New York · ngày trước", 13, "day", 3.0, 2, True, 21),
-)
+CONFLUENCE_SLEEVE = Sleeve("tl-confluence", "Phá TL · Nến · S/R", 0, "tl", TARGET_RR, MIN_RISK_ATR, True, 24)
+EMA_PB_SLEEVE = Sleeve("ema-pb", "Hồi EMA 1D · Nến · S/R", 0, "ema", TARGET_RR, MIN_RISK_ATR, True, 24)
+SR_RETEST_SLEEVE = Sleeve("sr-retest", "Retest S/R · Nến", 0, "sr", TARGET_RR, MIN_RISK_ATR, True, 24)
+CANDLE_QUALIFIED_SLEEVE = Sleeve("candle-qualified", "Mô hình nến · Đủ ĐK", 0, "candle", TARGET_RR, MIN_RISK_ATR, True, 24)
+SLEEVES = (CONFLUENCE_SLEEVE, EMA_PB_SLEEVE, SR_RETEST_SLEEVE, CANDLE_QUALIFIED_SLEEVE)
+_SLEEVE_PRIORITY = {s.key: idx for idx, s in enumerate(SLEEVES)}
 
-TIMEFRAMES = ("1m", "5m", "15m", "30m", "1h", "4h")
-# Kết quả kiểm định theo khung, hiển thị cho người dùng.
-TIMEFRAME_NOTES = {
-    "1m": "Khung 1m chưa được kiểm định.",
-    "5m": "Khung 5m lỗ ở giai đoạn 2016-2022.",
-    "4h": "Khung 4h gần như không có lợi thế khi kiểm định.",
-    "1d": "Chiến lược vào lệnh theo phiên, không áp dụng cho khung 1d.",
-}
+TIMEFRAMES = ("1m", "5m", "15m", "30m", "1h", "4h", "1d")
+TIMEFRAME_NOTES: dict[str, str] = {}
+
+_STEP_TO_TF = {seconds: name for name, seconds in INTERVALS.items()}
 
 
 def london_offset(day: int) -> int:
@@ -62,12 +89,12 @@ def weekday(day: int) -> bool:
     return (day + 3) % 7 < 5  # 1970-01-01 là thứ Năm
 
 
-def daily_rows(bars: list[Candle]) -> list[tuple[int, float, float, float]]:
-    """(day, close, high, low) cho các ngày làm việc, sắp theo thời gian."""
+def daily_rows(bars: list[Candle], *, include_weekends: bool = False) -> list[tuple[int, float, float, float]]:
+    """(day, close, high, low) theo ngày, sắp theo thời gian (Crypto 24/7 tính cả cuối tuần)."""
     rows: dict[int, list[float]] = {}
     for bar in bars:
         day = bar.time // DAY
-        if not weekday(day):
+        if not include_weekends and not weekday(day):
             continue
         row = rows.get(day)
         if row is None:
@@ -78,6 +105,9 @@ def daily_rows(bars: list[Candle]) -> list[tuple[int, float, float, float]]:
 
 
 def atr_series(bars: list[Candle], length: int) -> list[float]:
+    if not bars:
+        return []
+    floor = max(bars[0].close * 1e-5, 1e-6)
     out, ranges, total = [], [], 0.0
     for i, bar in enumerate(bars):
         value = bar.high - bar.low
@@ -86,143 +116,923 @@ def atr_series(bars: list[Candle], length: int) -> list[float]:
             value = max(value, abs(bar.high - previous), abs(bar.low - previous))
         ranges.append(value)
         total += value - (ranges[i - length] if i >= length else 0)
-        out.append(max(total / min(i + 1, length), .05))
+        out.append(max(total / min(i + 1, length), floor))
     return out
 
 
-def find_signals(bars: list[Candle], step: int, daily=None) -> list[dict]:
-    """Tín hiệu chỉ dùng nến đã đóng tới nến tín hiệu và các ngày trước đó."""
-    if not bars:
+def _d1_swings(daily: list[tuple[int, float, float, float]], k: int = SWING_PIVOT) -> list[tuple[int, int, float]]:
+    """(formed_ts, confirm_ts, price) của swing đỉnh/đáy D1, xác nhận sau k ngày."""
+    swings = []
+    for j in range(k, len(daily) - k):
+        win = daily[j - k:j + k + 1]
+        conf_ts = (daily[j + k][0] + 1) * DAY
+        if daily[j][2] >= max(r[2] for r in win):
+            swings.append((daily[j][0] * DAY, conf_ts, daily[j][2]))
+        if daily[j][3] <= min(r[3] for r in win):
+            swings.append((daily[j][0] * DAY, conf_ts, daily[j][3]))
+    return swings
+
+
+def _rev6_hits(bars: list[Candle], atr: list[float], sign: int, j: int) -> list[str]:
+    """6 mô hình đảo chiều ngược hướng lệnh `sign` tại nến `j` (đúng định nghĩa pat_lock)."""
+    if j < 1:
         return []
-    daily = daily_rows(bars) if daily is None else daily
-    atr = atr_series(bars, max(1, 56 * 900 // step))
-    days: dict[int, list[int]] = {}
-    for i, bar in enumerate(bars):
-        days.setdefault(bar.time // DAY, []).append(i)
-    signals, past = [], 0
-    for day in sorted(days):
-        while past < len(daily) and daily[past][0] < day:
-            past += 1
-        if past < max(TRENDS):
+
+    def view(k: int):
+        bar = bars[k]
+        o, c = bar.open * sign, bar.close * sign
+        hi, lo = (bar.high, bar.low) if sign == 1 else (-bar.low, -bar.high)
+        return o, hi, lo, c
+
+    o, h, l, c = view(j)
+    po, ph, pl, pc = view(j - 1)
+    a = atr[j]
+    rg = max(h - l, 1e-9)
+    body = abs(c - o)
+    out = []
+    if c < o and max(o, c) >= max(po, pc) and min(o, c) <= min(po, pc) and pc > po:
+        out.append("nhấn chìm")
+    if (h - max(o, c)) >= .6 * rg and body <= .3 * rg and rg >= .8 * a and c <= l + .45 * rg:
+        out.append("pinbar")
+    if pc > po and (pc - po) >= .6 * a and c < o and o >= pc and c < (po + pc) / 2 and c > po:
+        out.append("mây đen/xuyên")
+    if j >= 2:
+        qo, _, _, qc = view(j - 2)
+        if (qc > qo and (qc - qo) >= .6 * a and abs(pc - po) <= .35 * (qc - qo)
+                and min(po, pc) >= qc - .3 * a and c < o and c < (qo + qc) / 2):
+            out.append("sao hôm/mai")
+    if pc > po and c < o and abs(h - ph) <= .1 * a and body >= .4 * a:
+        out.append("nhíp")
+    if c < o and body >= 1.5 * a and c <= l + .25 * rg:
+        out.append("nến thân lớn ngược")
+    return out
+
+
+def _is_doji_small(bar: Candle, atr_val: float) -> bool:
+    """Nến Doji / thân nhỏ đi ngang (thân ≤ 35% biên nến hoặc ≤ 0,2 ATR)."""
+    rng = max(bar.high - bar.low, 1e-9)
+    body = abs(bar.close - bar.open)
+    return body <= 0.35 * rng or body <= 0.2 * atr_val
+def _pat_vn(code: str, sign: int) -> str:
+    from app.analysis import candle_patterns
+
+    pair = candle_patterns.NAMES.get(code)
+    if not pair:
+        return code
+    return pair[0][0] if sign == 1 else pair[1][0]
+
+
+def _ahead_distance_atr(
+    zones_list: list[tuple[float, float]], price: float, atr_val: float, sign: int
+) -> tuple[float, float | None]:
+    ahead = 99.0
+    nearest_edge: float | None = None
+    for lo, hi in zones_list:
+        if sign == 1 and lo > price:
+            dist = (lo - price) / atr_val
+            if dist < ahead:
+                ahead, nearest_edge = dist, lo
+        elif sign == -1 and hi < price:
+            dist = (price - hi) / atr_val
+            if dist < ahead:
+                ahead, nearest_edge = dist, hi
+    return ahead, nearest_edge
+
+
+def build_stop_context(bars: list[Candle], timeframe: str, daily_bars=None) -> dict:
+    """Dựng toàn bộ dữ kiện cấu trúc (100% nhân quả) dùng chung cho cả entry V2-G lẫn dời SL P6."""
+    from app.analysis import candle_patterns, trendlines, zones
+
+    step = INTERVALS[timeframe]
+    atr = atr_series(bars, max(14, 56 * 900 // step))
+    n = len(bars)
+
+    tl_segments = {side: trendlines.segments(bars, atr, side) for side in (1, -1)}
+    broke_tl = {
+        side: {seg["broke"] for seg in tl_segments[side] if seg["broke"] is not None}
+        for side in (1, -1)
+    }
+
+    pat_up: list[tuple[str, ...] | None] = [None] * n
+    pat_dn: list[tuple[str, ...] | None] = [None] * n
+    for i in range(2, n):
+        u = candle_patterns.match(bars, i, 1, atr[i])
+        d = candle_patterns.match(bars, i, -1, atr[i])
+        if u:
+            pat_up[i] = tuple(u)
+        if d:
+            pat_dn[i] = tuple(d)
+
+    rev6 = {
+        sign: [tuple(_rev6_hits(bars, atr, sign, j)) if j >= 1 else () for j in range(n)]
+        for sign in (1, -1)
+    }
+
+    # Swing cục bộ nhân quả (±3 nến → xác nhận khi đóng nến j + 3)
+    piv_lo: list[float | None] = [None] * n
+    piv_hi: list[float | None] = [None] * n
+    last_lo = last_hi = None
+    for j in range(SWING_PIVOT, n - SWING_PIVOT):
+        win = bars[j - SWING_PIVOT:j + SWING_PIVOT + 1]
+        conf = j + SWING_PIVOT
+        if bars[j].low <= min(x.low for x in win):
+            last_lo = bars[j].low
+        if bars[j].high >= max(x.high for x in win):
+            last_hi = bars[j].high
+        piv_lo[conf] = last_lo
+        piv_hi[conf] = last_hi
+
+    zat = zones.builder(bars, timeframe, daily=daily_bars)
+    return dict(
+        atr=atr, tl_segments=tl_segments, broke_tl=broke_tl,
+        pat_up=pat_up, pat_dn=pat_dn, rev6=rev6,
+        piv_lo=piv_lo, piv_hi=piv_hi, zat=zat, zcache={},
+    )
+
+
+def _zones_at(ctx: dict, j: int) -> list[dict]:
+    if j not in ctx["zcache"]:
+        ctx["zcache"][j] = ctx["zat"](j, ctx["atr"][j])
+    return ctx["zcache"][j]
+
+
+def _at_resistance(bars: list[Candle], ctx: dict, sign: int, j: int) -> bool:
+    a = ctx["atr"][j]
+    bar = bars[j]
+    ext = bar.high if sign == 1 else bar.low
+    for z in _zones_at(ctx, j):
+        if z["low"] - .25 * a <= ext <= z["high"] + .25 * a:
+            if (sign == 1 and z["high"] >= bar.close and bar.close < ext - .1 * a) or (
+                sign == -1 and z["low"] <= bar.close and bar.close > ext + .1 * a
+            ):
+                return True
+    return False
+
+
+def _ema_series(closes: list[float], period: int) -> list[float]:
+    if not closes:
+        return []
+    k = 2.0 / (period + 1)
+    out = [closes[0]]
+    for c in closes[1:]:
+        out.append(c * k + out[-1] * (1.0 - k))
+    return out
+
+
+def _collect_cluster(bars: list[Candle], ctx: dict, idx: int, sign: int) -> tuple[list[str], list[str], list[dict]]:
+    mine_arr = ctx["pat_up"] if sign == 1 else ctx["pat_dn"]
+    opp_arr = ctx["pat_dn"] if sign == 1 else ctx["pat_up"]
+    my_codes, opp_codes, pat_events = [], [], []
+    for k in range(max(0, idx - 4), idx + 1):
+        if mine_arr[k]:
+            my_codes.extend(mine_arr[k])
+            pat_events.append(dict(
+                time=bars[k].time,
+                price=round(bars[k].low if sign == 1 else bars[k].high, 5),
+                kind="with",
+                names=list(dict.fromkeys(_pat_vn(c, sign) for c in mine_arr[k])),
+            ))
+        if opp_arr[k]:
+            opp_codes.extend(opp_arr[k])
+            pat_events.append(dict(
+                time=bars[k].time,
+                price=round(bars[k].high if sign == 1 else bars[k].low, 5),
+                kind="against",
+                names=list(dict.fromkeys(_pat_vn(c, -sign) for c in opp_arr[k])),
+            ))
+    return my_codes, opp_codes, pat_events
+
+
+def _sr_check_and_zones(
+    bars: list[Candle],
+    ctx: dict,
+    d1_swings: list[tuple[int, int, float]],
+    step: int,
+    idx: int,
+    sign: int,
+    stop: float,
+    target: float,
+    skip_zone: dict | None = None,
+) -> tuple[float, float | None, list[dict]]:
+    bar = bars[idx]
+    a = ctx["atr"][idx]
+    now = bar.time + step
+    raw_zones = _zones_at(ctx, idx)
+    z_bounds: list[tuple[float, float]] = []
+    for z in raw_zones:
+        if skip_zone is not None and z["low"] == skip_zone["low"] and z["high"] == skip_zone["high"]:
             continue
-        closes = [row[1] for row in daily[past - max(TRENDS):past]]
-        vote = sum(1 if closes[-1] > sum(closes[-n:]) / n else -1 for n in TRENDS)
-        offset = london_offset(day)
-        for sleeve in SLEEVES:
-            start = day * DAY + (sleeve.session - offset) * 3600
-            end = day * DAY + sleeve.exit_hour * 3600
-            if sleeve.level == "day":
-                high, low = daily[past - 1][2], daily[past - 1][3]
-            else:
-                # Cần đủ phiên Á: cửa sổ nến phải bao trùm từ đầu ngày.
-                if bars[0].time > day * DAY:
-                    continue
-                asia = [bars[i] for i in days[day] if bars[i].time < day * DAY + (7 - offset) * 3600]
-                if len(asia) < 4:
-                    continue
-                high, low = max(b.high for b in asia), min(b.low for b in asia)
-            directions = ((1 if vote > 0 else -1),) if sleeve.trend else (1, -1)
-            for sign in directions:
-                edge = high if sign == 1 else low
-                for i in days[day]:
-                    bar = bars[i]
-                    if bar.time < start:
-                        continue
-                    if bar.time >= min(start + WINDOW_HOURS * 3600, end):
-                        break
-                    # Chỉ nến vừa cắt qua mốc, không đuổi giá đã phá từ trước.
-                    if i == 0 or (bar.close - edge) * sign <= 0 or (bars[i - 1].close - edge) * sign > 0:
-                        continue
-                    stop = bar.close - sign * sleeve.stop_atr * atr[i]
-                    risk = (bar.close - stop) * sign
-                    signals.append(dict(index=i, sign=sign, sleeve=sleeve, level=edge, stop=stop,
-                                        target=bar.close + sign * sleeve.rr * risk, end=end))
-                    break
-    return sorted(signals, key=lambda s: s["index"])
+        z_bounds.append((z["low"], z["high"]))
+    d1_zone_objs = []
+    d1_lookback = 180 * DAY
+    for fts, cts, pr in d1_swings:
+        if cts <= now and fts >= now - d1_lookback:
+            lo, hi = pr - .15 * a, pr + .15 * a
+            z_bounds.append((lo, hi))
+            kind = "support" if hi < bar.close else "resistance" if lo > bar.close else "testing"
+            d1_zone_objs.append(dict(low=lo, high=hi, kind=kind, start=fts, touches=3, sources=["swing 1D"]))
+    ahead, ahead_price = _ahead_distance_atr(z_bounds, bar.close, a, sign)
+    if ahead < MIN_SR_ROOM_ATR:
+        return ahead, ahead_price, []
+
+    p_lo = min(bar.low, stop, target) - 2.0 * a
+    p_hi = max(bar.high, stop, target) + 2.0 * a
+    recent_lo = min(bars[k].low for k in range(max(0, idx - 5), idx + 1))
+    recent_hi = max(bars[k].high for k in range(max(0, idx - 5), idx + 1))
+    plan_zones = []
+    for z in raw_zones + d1_zone_objs:
+        if z["high"] < p_lo or z["low"] > p_hi:
+            continue
+        hit = (
+            (skip_zone is not None and z["low"] == skip_zone["low"] and z["high"] == skip_zone["high"])
+            or (sign == 1 and recent_lo <= z["high"] + .25 * a and bar.close >= z["low"])
+            or (sign == -1 and recent_hi >= z["low"] - .25 * a and bar.close <= z["high"])
+        )
+        plan_zones.append({**z, "hit": hit})
+    return ahead, ahead_price, plan_zones[:8]
 
 
-def simulate(bars: list[Candle], step: int, signal: dict) -> tuple[dict, int | None]:
-    """-> (reference_outcome, chỉ số nến thoát). r đã trừ spread khứ hồi."""
-    sign, stop, target, end = signal["sign"], signal["stop"], signal["target"], signal["end"]
+def _wick_stop_target(bar: Candle, a: float, sign: int) -> tuple[float, float]:
+    if sign == 1:
+        stop = min(bar.low - SL_WICK_BUFFER_ATR * a, bar.close - MIN_RISK_ATR * a)
+        risk = bar.close - stop
+    else:
+        stop = max(bar.high + SL_WICK_BUFFER_ATR * a, bar.close + MIN_RISK_ATR * a)
+        risk = stop - bar.close
+    return stop, bar.close + sign * TARGET_RR * risk
+
+
+def find_signals(
+    bars: list[Candle],
+    step: int,
+    daily=None,
+    *,
+    timeframe: str | None = None,
+    daily_bars=None,
+    ctx: dict | None = None,
+    symbol: str = "XAUUSD",
+) -> list[dict]:
+    """Tín hiệu 4 nguồn độc lập (Phá TL + Hồi EMA 1D + Retest S/R + Mô hình nến đủ ĐK) — 100% nhân quả."""
+    if len(bars) < 22:
+        return []
+    tf = timeframe or _STEP_TO_TF.get(step, "30m")
+    daily = daily_rows(daily_bars or bars) if daily is None else daily
+    if len(daily) < max(TRENDS):
+        return []
+    if ctx is None:
+        ctx = build_stop_context(bars, tf, daily_bars=daily_bars)
+
+    atr = ctx["atr"]
+    pat_up, pat_dn = ctx["pat_up"], ctx["pat_dn"]
+    n = len(bars)
+
+    # Xu hướng D1 (đa số MA10/20/50 trên các ngày đã đóng)
+    day_keys = [row[0] for row in daily]
+    day_vote: dict[int, int] = {}
+    for day in sorted({bar.time // DAY for bar in bars}):
+        past = bisect_right(day_keys, day - 1)
+        if past >= max(TRENDS):
+            closes = [row[1] for row in daily[past - max(TRENDS):past]]
+            day_vote[day] = sum(1 if closes[-1] > sum(closes[-m:]) / m else -1 for m in TRENDS)
+
+    d1_swings = _d1_swings(daily)
+    signals: list[dict] = []
+
+    # ── 1. PHÁ TRENDLINE (tl-confluence) ────────────────────────────────────
+    # BUY (+1) phá trendline kháng cự (-1); SELL (-1) phá trendline hỗ trợ (+1)
+    for tl_side, sign in ((-1, 1), (1, -1)):
+        for seg in ctx["tl_segments"][tl_side]:
+            br = seg["broke"]
+            if br is None or br < 20 or br + 1 >= n:
+                continue
+            touches = sum(1 for q in seg["touches"] if q <= br)
+            age = br - seg["first"]
+            if touches < MIN_TL_TOUCHES or age < MIN_TL_AGE:
+                continue
+
+            bar = bars[br]
+            if (bar.time % DAY) // 3600 >= CONFLUENCE_SLEEVE.exit_hour:
+                continue
+            vote = day_vote.get(bar.time // DAY, 0)
+            if vote * sign <= 0:
+                continue
+
+            a = atr[br]
+            line_val = seg["start_price"] + seg["slope"] * (br - seg["first"])
+            rng = max(bar.high - bar.low, 1e-9)
+            body = (bar.close - bar.open) * sign
+            over = (bar.close - line_val) * sign
+            cpos = ((bar.close - bar.low) if sign == 1 else (bar.high - bar.close)) / rng
+
+            # Chống FOMO (nến quá lớn hoặc đóng vượt quá điểm bắt đầu trendline) + nến phá dứt khoát
+            if rng > MAX_BREAK_RANGE_ATR * a or over > MAX_BREAK_OVER_ATR * a:
+                continue
+            if (bar.close - seg["start_price"]) * sign >= 0:
+                continue
+            if body < MIN_BREAK_BODY_ATR * a or cpos < MIN_BREAK_CLOSEPOS:
+                continue
+
+            my_codes, opp_codes, pat_events = _collect_cluster(bars, ctx, br, sign)
+            if len(my_codes) < 1 or len(my_codes) < len(opp_codes):
+                continue
+
+            stop, target = _wick_stop_target(bar, a, sign)
+            ahead, ahead_price, plan_zones = _sr_check_and_zones(
+                bars, ctx, d1_swings, step, br, sign, stop, target,
+            )
+            if ahead < MIN_SR_ROOM_ATR:
+                continue
+
+            touches_idx = [q for q in seg["touches"] if q <= br]
+            touch_pts = [
+                dict(
+                    time=bars[q].time,
+                    price=round(seg["start_price"] + seg["slope"] * (q - seg["first"]), 5),
+                )
+                for q in touches_idx
+            ]
+            my_names = list(dict.fromkeys(_pat_vn(c, sign) for c in my_codes))
+            signals.append(dict(
+                index=br, sign=sign, sleeve=CONFLUENCE_SLEEVE, level=line_val,
+                stop=stop, target=target, end=bar.time + 2 * step,
+                zones=plan_zones,
+                entry_factors=dict(
+                    kind="tl_break",
+                    trendline=dict(
+                        side="resistance" if sign == 1 else "support",
+                        start=bars[seg["first"]].time,
+                        start_price=round(seg["start_price"], 5),
+                        end=bar.time,
+                        end_price=round(line_val, 5),
+                        touches=touch_pts,
+                        touch_count=touches,
+                        age=age,
+                    ),
+                    cluster=dict(
+                        start=bars[max(0, br - 4)].time,
+                        end=bar.time,
+                        with_count=len(my_codes),
+                        against_count=len(opp_codes),
+                        patterns=my_names,
+                        events=pat_events,
+                    ),
+                    break_candle=dict(
+                        time=bar.time,
+                        body_atr=round(body / a, 2),
+                        range_atr=round(rng / a, 2),
+                        wick_price=round(bar.low if sign == 1 else bar.high, 5),
+                    ),
+                    sr=dict(
+                        ahead_atr=round(ahead, 1),
+                        ahead_price=round(ahead_price, 5) if ahead_price is not None else None,
+                    ),
+                    d1_vote=vote,
+                ),
+                meta=dict(
+                    tl_touches=touches, tl_age=age,
+                    br_rng_atr=round(rng / a, 2), br_body_atr=round(body / a, 2),
+                    my_pats=my_names, my_cnt=len(my_codes), opp_cnt=len(opp_codes),
+                    ahead_atr=round(ahead, 1), d1_vote=vote,
+                ),
+            ))
+
+    # ── 2. HỒI EMA 1D + MÔ HÌNH NẾN MẠNH (ema-pb) ──────────────────────────
+    # Trên 15m/30m/1h/4h/1d giữ nguyên chuẩn đã kiểm định (96/48/24/10/21);
+    # trên 1m/5m dùng EMA 50 (~cùng nhịp nến như EMA 48 trên 30m) để tránh cháy warmup & độ dốc phẳng.
+    if step >= DAY:
+        ema_len = 21
+    elif step < 900:
+        ema_len = 50
+    else:
+        ema_len = min(200, max(10, round(DAY / step)))
+    e1d = _ema_series([b.close for b in bars], ema_len)
+    ema_start = max(25 if step >= DAY else 55, ema_len + 5)
+    for i in range(ema_start, n - 1):
+        bar, prev = bars[i], bars[i - 1]
+        if (bar.time % DAY) // 3600 >= EMA_PB_SLEEVE.exit_hour:
+            continue
+        vote = day_vote.get(bar.time // DAY, 0)
+        if abs(vote) < 3:
+            continue
+        sign = 1 if vote > 0 else -1
+        a = atr[i]
+        # EMA 1D phải dốc rõ đúng hướng và giá từng tách khỏi EMA trước khi kéo hồi
+        if (e1d[i] - e1d[i - 8]) * sign <= 0.15 * a:
+            continue
+        if not any((bars[k].close - e1d[k]) * sign > 0.6 * a for k in range(i - 12, i - 2)):
+            continue
+        lo2, hi2 = min(prev.low, bar.low), max(prev.high, bar.high)
+        touched = (
+            (lo2 <= e1d[i] + 0.2 * a and lo2 >= e1d[i] - 0.8 * a and bar.close > e1d[i] + 0.15 * a)
+            if sign == 1 else
+            (hi2 >= e1d[i] - 0.2 * a and hi2 <= e1d[i] + 0.8 * a and bar.close < e1d[i] - 0.15 * a)
+        )
+        if not touched:
+            continue
+        rng = max(bar.high - bar.low, 1e-9)
+        body = (bar.close - bar.open) * sign
+        cpos = ((bar.close - bar.low) if sign == 1 else (bar.high - bar.close)) / rng
+        if rng > MAX_BREAK_RANGE_ATR * a or body < MIN_BREAK_BODY_ATR * a or cpos < MIN_BREAK_CLOSEPOS:
+            continue
+        mine_now = pat_up[i] if sign == 1 else pat_dn[i]
+        if not mine_now or not (set(mine_now) & STRONG_EMA_ENTRY_CODES):
+            continue
+        my_codes, opp_codes, pat_events = _collect_cluster(bars, ctx, i, sign)
+        if len(my_codes) < 1 or len(my_codes) < len(opp_codes):
+            continue
+
+        stop, target = _wick_stop_target(bar, a, sign)
+        ahead, ahead_price, plan_zones = _sr_check_and_zones(
+            bars, ctx, d1_swings, step, i, sign, stop, target,
+        )
+        if ahead < MIN_SR_ROOM_ATR:
+            continue
+
+        my_names = list(dict.fromkeys(_pat_vn(c, sign) for c in my_codes))
+        now_names = list(dict.fromkeys(_pat_vn(c, sign) for c in mine_now if c in STRONG_EMA_ENTRY_CODES))
+        ema_pts = [
+            dict(time=bars[k].time, price=round(e1d[k], 5))
+            for k in range(max(0, i - 24), i + 1)
+        ]
+        signals.append(dict(
+            index=i, sign=sign, sleeve=EMA_PB_SLEEVE, level=e1d[i],
+            stop=stop, target=target, end=bar.time + 2 * step,
+            zones=plan_zones,
+            entry_factors=dict(
+                kind="ema_pb",
+                ema=dict(
+                    period=ema_len,
+                    value=round(e1d[i], 5),
+                    points=ema_pts,
+                    pattern=now_names[0] if now_names else (my_names[0] if my_names else ""),
+                ),
+                cluster=dict(
+                    start=bars[max(0, i - 4)].time,
+                    end=bar.time,
+                    with_count=len(my_codes),
+                    against_count=len(opp_codes),
+                    patterns=my_names,
+                    events=pat_events,
+                ),
+                break_candle=dict(
+                    time=bar.time,
+                    body_atr=round(body / a, 2),
+                    range_atr=round(rng / a, 2),
+                    wick_price=round(bar.low if sign == 1 else bar.high, 5),
+                ),
+                sr=dict(
+                    ahead_atr=round(ahead, 1),
+                    ahead_price=round(ahead_price, 5) if ahead_price is not None else None,
+                ),
+                d1_vote=vote,
+            ),
+            meta=dict(
+                ema_len=ema_len, ema_pat=", ".join(now_names[:2]),
+                br_rng_atr=round(rng / a, 2), br_body_atr=round(body / a, 2),
+                my_pats=my_names, my_cnt=len(my_codes), opp_cnt=len(opp_codes),
+                ahead_atr=round(ahead, 1), d1_vote=vote,
+            ),
+        ))
+
+    # ── 3. RETEST VÙNG S/R MẠNH VỪA PHÁ (sr-retest) ────────────────────────
+    broken_sr: list[tuple[int, int, dict]] = []
+    for i in range(25, n - 1):
+        bar, prev = bars[i], bars[i - 1]
+        a = atr[i]
+        # Ghi nhận vùng S/R ≥3 chạm vừa bị phá tại nến i (nhân quả)
+        for z in _zones_at(ctx, i):
+            if z["touches"] < MIN_SR_RETEST_TOUCHES:
+                continue
+            for s_dir in (1, -1):
+                edge = z["high"] if s_dir == 1 else z["low"]
+                if (prev.close - edge) * s_dir <= 0 < (bar.close - edge) * s_dir:
+                    broken_sr.append((i, s_dir, z))
+        broken_sr = [x for x in broken_sr if i - x[0] <= SR_RETEST_MAX_WAIT]
+
+        if (bar.time % DAY) // 3600 >= SR_RETEST_SLEEVE.exit_hour:
+            continue
+        vote = day_vote.get(bar.time // DAY, 0)
+        if vote == 0:
+            continue
+        sign = 1 if vote > 0 else -1
+        rng = max(bar.high - bar.low, 1e-9)
+        body = (bar.close - bar.open) * sign
+        cpos = ((bar.close - bar.low) if sign == 1 else (bar.high - bar.close)) / rng
+        if rng > MAX_BREAK_RANGE_ATR * a or body < MIN_BREAK_BODY_ATR * a or cpos < MIN_BREAK_CLOSEPOS:
+            continue
+        mine_now = pat_up[i] if sign == 1 else pat_dn[i]
+        if not mine_now:
+            continue
+        my_codes, opp_codes, pat_events = _collect_cluster(bars, ctx, i, sign)
+        if len(my_codes) < 1 or len(my_codes) < len(opp_codes):
+            continue
+
+        hit_entry = None
+        lo2, hi2 = min(prev.low, bar.low), max(prev.high, bar.high)
+        for bi, bdir, z in reversed(broken_sr):
+            if bdir != sign or i - bi < SR_RETEST_MIN_WAIT:
+                continue
+            if sign == 1 and lo2 <= z["high"] + 0.25 * a and lo2 >= z["low"] - 0.3 * a and bar.close > z["high"] + 0.1 * a:
+                hit_entry = (bi, z)
+                break
+            if sign == -1 and hi2 >= z["low"] - 0.25 * a and hi2 <= z["high"] + 0.3 * a and bar.close < z["low"] - 0.1 * a:
+                hit_entry = (bi, z)
+                break
+        if hit_entry is None:
+            continue
+
+        break_idx, hit_z = hit_entry
+        stop, target = _wick_stop_target(bar, a, sign)
+        ahead, ahead_price, plan_zones = _sr_check_and_zones(
+            bars, ctx, d1_swings, step, i, sign, stop, target, skip_zone=hit_z,
+        )
+        if ahead < MIN_SR_ROOM_ATR:
+            continue
+
+        edge = hit_z["high"] if sign == 1 else hit_z["low"]
+        my_names = list(dict.fromkeys(_pat_vn(c, sign) for c in my_codes))
+        now_names = list(dict.fromkeys(_pat_vn(c, sign) for c in mine_now))
+        signals.append(dict(
+            index=i, sign=sign, sleeve=SR_RETEST_SLEEVE, level=edge,
+            stop=stop, target=target, end=bar.time + 2 * step,
+            zones=plan_zones,
+            entry_factors=dict(
+                kind="sr_retest",
+                sr_retest=dict(
+                    low=round(hit_z["low"], 5),
+                    high=round(hit_z["high"], 5),
+                    touches=hit_z["touches"],
+                    sources=list(hit_z.get("sources") or []),
+                    break_time=bars[break_idx].time,
+                    break_price=round(edge, 5),
+                    wait_bars=i - break_idx,
+                ),
+                cluster=dict(
+                    start=bars[max(0, i - 4)].time,
+                    end=bar.time,
+                    with_count=len(my_codes),
+                    against_count=len(opp_codes),
+                    patterns=my_names,
+                    events=pat_events,
+                ),
+                break_candle=dict(
+                    time=bar.time,
+                    body_atr=round(body / a, 2),
+                    range_atr=round(rng / a, 2),
+                    wick_price=round(bar.low if sign == 1 else bar.high, 5),
+                ),
+                sr=dict(
+                    ahead_atr=round(ahead, 1),
+                    ahead_price=round(ahead_price, 5) if ahead_price is not None else None,
+                ),
+                d1_vote=vote,
+            ),
+            meta=dict(
+                sr_touches=hit_z["touches"], sr_wait=i - break_idx,
+                sr_sources=", ".join(hit_z.get("sources") or ["S/R"]),
+                sr_pat=", ".join(now_names[:2]),
+                br_rng_atr=round(rng / a, 2), br_body_atr=round(body / a, 2),
+                my_pats=my_names, my_cnt=len(my_codes), opp_cnt=len(opp_codes),
+                ahead_atr=round(ahead, 1), d1_vote=vote,
+            ),
+        ))
+
+    # ── 4. MÔ HÌNH NẾN ĐỦ ĐIỀU KIỆN + 9/10 CHỌN LỌC (candle-qualified) ─────
+    # Chấp nhận: đủ 100% tiêu chí, HOẶC chỉ trượt duy nhất [session] (chạy 24/24) hoặc [confirm] (hồi nhẹ đỡ FOMO).
+    # Không bao giờ chấp nhận nến pending (chưa đóng nến xác nhận) hay trượt reward/trend/location/higher/shape/size.
+    from app.analysis import candle_patterns
+
+    t2i = {bar.time: idx for idx, bar in enumerate(bars)}
+    vols = {b.time: b.volume for b in bars if b.volume is not None} or None
+    detected = candle_patterns.detect(bars, symbol, tf, "signal", daily=daily_bars, volumes=vols)
+    for pat in detected:
+        checks = pat.get("checks") or []
+        applicable = [c for c in checks if c.get("status") != "na"]
+        if not applicable or any(c.get("status") == "pending" for c in applicable):
+            continue
+        fails = [c["key"] for c in applicable if c.get("status") != "pass"]
+        if len(fails) > 1 or (len(fails) == 1 and fails[0] not in ("session", "confirm")):
+            continue
+        pi = t2i.get(pat["time"])
+        if pi is None:
+            continue
+        wait = int(pat.get("confirm_bars", 0))
+        si = pi + wait
+        if si < 2 or si + 1 >= n:
+            continue
+        sign = 1 if pat["direction"] == "BUY" else -1
+        bar = bars[si]
+        a = atr[si]
+        if sign == 1:
+            stop = min(float(pat["stop"]), bar.close - MIN_RISK_ATR * a)
+            risk = bar.close - stop
+        else:
+            stop = max(float(pat["stop"]), bar.close + MIN_RISK_ATR * a)
+            risk = stop - bar.close
+        if risk <= 0:
+            continue
+        target = bar.close + sign * TARGET_RR * risk
+        rng = max(bar.high - bar.low, 1e-9)
+        body = abs(bar.close - bar.open)
+        my_codes, opp_codes, pat_events = _collect_cluster(bars, ctx, si, sign)
+        my_names = list(dict.fromkeys(_pat_vn(c, sign) for c in my_codes)) or [pat["setup"]]
+        now = bar.time + step
+        raw_zones = _zones_at(ctx, si)
+        z_bounds = [(z["low"], z["high"]) for z in raw_zones]
+        for fts, cts, pr in d1_swings:
+            if cts <= now and fts >= now - 180 * DAY:
+                z_bounds.append((pr - .15 * a, pr + .15 * a))
+        ahead, ahead_price = _ahead_distance_atr(z_bounds, bar.close, a, sign)
+        passed_n = len(applicable) - len(fails)
+        skipped = fails[0] if fails else None
+        vote = day_vote.get(bar.time // DAY, 0)
+        signals.append(dict(
+            index=si, sign=sign, sleeve=CANDLE_QUALIFIED_SLEEVE, level=float(pat["entry"]),
+            stop=stop, target=target, end=bar.time + 2 * step,
+            zones=(pat.get("zones") or [])[:8],
+            entry_factors=dict(
+                kind="candle_qualified",
+                candle_pattern=dict(
+                    name=pat["setup"],
+                    pattern_time=bars[pi].time,
+                    confirm_time=bar.time,
+                    wait_bars=wait,
+                    passed=passed_n,
+                    total=len(applicable),
+                    skipped=skipped,
+                ),
+                cluster=dict(
+                    start=bars[max(0, si - 4)].time,
+                    end=bar.time,
+                    with_count=max(1, len(my_codes)),
+                    against_count=len(opp_codes),
+                    patterns=my_names,
+                    events=pat_events,
+                ),
+                break_candle=dict(
+                    time=bar.time,
+                    body_atr=round(body / a, 2),
+                    range_atr=round(rng / a, 2),
+                    wick_price=round(bars[pi].low if sign == 1 else bars[pi].high, 5),
+                ),
+                sr=dict(
+                    ahead_atr=round(ahead, 1),
+                    ahead_price=round(ahead_price, 5) if ahead_price is not None else None,
+                ),
+                d1_vote=vote,
+            ),
+            meta=dict(
+                pat_name=pat["setup"],
+                pat_passed=passed_n, pat_total=len(applicable),
+                pat_wait=wait, pat_skipped=skipped,
+                pat_evidence=list(pat.get("evidence") or []),
+                br_rng_atr=round(rng / a, 2), br_body_atr=round(body / a, 2),
+                my_pats=my_names, my_cnt=max(1, len(my_codes)), opp_cnt=len(opp_codes),
+                ahead_atr=round(ahead, 1), d1_vote=vote,
+            ),
+        ))
+
+    return sorted(signals, key=lambda s: (s["index"], _SLEEVE_PRIORITY.get(s["sleeve"].key, 99)))
+
+
+def simulate(
+    bars: list[Candle],
+    step: int,
+    signal: dict,
+    stops=None,
+    atr=None,
+    *,
+    stop_ctx: dict | None = None,
+    spread: float = ROUND_TRIP_SPREAD,
+) -> tuple[dict, int | None]:
+    """-> (reference_outcome, chỉ số nến thoát). r đã trừ spread khứ hồi, tính theo SL ban đầu."""
+    sign, stop, target = signal["sign"], signal["stop"], signal["target"]
     first = signal["index"] + 1
     empty = dict(r=0, entry_time=None, exit_time=None)
     if first >= len(bars):
         return empty | {"outcome": "unfilled"}, None
     entry = bars[first].open
     risk = (entry - stop) * sign
-    if risk <= 0 or (target - entry) * sign <= 0 or bars[first].time >= end:
+    if risk <= 0 or (target - entry) * sign <= 0 or bars[first].time >= signal["end"]:
         return empty | {"outcome": "cancelled", "exit_time": bars[first].time}, first
+    current, moves = stop, []
 
     def done(outcome, price, j):
-        return dict(outcome=outcome, r=round(((price - entry) * sign - ROUND_TRIP_SPREAD) / risk, 4),
+        if outcome == "sl" and moves:
+            outcome = "trail"
+        return dict(outcome=outcome, r=round(((price - entry) * sign - spread) / risk, 4),
                     entry_time=bars[first].time, exit_time=bars[j].time,
-                    entry_price=entry, exit_price=price), j
+                    entry_price=entry, exit_price=price, stop_moves=moves), j
+
+    opp_cp = None
+    same_cp = None
+    if stop_ctx is not None:
+        opp_cp = stop_ctx["pat_dn"] if sign == 1 else stop_ctx["pat_up"]
+        same_cp = stop_ctx["pat_up"] if sign == 1 else stop_ctx["pat_dn"]
+    armed_reason: str | None = None
 
     for j in range(first, len(bars)):
         bar = bars[j]
-        # Thiếu dữ liệu tới giờ đóng: thoát tại close nến cuối cùng trước đó.
-        if bar.time >= end:
-            return done("time_exit", bars[j - 1].close, j - 1)
-        if j > first and (bar.open - stop) * sign <= 0:
+        if j > first and (bar.open - current) * sign <= 0:
             return done("sl", bar.open, j)
         if j > first and (bar.open - target) * sign >= 0:
             return done("tp", target, j)
-        if (bar.low if sign == 1 else bar.high) * sign <= stop * sign:
-            return done("sl", stop, j)
+        if (bar.low if sign == 1 else bar.high) * sign <= current * sign:
+            return done("sl", current, j)
         if (bar.high if sign == 1 else bar.low) * sign >= target * sign:
             return done("tp", target, j)
-        if bar.time + step >= end:
-            return done("time_exit", bar.close, j)
-    return dict(outcome="open", r=0, entry_time=bars[first].time, exit_time=None, entry_price=entry), None
+
+        # SL mới có hiệu lực từ nến sau, chỉ siết chặt và phải còn nằm sau giá đóng (không dùng ngưỡng +R).
+        candidates: list[tuple[float, str]] = []
+        manual = (stops or {}).get(j, {}).get(sign)
+        if manual is not None:
+            candidates.append((manual, "reversal"))
+
+        if stop_ctx is not None:
+            a = stop_ctx["atr"][j]
+            rev6 = stop_ctx["rev6"][sign]
+            bars_pat5 = sum(1 for k in range(max(first, j - 4), j + 1) if opp_cp[k] or rev6[k])
+            f_cluster = bars_pat5 >= 2
+            f_pat_now = bool(set(opp_cp[j] or ()) & STRONG_REVERSAL_CODES) or bool(rev6[j])
+            f_tl_broke = any(k in stop_ctx["broke_tl"][sign] for k in range(max(first, j - 2), j + 1))
+
+            f_sr_reject = False
+            f_bos = False
+            if f_pat_now and not (f_cluster or f_tl_broke):
+                f_sr_reject = _at_resistance(bars, stop_ctx, sign, j)
+                if j >= first + 2:
+                    prev_ext = (min(bars[k].low for k in range(max(first, j - 4), j)) if sign == 1 else
+                                max(bars[k].high for k in range(max(first, j - 4), j)))
+                    f_bos = (bar.close < prev_ext) if sign == 1 else (bar.close > prev_ext)
+
+            if f_cluster or f_tl_broke or (f_pat_now and (f_sr_reject or f_bos)):
+                tags = []
+                if f_cluster:
+                    tags.append("cụm mô hình nến")
+                if f_tl_broke:
+                    tags.append("gãy trendline đỡ")
+                if not tags and f_pat_now:
+                    tags.append("mô hình + từ chối S/R" if f_sr_reject else "mô hình + phá cấu trúc")
+                armed_reason = " · ".join(tags)
+
+            # Giữ trạng thái cảnh báo sau khi đã có dấu hiệu đảo chiều: hễ swing mới xác nhận là kéo SL ngay.
+            if armed_reason is not None:
+                piv = stop_ctx["piv_lo"][j] if sign == 1 else stop_ctx["piv_hi"][j]
+                if piv is not None:
+                    new_lv = piv - sign * .1 * a
+                else:
+                    ext5 = (min(bars[k].low for k in range(max(first, j - 4), j + 1)) if sign == 1 else
+                            max(bars[k].high for k in range(max(first, j - 4), j + 1)))
+                    new_lv = ext5 - sign * .1 * a
+                candidates.append((new_lv, armed_reason))
+
+            # Nhánh tiếp diễn thuận chiều (C2): cụm ≥2 nến mang mô hình tiếp diễn mạnh trong 4 nến gần nhất
+            # → siết SL sát cực trị 2 nến cuối của cụm tiếp diễn (không dùng ngưỡng +R).
+            same_strong = [
+                k for k in range(max(first, j - 3), j + 1)
+                if set(same_cp[k] or ()) & CONTINUATION_TRAIL_CODES
+            ]
+            if len(same_strong) >= 2 and j in same_strong:
+                lo_i = max(first, j - 1)
+                ext2 = (min(bars[k].low for k in range(lo_i, j + 1)) if sign == 1 else
+                        max(bars[k].high for k in range(lo_i, j + 1)))
+                candidates.append((ext2 - sign * .1 * a, "cụm tiếp diễn thuận chiều"))
+
+            # Nhánh nền Doji + tín hiệu thuận chiều (D-Base): trong 4 nến gần nhất có ≥2 nến Doji/thân nhỏ
+            # tạo nền đi ngang kèm ≥2 nến có tín hiệu mô hình thuận chiều → kéo SL sát dưới/trên cụm Doji đó.
+            if j >= first + 2:
+                win_lo = max(first, j - 3)
+                dojis = [k for k in range(win_lo, j + 1) if _is_doji_small(bars[k], a)]
+                same_pats = [k for k in range(win_lo, j + 1) if same_cp[k]]
+                if len(dojis) >= 2 and len(same_pats) >= 2 and j in same_pats:
+                    ext_d = (min(bars[k].low for k in dojis) if sign == 1 else
+                             max(bars[k].high for k in dojis))
+                    candidates.append((ext_d - sign * .1 * a, "nền doji + tín hiệu thuận chiều"))
+
+        min_step = 0.05 * stop_ctx["atr"][j] if stop_ctx is not None else 0.0
+        valid = [(price, why) for price, why in candidates
+                 if (price - current) * sign > min_step and (bar.close - price) * sign > 0]
+        if valid:
+            current, why = max(valid, key=lambda c: c[0] * sign)
+            moves.append({"time": bar.time, "price": round(current, 5), "reason": why})
+    return dict(outcome="open", r=0, entry_time=bars[first].time, exit_time=None, entry_price=entry,
+                stop_moves=moves), None
 
 
 STATUS = {"open": "tracking", "tp": "target_hit", "sl": "invalidated", "cancelled": "cancelled",
-          "time_exit": "time_exit", "unfilled": "confirmed"}
+          "trail": "trailing_stop", "unfilled": "confirmed"}
 
 
-def build_plans(bars, symbol, timeframe, source, daily=None) -> list[dict]:
+def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pats: str, ahead_txt: str) -> tuple[str, list[str]]:
+    if sleeve.key == "candle-qualified":
+        pname = meta.get("pat_name") or pats
+        passed = meta.get("pat_passed", 0)
+        total = meta.get("pat_total", 0)
+        wait = meta.get("pat_wait", 0)
+        skipped = meta.get("pat_skipped")
+        note = " (ngoài phiên Á/Mỹ)" if skipped == "session" else " (nến kế hồi nhẹ)" if skipped == "confirm" else ""
+        conf_txt = "sau nến xác nhận" if wait else "ngay khi đóng nến mô hình"
+        reason = f"Mô hình nến đạt {passed}/{total} tiêu chí{note} ({pname}) {conf_txt} tại {level:.{dec}f}."
+        extra = [line for line in meta.get("pat_evidence", [])[1:5]]
+        evidence = [
+            f"Đạt {passed}/{total} tiêu chí mô hình nến{note} ({pname}); vào ngay open nến kế tiếp.",
+            *extra,
+            "SL đặt ngoài râu mô hình (sàn 1 ATR), TP 3R; dời SL thuần cấu trúc T1+C2+Doji.",
+        ]
+        return reason, evidence
+    if sleeve.key == "ema-pb":
+        ema_len = meta.get("ema_len", 24)
+        ema_pat = meta.get("ema_pat") or pats
+        reason = (
+            f"Giá hồi về EMA {ema_len} (~1D) thuận xu hướng D1 ({meta.get('d1_vote', 0):+d}/3) "
+            f"và bật lên bằng {ema_pat} tại {level:.{dec}f}."
+        )
+        lead = (
+            f"Hồi EMA {ema_len} dốc thuận chiều + nến bật {ema_pat} "
+            f"(thân {meta.get('br_body_atr', 0):.2f} ATR, biên {meta.get('br_rng_atr', 0):.2f} ATR ≤ 2,4 → không FOMO)."
+        )
+    elif sleeve.key == "sr-retest":
+        touches = meta.get("sr_touches", 3)
+        wait = meta.get("sr_wait", 2)
+        sr_pat = meta.get("sr_pat") or pats
+        reason = (
+            f"Retest vùng S/R mạnh ({touches} chạm) vừa phá cách {wait} nến "
+            f"và bật {sr_pat} tại {level:.{dec}f}."
+        )
+        lead = (
+            f"Retest mặt ngoài vùng S/R ({touches} chạm · {meta.get('sr_sources', 'S/R')}) "
+            f"bằng {sr_pat} (biên {meta.get('br_rng_atr', 0):.2f} ATR ≤ 2,4 → không FOMO)."
+        )
+    else:
+        reason = (
+            f"Phá trendline {'kháng cự' if sign == 1 else 'hỗ trợ'} "
+            f"({meta.get('tl_touches', 2)} chạm, {meta.get('tl_age', 6)} nến) dứt khoát tại {level:.{dec}f}."
+        )
+        lead = (
+            f"Nến phá dứt khoát (thân {meta.get('br_body_atr', 0):.2f} ATR, "
+            f"biên {meta.get('br_rng_atr', 0):.2f} ATR ≤ 2,4 → không FOMO)."
+        )
+    evidence = [
+        lead,
+        f"Cụm 5 nến: {meta.get('my_cnt', 1)} mô hình thuận ({pats}) ≥ {meta.get('opp_cnt', 0)} ngược.",
+        f"Đường trống tới vùng cản phía trước: {ahead_txt} (≥ 2 ATR); xu hướng D1 ({meta.get('d1_vote', 0):+d}/3).",
+        "SL đặt dưới/trên râu nến tín hiệu (+0,25 ATR, sàn 1 ATR), TP 3R; dời SL thuần cấu trúc T1+C2.",
+    ]
+    return reason, evidence
+
+
+def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None) -> list[dict]:
+    if not is_price_action_symbol(symbol) or timeframe not in TIMEFRAMES or len(bars) < 22:
+        return []
     step = INTERVALS[timeframe]
+    spread = spread_for(symbol)
+    dec = int(SYMBOL_META.get(symbol, {}).get("decimals", 2))
+    if daily is None:
+        daily = daily_rows(daily_bars or bars, include_weekends=is_crypto(symbol))
     plans, busy, taken = [], {}, set()
-    for signal in find_signals(bars, step, daily):
+    ctx = build_stop_context(bars, timeframe, daily_bars=daily_bars)
+    signals = find_signals(bars, step, daily, timeframe=timeframe, daily_bars=daily_bars, ctx=ctx, symbol=symbol)
+    for signal in signals:
         i, sign, sleeve = signal["index"], signal["sign"], signal["sleeve"]
-        # Một lệnh mở mỗi nguồn; hai nguồn cùng nến cùng hướng chỉ tính một.
-        if i < busy.get(sleeve.key, 0) or (i, sign) in taken:
+        if i < busy.get(sleeve.key, 0) or (sleeve.key, i, sign) in taken:
             continue
-        outcome, exit_index = simulate(bars, step, signal)
+        outcome, exit_index = simulate(bars, step, signal, stop_ctx=ctx, spread=spread)
         busy[sleeve.key] = len(bars) + 1 if exit_index is None else exit_index
         if outcome["outcome"] != "cancelled":
-            taken.add((i, sign))
+            taken.add((sleeve.key, i, sign))
         bar = bars[i]
         confirmed = bar.time + step
         planned = bar.close
         entry = outcome.get("entry_price") or planned
         risk, reward = abs(entry - signal["stop"]), abs(signal["target"] - entry)
-        name = ("đỉnh" if sign == 1 else "đáy") + (" phiên Á" if sleeve.level == "asia" else " ngày trước")
+        meta = signal.get("meta") or {}
+        pats = ", ".join(meta.get("my_pats", [])[:4]) or "cụm nến thuận"
+        ahead_txt = f"{meta['ahead_atr']:.1f} ATR" if meta.get("ahead_atr", 99) < 50 else "thoáng (>10 ATR)"
+        reason, evidence = _plan_copy(sleeve, sign, signal["level"], meta, dec, pats, ahead_txt)
         identity = f"{STRATEGY}:{source}:{symbol}:{timeframe}:{bar.time}:{sleeve.key}:{sign}"
+        setup_label = f"Nến · {meta['pat_name']}" if sleeve.key == "candle-qualified" and meta.get("pat_name") else sleeve.label
         plans.append(dict(
             id=identity, event_id=identity, strategy=STRATEGY, version=VERSION,
-            symbol=symbol, source=source, timeframe=timeframe, setup=sleeve.label,
+            symbol=symbol, source=source, timeframe=timeframe, setup=setup_label,
             direction="BUY" if sign == 1 else "SHORT",
             time=bar.time, confirmed_at=confirmed, expires_at=confirmed + step,
             entry=entry, entry_low=entry, entry_high=entry, planned_entry=planned, entry_mode="next_open",
             stop=signal["stop"], targets=[signal["target"]],
             rr=round(reward / risk, 3) if risk else 0,
-            net_rr=round((reward - ROUND_TRIP_SPREAD) / (risk + ROUND_TRIP_SPREAD), 3),
-            round_trip_cost_usd_per_oz=ROUND_TRIP_SPREAD,
-            score=75, eligible=True, gate_failures=[], status=STATUS[outcome["outcome"]],
-            exit_policy="session-time",
-            reason=f"Nến đóng phá {name} {signal['level']:.2f}.",
-            evidence=[
-                f"Nến vừa đóng {'trên' if sign == 1 else 'dưới'} {name} {signal['level']:.2f}.",
-                "Cùng chiều xu hướng ngày (đa số MA 10/20/50)." if sleeve.trend else "Nguồn này không lọc xu hướng ngày.",
-                f"SL {sleeve.stop_atr:g} ATR, TP {sleeve.rr:g}R, đóng muộn nhất {sleeve.exit_hour}:00 UTC.",
-            ],
+            net_rr=round((reward - spread) / (risk + spread), 3),
+            round_trip_cost_usd_per_oz=spread,
+            score=80, eligible=True, gate_failures=[], status=STATUS[outcome["outcome"]],
+            exit_policy="swing-structure-trail",
+            reason=reason,
+            evidence=evidence,
+            zones=signal.get("zones") or [],
+            entry_factors=signal.get("entry_factors"),
             reference_outcome=outcome,
         ))
     return plans
 
 
-CLOSED = ("tp", "sl", "time_exit")
+CLOSED = ("tp", "sl", "trail")
 
 
 def metrics(trades: list[dict]) -> dict:
@@ -245,7 +1055,7 @@ def metrics(trades: list[dict]) -> dict:
 
 
 def report(plans: list[dict]) -> dict:
-    """Báo cáo cho Strategy Lab; các nguồn chạy song song nên không dùng bộ mô phỏng một vị thế."""
+    """Báo cáo cho Strategy Lab."""
     trades = [
         {"id": p["id"], "setup": p["setup"], "direction": p["direction"], "entry": p["entry"],
          "stop": p["stop"], "target": p["targets"][0], "score": p["score"], **p["reference_outcome"]}
@@ -257,13 +1067,15 @@ def report(plans: list[dict]) -> dict:
         total += trade["r"]
         equity.append({"index": len(equity), "r": round(total, 4)})
     return {
-        "execution_model": "session-fill/1.0.0", "trades": trades, "equity": equity,
+        "execution_model": "swing-trail/3.0.0", "trades": trades, "equity": equity,
         "metrics": metrics(closed),
         "assumptions": [
-            "Vào tại open nến kế tiếp; SL và TP cùng nến thì tính SL trước",
-            "Đóng muộn nhất 20:00 hoặc 21:00 UTC; không giữ qua đêm",
-            "Bốn nguồn độc lập, có thể mở tối đa 4 lệnh cùng lúc",
-            f"Đã trừ spread khứ hồi ${ROUND_TRIP_SPREAD:.2f}/oz",
+            "3 nguồn entry tách riêng độc lập (không chặn lệnh của nhau): (1) Phá trendline không FOMO, (2) Hồi EMA 1D (D1 3/3) + mô hình nến mạnh, (3) Retest vùng S/R ≥3 chạm + mô hình nến bật",
+            "Tất cả yêu cầu nến dứt khoát không FOMO (biên ≤ 2,4 ATR), cụm 5 nến thuận ≥ ngược, đường trống tới S/R phía trước ≥ 2 ATR, thuận xu hướng D1",
+            "SL đặt dưới/trên bóng râu nến tín hiệu (+0,25 ATR, sàn 1 ATR); TP cố định 3R",
+            "Dời SL thuần cấu trúc T1+C2 (không dùng mốc +R): đảo chiều cấu trúc (chờ swing xác nhận) hoặc cụm tiếp diễn mạnh thuận chiều (cực trị 2 nến)",
+            "Mỗi nguồn entry tối đa 1 lệnh mở tại 1 thời điểm (chạy độc lập, không ảnh hưởng nguồn khác); áp dụng mọi mã & mọi khung 1m–1d",
+            f"Đã trừ spread khứ hồi ${ROUND_TRIP_SPREAD:.2f}/oz (vàng) / spread chuẩn từng mã",
         ],
         "fee_bps": 0, "slippage_bps": 0, "holdout": None, "walk_forward": [], "sensitivity": [],
     }
@@ -274,14 +1086,17 @@ def analyze_gold_breakout(bars, symbol, timeframe, source, full_history, *, dail
 
     legacy = analyze(bars, symbol, timeframe, source, True)
     closed = [b for b in bars if b.closed]
-    supported = symbol == "XAUUSD" and timeframe in TIMEFRAMES
-    rows = daily_rows(daily) if daily else None
-    plans = build_plans(closed, symbol, timeframe, source, rows) if supported else []
+    supported = is_price_action_symbol(symbol) and timeframe in TIMEFRAMES
+    rows = daily_rows(daily, include_weekends=is_crypto(symbol)) if daily else None
+    plans = build_plans(closed, symbol, timeframe, source, rows, daily) if supported else []
+    from app.analysis import trendlines
+
+    trendlines.annotate(plans[-80:] if not full_history else plans, closed, timeframe)
     summary = legacy["summary"] | {"strategy": STRATEGY, "trade_gate": "experimental"}
     note = TIMEFRAME_NOTES.get(timeframe)
     if note:
         summary["alternative"] = note
     events = legacy["events"]
-    return legacy | dict(version=VERSION, execution_model="session-fill/1.0.0", summary=summary,
+    return legacy | dict(version=VERSION, execution_model="swing-trail/3.0.0", summary=summary,
                          plans=plans if full_history else plans[-80:],
                          events=events if full_history else events[-120:])

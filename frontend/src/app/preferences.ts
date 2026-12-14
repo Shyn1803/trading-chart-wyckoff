@@ -1,5 +1,4 @@
-import type { Layers, SymbolCode } from "../lib/types";
-import { TIMEFRAMES } from "../lib/types";
+import { SYMBOL_CODES, TIMEFRAMES, type Layers, type SymbolCode } from "../lib/types";
 import { readStorage } from "../lib/api";
 import { isChartBackground, type ChartBackground } from "../chart/theme";
 export interface Preferences {
@@ -8,13 +7,14 @@ export interface Preferences {
   theme: "dark" | "light";
   chartBackground: ChartBackground;
   priceCountdown: boolean;
-  goldEntryPreview: boolean;
   split: boolean;
   panel: boolean;
   capital: number;
   riskPercent: number;
   minScore: number;
   layers: Layers;
+  /** Tăng khi đổi bộ lớp mặc định để áp lại một lần. */
+  chartStyle: number;
 }
 const defaults: Preferences = {
   symbol: "XAUUSD",
@@ -22,13 +22,13 @@ const defaults: Preferences = {
   theme: "dark",
   chartBackground: "default",
   priceCountdown: true,
-  goldEntryPreview: false,
   split: false,
   panel: true,
   capital: 1000,
   riskPercent: 1,
   minScore: 50,
-  layers: { ranges: true, events: true, swings: false, plans: true, candles: true, zones: true },
+  layers: { ranges: false, events: false, swings: false, plans: true, candles: true, zones: true, trendlines: true, allCandles: false },
+  chartStyle: 2,
 };
 
 export type SetPreference = <K extends keyof Preferences>(
@@ -39,14 +39,14 @@ export function loadPreferences(): Preferences {
   const raw =
     readStorage<Partial<Preferences> | null>("wyckoff:preferences", null) ?? {};
   const result = { ...defaults, panel: window.innerWidth >= 700 };
-  if (raw.symbol === "BTCUSDT" || raw.symbol === "XAUUSD")
-    result.symbol = raw.symbol;
+  if (typeof raw.symbol === "string" && SYMBOL_CODES.has(raw.symbol))
+    result.symbol = raw.symbol as SymbolCode;
   if (typeof raw.timeframe === "string" && TIMEFRAMES.includes(raw.timeframe))
     result.timeframe = raw.timeframe;
   if (raw.theme === "dark" || raw.theme === "light") result.theme = raw.theme;
   if (isChartBackground(raw.chartBackground))
     result.chartBackground = raw.chartBackground;
-  for (const key of ["split", "panel", "priceCountdown", "goldEntryPreview"] as const)
+  for (const key of ["split", "panel", "priceCountdown"] as const)
     if (typeof raw[key] === "boolean") result[key] = raw[key];
   for (const [key, min, max] of [
     ["capital", 1, 1e9],
@@ -63,7 +63,9 @@ export function loadPreferences(): Preferences {
     if (raw.capital === 10000) result.capital = defaults.capital;
   }
   result.layers = { ...defaults.layers };
-  for (const key of Object.keys(result.layers) as (keyof Layers)[])
+  // Bản đọc gọn: bỏ lựa chọn lớp cũ một lần, sau đó người dùng chỉnh gì giữ nấy.
+  if (raw.chartStyle === defaults.chartStyle)
+    for (const key of Object.keys(result.layers) as (keyof Layers)[])
     if (typeof raw.layers?.[key] === "boolean")
       result.layers[key] = raw.layers[key];
   return result;

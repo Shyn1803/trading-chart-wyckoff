@@ -2,8 +2,8 @@ import asyncio
 import os
 import time
 import httpx
-from app.market.providers import binance_bars, deriv_bars, twelve_bars
-from app.models import Candle, INTERVALS, SYMBOLS
+from app.market.providers import binance_bars, deriv_bars, gold_volume, twelve_bars, yahoo_bars
+from app.models import Candle, INTERVALS, SYMBOL_META, SYMBOLS, is_crypto
 from app.storage import Storage
 from app.market.streams import stream_candles
 
@@ -11,13 +11,12 @@ from app.market.streams import stream_candles
 class MarketService:
     @staticmethod
     def source_for(symbol: str) -> str:
-        return (
-            "binance"
-            if symbol == "BTCUSDT"
-            else "twelve-data"
-            if os.getenv("TWELVE_DATA_API_KEY")
-            else "deriv"
-        )
+        meta = SYMBOL_META.get(symbol)
+        if meta:
+            if symbol == "XAUUSD" and os.getenv("TWELVE_DATA_API_KEY"):
+                return "twelve-data"
+            return meta["source"]
+        return "binance" if is_crypto(symbol) else "deriv"
 
     @staticmethod
     def stream_status(
@@ -41,6 +40,7 @@ class MarketService:
         self.locks: dict[tuple, asyncio.Lock] = {}
         self.streams: dict[tuple, asyncio.Task] = {}
         self.accessed: dict[tuple, float] = {}
+        self.volumes: dict[tuple, tuple[float, dict[int, float]]] = {}
 
     @staticmethod
     def validate(symbol: str, timeframe: str):
@@ -71,11 +71,13 @@ class MarketService:
             source = self.source_for(symbol)
             try:
                 if source == "binance":
-                    bars = await binance_bars(self.client, timeframe, end=end)
+                    bars = await binance_bars(self.client, timeframe, end=end, symbol=symbol)
                 elif source == "twelve-data":
                     bars = await twelve_bars(self.client, timeframe, end=end)
+                elif source == "yahoo":
+                    bars = await yahoo_bars(self.client, timeframe, end=end, symbol=symbol)
                 else:
-                    bars = await deriv_bars(timeframe, end=end)
+                    bars = await deriv_bars(timeframe, end=end, symbol=symbol)
                 bars = sorted({b.time: b for b in bars}.values(), key=lambda b: b.time)
                 if not bars:
                     raise RuntimeError("Provider returned no candles")
@@ -95,10 +97,14 @@ class MarketService:
                     "received_at": now,
                     "latency_ms": round((time.monotonic() - started) * 1000),
                     "last_bar_age": age,
-                    "volume_type": "exchange" if source == "binance" else "unavailable",
-                    "message": "Giá tham chiếu; Gold không có volume giao dịch"
-                    if symbol == "XAUUSD"
-                    else "BTCUSDT Spot · volume tại Binance",
+                    "volume_type": "exchange" if source in ("binance", "yahoo") else "unavailable",
+                    "message": (
+                        f"{symbol} Spot · volume tại Binance"
+                        if source == "binance"
+                        else f"Hợp đồng tham chiếu Yahoo Finance ({SYMBOLS.get(symbol, symbol)})"
+                        if source == "yahoo"
+                        else f"Giá tham chiếu Deriv ({SYMBOLS.get(symbol, symbol)})"
+                    ),
                     "gap_count": gaps,
                     "bars": bars,
                     "error": None,
@@ -106,6 +112,8 @@ class MarketService:
                     if source == "binance"
                     else "WebSocket history / 5s"
                     if source == "deriv"
+                    else "Yahoo REST / 15s"
+                    if source == "yahoo"
                     else "REST / 60s",
                 }
             except Exception as e:
@@ -148,6 +156,21 @@ class MarketService:
                 self.cache.pop(oldest, None)
                 self.locks.pop(oldest, None)
             return result
+
+    async def gold_volume(self, timeframe: str, end: int | None = None) -> dict[int, float]:
+        """Volume tham khảo cho vàng; lỗi nguồn volume không làm hỏng giá."""
+        key = (timeframe, end)
+        cached = self.volumes.get(key)
+        if cached and time.monotonic() - cached[0] < (300 if end else 20):
+            return cached[1]
+        try:
+            volumes = await gold_volume(self.client, timeframe, end)
+        except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError):
+            volumes = cached[1] if cached else {}
+        if len(self.volumes) > 50:
+            self.volumes.clear()
+        self.volumes[key] = (time.monotonic(), volumes)
+        return volumes
 
     async def follow(self, key: tuple, source: str):
         delay = 1

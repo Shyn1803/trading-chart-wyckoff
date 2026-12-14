@@ -43,7 +43,7 @@ import { chartTargets } from "../lib/planLifecycle";
 import { api, readStorage, writeStorage } from "../lib/api";
 import { date } from "../lib/format";
 import {
-  GOLD_ENTRY_TIMEFRAMES,
+  getInstrument,
   isGoldStrategy,
   TIMEFRAMES,
   type Analysis,
@@ -57,10 +57,9 @@ type Tab = "signals" | "candles" | "research" | "history" | "alerts";
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>(loadPreferences);
   const { symbol, timeframe, theme, split, panel, layers } = prefs;
-  const gold = symbol === "XAUUSD";
-  const goldEntry = gold && prefs.goldEntryPreview && GOLD_ENTRY_TIMEFRAMES.includes(timeframe);
-  const strategy = goldEntry ? "gold-entry" : gold ? "gold-breakout" : "legacy";
-  const strategyQuery = strategy === "legacy" ? "" : `&strategy=${strategy}`;
+  const gold = true;
+  const strategy = "gold-breakout";
+  const strategyQuery = `&strategy=${strategy}`;
   const setPref = <K extends keyof Preferences>(
     key: K,
     value: Preferences[K],
@@ -637,8 +636,10 @@ export default function App() {
                     ["events", "Sự kiện Wyckoff"],
                     ["swings", "Swing đã xác nhận"],
                     ["plans", "Vùng lệnh và dấu giao dịch"],
-                    ["candles", "Mô hình nến"],
+                    ["candles", "Mô hình nến (đạt gần đủ)"],
+                    ["allCandles", "Hiện mọi mô hình nến"],
                     ["zones", "Vùng hỗ trợ / kháng cự"],
+                    ["trendlines", "Trendline"],
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key}>
@@ -1008,8 +1009,7 @@ export default function App() {
                   prefill={alertDraft?.symbol === symbol ? alertDraft : null}
                   onPrefillConsumed={() => setAlertDraft(null)}
                   source={
-                    snapshot?.source ??
-                    (symbol === "BTCUSDT" ? "binance" : "deriv")
+                    snapshot?.source ?? getInstrument(symbol).backendSource
                   }
                   symbol={symbol}
                   lastPrice={last?.close ?? 0}

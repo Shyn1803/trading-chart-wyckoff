@@ -419,6 +419,60 @@ h2 {
     500 15px "IBM Plex Mono",
     monospace;
 }
+.asset-icon.silver {
+  background: #cbd5e11f;
+  color: #cbd5e1;
+  font:
+    600 13px "IBM Plex Mono",
+    monospace;
+}
+.asset-icon.oil {
+  background: #fb923c20;
+  color: #fb923c;
+  font:
+    700 10px "IBM Plex Mono",
+    monospace;
+}
+.asset-icon.forex {
+  background: #38bdf81f;
+  color: #38bdf8;
+  font:
+    600 13px "IBM Plex Mono",
+    monospace;
+}
+.asset-icon.index {
+  background: #a78bfa22;
+  color: #c4b5fd;
+  font:
+    700 12px "IBM Plex Mono",
+    monospace;
+}
+.symbol-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+.symbol-tab {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.symbol-tab.active,
+.symbol-tab:hover {
+  border-color: var(--accent, #38bdf8);
+  color: var(--ink);
+  background: rgba(56, 189, 248, 0.12);
+}
+.symbol-results {
+  max-height: 380px;
+  overflow-y: auto;
+}
 .market-active-dot {
   position: absolute;
   right: 10px;
@@ -1189,6 +1243,30 @@ h2 {
 .table-caption .signal-summary {
   white-space: normal;
   text-align: start;
+}
+.table-caption-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.signal-r-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text);
+}
+.signal-r-cell {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.signal-total-row td {
+  border-top: 1px solid var(--border-strong, rgba(148, 163, 184, 0.3));
+  background: var(--surface-alt, rgba(148, 163, 184, 0.06));
+  font-size: 12px;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 .signal-export-slot {
   display: inline-flex;
@@ -2589,3 +2667,10 @@ table {
 .pattern-bar .right { background: #26a69a; }
 .pattern-bar .unclear { background: rgba(128, 128, 128, 0.4); }
 .pattern-bar .wrong { background: #f23645; }
+.pattern-checks { display: grid; gap: 3px; margin: 12px 0 4px; padding: 0; list-style: none; font-size: 12px; text-align: left; }
+.pattern-checks li { display: grid; grid-template-columns: 16px 170px 1fr; gap: 8px; }
+.pattern-checks i { font-style: normal; text-align: center; }
+.pattern-checks .pass i { color: #26a69a; }
+.pattern-checks .fail i { color: #f23645; }
+.pattern-checks span { opacity: 0.8; }
+@media (max-width: 600px) { .pattern-checks li { grid-template-columns: 16px 1fr; } .pattern-checks span { grid-column: 2; } }

@@ -1,10 +1,17 @@
-export const price = (n: number | null | undefined) =>
-  n == null
-    ? "—"
-    : new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(n);
+export const price = (n: number | null | undefined, decimals?: number) => {
+  if (n == null) return "—";
+  const d =
+    decimals ??
+    (Math.abs(n) > 0 && Math.abs(n) < 5
+      ? 5
+      : Math.abs(n) >= 5 && Math.abs(n) < 30
+        ? 3
+        : 2);
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: d,
+    maximumFractionDigits: d,
+  }).format(n);
+};
 export const compact = (n: number | null | undefined) =>
   n == null
     ? "—"
@@ -56,6 +63,7 @@ export const biasLabel: Record<string, string> = {
 };
 export const sourceLabel: Record<string, string> = {
   binance: "Binance Spot",
-  deriv: "Deriv · XAU/USD",
+  deriv: "Deriv Live",
+  yahoo: "Yahoo Finance",
   "twelve-data": "Twelve Data",
 };

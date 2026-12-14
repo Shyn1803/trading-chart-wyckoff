@@ -89,7 +89,7 @@ export function AlertsPanel({
     <div className="alerts-panel">
       <form className="alert-form" onSubmit={add}>
         <Bell size={16} />
-        <b>Cảnh báo {symbol === "BTCUSDT" ? "BTC" : "Gold"}</b>
+        <b>Cảnh báo {symbol}</b>
         <select
           aria-label="Điều kiện cảnh báo"
           value={condition}

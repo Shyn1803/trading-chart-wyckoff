@@ -50,7 +50,7 @@ test("real Gold feed and missing volume disclosure", async ({ page }) => {
   await waitForChart(page);
   await expect(page.locator(".source-chip")).toContainText("Deriv");
   await expect(page.locator(".source-section")).toContainText(
-    "Không có volume giao dịch",
+    /Volume tham khảo|Không có volume giao dịch/,
   );
   await expect(page.getByTestId("symbol-picker")).toContainText("XAUUSD");
   await page.screenshot({

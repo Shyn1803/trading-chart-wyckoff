@@ -1,5 +1,7 @@
 """Đo chuyện gì xảy ra sau mỗi mô hình nến, ghi ra app/analysis/candle_stats.json.
 
+Dữ liệu nghiên cứu không có volume nên "Đủ điều kiện" ở đây chưa tính điều kiện khối lượng.
+
   python -m scripts.build_candle_stats --data <thư mục có xauusd_15m.csv, xauusd_5m.csv>
 
 CSV: time(giây UTC),open,high,low,close. Dữ liệu dùng: Dukascopy XAUUSD BID từ 2016.
@@ -18,7 +20,7 @@ from app.models import Candle, INTERVALS
 
 HORIZON = 10
 START = int(datetime(2016, 1, 1, tzinfo=timezone.utc).timestamp())
-CHUNK, WARMUP = 2000, 600
+CHUNK, WARMUP = 2000, 1200  # đủ 20 nến 4h trên khung 5m
 OUT = Path(cp.__file__).with_name("candle_stats.json")
 
 
@@ -74,8 +76,8 @@ def measure(bars, timeframe):
                 continue
             sign = 1 if plan["direction"] == "BUY" else -1
             result = outcome(bars, atr, i, sign)
-            # Đủ bối cảnh cần nến xác nhận nên chỉ được đo từ sau nến đó.
-            later = outcome(bars, atr, i + 1, sign) if plan["context"] == "Đủ bối cảnh" else None
+            # Đủ điều kiện có thể cần nến xác nhận nên chỉ được đo từ sau nến đó.
+            later = outcome(bars, atr, i + plan["confirm_bars"], sign) if plan["context"] == "Đủ điều kiện" else None
             for item in plan["candle_patterns"]:
                 row = counts.setdefault((item["code"], sign), [[0, 0, 0], [0, 0, 0]])
                 row[0][result] += 1
