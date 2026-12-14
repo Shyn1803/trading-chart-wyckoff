@@ -180,18 +180,16 @@ export class TradeOverlay implements IPrimitive {
       const active = plan.id === this.selected?.id;
       const buy = plan.direction === "BUY";
 
-      // 1. Cụm 5 nến mô hình
-      const cx0 = x(ef.cluster.start) - halfBar;
-      const cx1 = x(ef.cluster.end) + halfBar;
-      if (Number.isFinite(cx0 + cx1) && cx1 >= 0 && cx0 <= rc.plotWidth) {
-        ctx.fillStyle = active
-          ? (this.theme === "dark" ? "rgba(139, 92, 246, 0.16)" : "rgba(124, 58, 237, 0.12)")
-          : (this.theme === "dark" ? "rgba(139, 92, 246, 0.07)" : "rgba(124, 58, 237, 0.05)");
-        ctx.fillRect(cx0, 0, Math.max(4, cx1 - cx0), rc.plotHeight);
-        ctx.strokeStyle = active ? "rgba(167, 139, 250, 0.7)" : "rgba(167, 139, 250, 0.28)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(cx0, 0.5, Math.max(4, cx1 - cx0), rc.plotHeight - 1);
-        if (active) {
+      // 1. Cụm 5 nến mô hình (chỉ vẽ dải dọc khi người dùng click chọn lệnh)
+      if (active) {
+        const cx0 = x(ef.cluster.start) - halfBar;
+        const cx1 = x(ef.cluster.end) + halfBar;
+        if (Number.isFinite(cx0 + cx1) && cx1 >= 0 && cx0 <= rc.plotWidth) {
+          ctx.fillStyle = this.theme === "dark" ? "rgba(139, 92, 246, 0.16)" : "rgba(124, 58, 237, 0.12)";
+          ctx.fillRect(cx0, 0, Math.max(4, cx1 - cx0), rc.plotHeight);
+          ctx.strokeStyle = "rgba(167, 139, 250, 0.7)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx0, 0.5, Math.max(4, cx1 - cx0), rc.plotHeight - 1);
           ctx.font = '600 10px "Be Vietnam Pro", sans-serif';
           ctx.textAlign = "left";
           ctx.fillStyle = this.theme === "dark" ? "#d8b4fe" : "#6d28d9";
@@ -200,25 +198,23 @@ export class TradeOverlay implements IPrimitive {
             Math.max(4, cx0 + 4),
             rc.plotHeight - 12,
           );
-        }
-        // Dấu tam giác mô hình nến trong cụm 5 nến
-        for (const ev of ef.cluster.events) {
-          const ex = x(ev.time);
-          const ey = y(ev.price);
-          if (!Number.isFinite(ex + ey) || ex < 0 || ex > rc.plotWidth) continue;
-          const upArrow = (ev.kind === "with") === buy;
-          const sz = active ? 4.5 : 3;
-          const py = ey + (upArrow ? 8 : -8);
-          ctx.fillStyle = ev.kind === "with" ? positionStyle.target.badge : positionStyle.stop.badge;
-          ctx.globalAlpha = active ? 0.95 : 0.45;
-          ctx.beginPath();
-          ctx.moveTo(ex, py + (upArrow ? -sz : sz));
-          ctx.lineTo(ex - sz, py + (upArrow ? sz : -sz));
-          ctx.lineTo(ex + sz, py + (upArrow ? sz : -sz));
-          ctx.closePath();
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          if (active) {
+          // Dấu tam giác mô hình nến trong cụm 5 nến
+          for (const ev of ef.cluster.events) {
+            const ex = x(ev.time);
+            const ey = y(ev.price);
+            if (!Number.isFinite(ex + ey) || ex < 0 || ex > rc.plotWidth) continue;
+            const upArrow = (ev.kind === "with") === buy;
+            const sz = 4.5;
+            const py = ey + (upArrow ? 8 : -8);
+            ctx.fillStyle = ev.kind === "with" ? positionStyle.target.badge : positionStyle.stop.badge;
+            ctx.globalAlpha = 0.95;
+            ctx.beginPath();
+            ctx.moveTo(ex, py + (upArrow ? -sz : sz));
+            ctx.lineTo(ex - sz, py + (upArrow ? sz : -sz));
+            ctx.lineTo(ex + sz, py + (upArrow ? sz : -sz));
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
             this.hits.push({
               id: plan.id,
               x: ex - 7,

@@ -41,6 +41,7 @@ SL_WICK_BUFFER_ATR = 0.25
 MIN_RISK_ATR = 1.0
 TARGET_RR = 3.0
 SWING_PIVOT = 3
+SAME_SETUP_COOLDOWN_BARS = 3
 
 STRONG_REVERSAL_CODES = {
     "engulf", "star", "outside_up", "piercing", "tweezer",
@@ -538,7 +539,7 @@ def find_signals(
         if not mine_now or not (set(mine_now) & STRONG_EMA_ENTRY_CODES):
             continue
         my_codes, opp_codes, pat_events = _collect_cluster(bars, ctx, i, sign)
-        if len(my_codes) < 1 or len(my_codes) < len(opp_codes):
+        if len(my_codes) < 2 or len(my_codes) < len(opp_codes):
             continue
 
         stop, target = _wick_stop_target(bar, a, sign)
@@ -624,7 +625,7 @@ def find_signals(
         if not mine_now:
             continue
         my_codes, opp_codes, pat_events = _collect_cluster(bars, ctx, i, sign)
-        if len(my_codes) < 1 or len(my_codes) < len(opp_codes):
+        if len(my_codes) < 2 or len(my_codes) < len(opp_codes):
             continue
 
         hit_entry = None
@@ -722,6 +723,9 @@ def find_signals(
             continue
         sign = 1 if pat["direction"] == "BUY" else -1
         bar = bars[si]
+        vote = day_vote.get(bar.time // DAY, 0)
+        if fails == ["confirm"] and vote * sign <= 0:
+            continue
         a = atr[si]
         if sign == 1:
             stop = min(float(pat["stop"]), bar.close - MIN_RISK_ATR * a)
@@ -745,7 +749,6 @@ def find_signals(
         ahead, ahead_price = _ahead_distance_atr(z_bounds, bar.close, a, sign)
         passed_n = len(applicable) - len(fails)
         skipped = fails[0] if fails else None
-        vote = day_vote.get(bar.time // DAY, 0)
         signals.append(dict(
             index=si, sign=sign, sleeve=CANDLE_QUALIFIED_SLEEVE, level=float(pat["entry"]),
             stop=stop, target=target, end=bar.time + 2 * step,
@@ -989,17 +992,23 @@ def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None) ->
     dec = int(SYMBOL_META.get(symbol, {}).get("decimals", 2))
     if daily is None:
         daily = daily_rows(daily_bars or bars, include_weekends=is_crypto(symbol))
-    plans, busy, taken = [], {}, set()
+    plans, busy, last_bar, taken = [], {}, {}, set()
     ctx = build_stop_context(bars, timeframe, daily_bars=daily_bars)
     signals = find_signals(bars, step, daily, timeframe=timeframe, daily_bars=daily_bars, ctx=ctx, symbol=symbol)
     for signal in signals:
         i, sign, sleeve = signal["index"], signal["sign"], signal["sleeve"]
-        if i < busy.get(sleeve.key, 0) or (sleeve.key, i, sign) in taken:
+        if (sleeve.key, i, sign) in taken:
+            continue
+        is_open_same = i < busy.get(sleeve.key, 0)
+        if is_open_same and i - last_bar.get((sleeve.key, sign), -SAME_SETUP_COOLDOWN_BARS) < SAME_SETUP_COOLDOWN_BARS:
             continue
         outcome, exit_index = simulate(bars, step, signal, stop_ctx=ctx, spread=spread)
-        busy[sleeve.key] = len(bars) + 1 if exit_index is None else exit_index
         if outcome["outcome"] != "cancelled":
             taken.add((sleeve.key, i, sign))
+            last_bar[(sleeve.key, sign)] = i
+            next_busy = len(bars) + 1 if exit_index is None else exit_index
+            if next_busy > busy.get(sleeve.key, 0):
+                busy[sleeve.key] = next_busy
         bar = bars[i]
         confirmed = bar.time + step
         planned = bar.close
@@ -1074,7 +1083,7 @@ def report(plans: list[dict]) -> dict:
             "Tất cả yêu cầu nến dứt khoát không FOMO (biên ≤ 2,4 ATR), cụm 5 nến thuận ≥ ngược, đường trống tới S/R phía trước ≥ 2 ATR, thuận xu hướng D1",
             "SL đặt dưới/trên bóng râu nến tín hiệu (+0,25 ATR, sàn 1 ATR); TP cố định 3R",
             "Dời SL thuần cấu trúc T1+C2 (không dùng mốc +R): đảo chiều cấu trúc (chờ swing xác nhận) hoặc cụm tiếp diễn mạnh thuận chiều (cực trị 2 nến)",
-            "Mỗi nguồn entry tối đa 1 lệnh mở tại 1 thời điểm (chạy độc lập, không ảnh hưởng nguồn khác); áp dụng mọi mã & mọi khung 1m–1d",
+            f"Khi cùng nguồn setup đang có lệnh mở vẫn cho phép mở thêm lệnh mới nếu cách tín hiệu cùng chiều trước ≥{SAME_SETUP_COOLDOWN_BARS} nến (tránh trùng 1 nhịp); áp dụng mọi mã & mọi khung 1m–1d",
             f"Đã trừ spread khứ hồi ${ROUND_TRIP_SPREAD:.2f}/oz (vàng) / spread chuẩn từng mã",
         ],
         "fee_bps": 0, "slippage_bps": 0, "holdout": None, "walk_forward": [], "sensitivity": [],

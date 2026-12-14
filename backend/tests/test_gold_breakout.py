@@ -320,22 +320,31 @@ def test_ema_pullback_entry_triggers_with_ema_factors():
 
 
 def test_all_three_sleeves_independent_and_causal():
-    """3 nguồn (Phá TL + Hồi EMA-1D + Retest S/R) chạy tách riêng độc lập:
-    không nguồn nào chặn lệnh nguồn cũ (Phá TL), trong cùng 1 nguồn không chồng lệnh."""
+    """4 nguồn (Phá TL + Hồi EMA-1D + Retest S/R + Mô hình nến) chạy độc lập:
+    khi cùng setup đang có lệnh mở vẫn cho mở thêm nếu cách ≥3 nến cùng chiều,
+    chặn trùng <3 nến trên cùng 1 nhịp, và 100% nhân quả."""
     bars = random_bars(days=260, seed=11)
     plans = g.build_plans(bars, "XAUUSD", "30m", "test")
     assert len(plans) >= 8
     setups = {p["setup"] for p in plans}
     assert len(setups) >= 2, f"Kỳ vọng có nhiều hơn 1 nguồn entry hoạt động, thực tế: {setups}"
 
-    # Trong cùng 1 nguồn entry (theo sleeve key) không bao giờ mở 2 lệnh chồng nhau
-    prev_exit_by_sleeve: dict[str, int] = {}
+    # Khi đang có lệnh mở cùng nguồn + cùng chiều, các entry cách nhau tối thiểu 3 nến (90m trên 30m)
+    min_gap_sec = g.SAME_SETUP_COOLDOWN_BARS * STEP
+    prev_open_end: dict[tuple[str, str], int] = {}
+    prev_sig_time: dict[tuple[str, str], int] = {}
+    overlap_count = 0
     for p in plans:
         sleeve_key = p["id"].split(":")[5]
+        key = (sleeve_key, p["direction"])
         out = p["reference_outcome"]
         if out["entry_time"] is not None:
-            assert out["entry_time"] >= prev_exit_by_sleeve.get(sleeve_key, -1)
-            prev_exit_by_sleeve[sleeve_key] = out["exit_time"] if out["exit_time"] is not None else 10**18
+            if out["entry_time"] < prev_open_end.get(key, -1):
+                overlap_count += 1
+                assert p["time"] - prev_sig_time[key] >= min_gap_sec
+            prev_sig_time[key] = p["time"]
+            end_ts = out["exit_time"] if out["exit_time"] is not None else 10**18
+            prev_open_end[key] = max(prev_open_end.get(key, -1), end_ts)
         ef = p["entry_factors"]
         assert ef and ef["kind"] in ("tl_break", "ema_pb", "sr_retest", "candle_qualified")
         if ef["kind"] == "tl_break":
@@ -344,25 +353,22 @@ def test_all_three_sleeves_independent_and_causal():
             assert ef["ema"]["period"] == 48 and len(ef["ema"]["points"]) >= 2
         elif ef["kind"] == "sr_retest":
             assert ef["sr_retest"]["touches"] >= 3 and ef["sr_retest"]["wait_bars"] >= 2
+            assert ef["cluster"]["with_count"] >= 2
         elif ef["kind"] == "candle_qualified":
             assert ef["candle_pattern"]["passed"] >= ef["candle_pattern"]["total"] - 1 > 0
             assert ef["candle_pattern"].get("skipped") in (None, "session", "confirm")
+            if ef["candle_pattern"].get("skipped") == "confirm":
+                assert ef["d1_vote"] * (1 if p["direction"] == "BUY" else -1) > 0
+    assert overlap_count >= 1, "Kỳ vọng có lệnh cùng setup mở gối đầu khi có tín hiệu mới tốt"
 
-    # Đảm bảo 100% lệnh Phá TL cũ không hề bị nguồn mới chặn hay tác động
+    # Đảm bảo toàn bộ lệnh Phá TL khi chạy riêng đều có mặt khi ghép 4 nguồn
     ctx = g.build_stop_context(bars, "30m")
     tl_only_sigs = [
         s for s in g.find_signals(bars, STEP, timeframe="30m", ctx=ctx)
         if s["sleeve"].key == g.CONFLUENCE_SLEEVE.key
     ]
-    tl_only_times, busy = [], 0
-    for s in tl_only_sigs:
-        if s["index"] < busy:
-            continue
-        _, ex = g.simulate(bars, STEP, s, stop_ctx=ctx, spread=g.spread_for("XAUUSD"))
-        busy = len(bars) + 1 if ex is None else ex
-        tl_only_times.append(bars[s["index"]].time)
-    prod_tl_times = [p["time"] for p in plans if p["setup"] == g.CONFLUENCE_SLEEVE.label]
-    assert prod_tl_times == tl_only_times
+    prod_tl_times = {p["time"] for p in plans if p["setup"] == g.CONFLUENCE_SLEEVE.label}
+    assert all(bars[s["index"]].time in prod_tl_times for s in tl_only_sigs)
 
 
 def test_engine_report_and_unsupported_inputs():
