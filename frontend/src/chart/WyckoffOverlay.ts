@@ -121,14 +121,73 @@ export class WyckoffOverlay implements IPrimitive {
             .map((p) => p.entry_factors?.trendline)
             .filter((tl): tl is NonNullable<typeof tl> => Boolean(tl))
         : [];
-      for (const line of this.analysis.trendlines ?? []) {
-        if (
-          goldLines.some(
+      const lastIdx = rc.dataLayer.baseIndex;
+      const focusEvent = this.selectedEvent
+        ? this.analysis.events.find((e) => e.id === this.selectedEvent)
+        : undefined;
+      const focusStart = this.plan?.time ?? focusEvent?.time;
+      const focusEnd =
+        this.plan?.reference_outcome?.exit_time ??
+        this.plan?.confirmed_at ??
+        focusEvent?.confirmed_at ??
+        focusStart;
+      const focusStartIdx =
+        focusStart !== undefined ? rc.dataLayer.timeToIndexFloat(focusStart) : NaN;
+      const focusEndIdx =
+        focusEnd !== undefined ? rc.dataLayer.timeToIndexFloat(focusEnd) : NaN;
+      const hasFocus = Number.isFinite(focusStartIdx) && Number.isFinite(focusEndIdx);
+
+      const candidates = (this.analysis.trendlines ?? []).filter(
+        (line) =>
+          !goldLines.some(
             (tl) => tl.side === line.side && tl.start === line.start && tl.end === line.end,
-          )
-        ) {
+          ),
+      );
+
+      // Mặc định chỉ giữ các đường gần giá cuối nhất (tối đa 3 đường: ưu tiên active và 1 đường vừa kết thúc <= 35 nến).
+      const latestSet = new Set<typeof candidates[number]>();
+      const byRecency = [...candidates].sort((a, b) => {
+        if (a.active !== b.active) return a.active ? -1 : 1;
+        return b.end - a.end;
+      });
+      for (const line of byRecency) {
+        if (latestSet.size >= 3) break;
+        if (line.active) {
+          latestSet.add(line);
           continue;
         }
+        const endIdx = rc.dataLayer.timeToIndexFloat(line.end);
+        if (Number.isFinite(lastIdx) && Number.isFinite(endIdx) && lastIdx - endIdx <= 35) {
+          latestSet.add(line);
+        }
+      }
+
+      // Khi chọn một mô hình nến hoặc entry đã chạy, hiện thêm các trendline gần thời điểm đó (tối đa 4 đường).
+      const focusSet = new Set<typeof candidates[number]>();
+      if (hasFocus) {
+        const nearFocus = candidates
+          .map((line) => {
+            const sIdx = rc.dataLayer.timeToIndexFloat(line.start);
+            const fIdx = rc.dataLayer.timeToIndexFloat(line.formed);
+            const eIdx = rc.dataLayer.timeToIndexFloat(line.end);
+            if (!Number.isFinite(sIdx + fIdx + eIdx)) return null;
+            const spansFocus =
+              fIdx <= focusEndIdx + 6 && (line.active || eIdx >= focusStartIdx - 15);
+            if (!spansFocus) return null;
+            const dist = Math.min(
+              Math.abs(eIdx - focusStartIdx),
+              Math.abs(fIdx - focusStartIdx),
+              line.active || (fIdx <= focusStartIdx && eIdx >= focusStartIdx) ? 0 : Infinity,
+            );
+            return { line, dist };
+          })
+          .filter((item): item is { line: typeof candidates[number]; dist: number } => item !== null)
+          .sort((a, b) => a.dist - b.dist);
+        for (const item of nearFocus.slice(0, 4)) focusSet.add(item.line);
+      }
+
+      for (const line of candidates) {
+        if (!latestSet.has(line) && !focusSet.has(line)) continue;
         const x1 = x(line.start), x2 = x(line.end);
         if (x2 <= x1 || x1 > w || (!line.active && x2 < 0)) continue;
         const y1 = y(line.start_price), y2 = y(line.end_price);
@@ -140,9 +199,11 @@ export class WyckoffOverlay implements IPrimitive {
         const color = palette.ink;
         const near = this.hover ? segmentDistance(this.hover, x1, y1, reach, endY) : Infinity;
         const at = this.plan?.time;
-        const atSignal = at !== undefined && line.formed <= at && (line.active || line.end >= at);
+        const atSignal =
+          focusSet.has(line) ||
+          (at !== undefined && line.formed <= at && (line.active || line.end >= at));
         ctx.strokeStyle = color;
-        ctx.globalAlpha = near <= 6 || atSignal || line.active ? 1 : 0.35;
+        ctx.globalAlpha = near <= 6 || atSignal || line.active ? 1 : 0.45;
         ctx.lineWidth = near <= 6 || atSignal ? 2.2 : 1.2;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
