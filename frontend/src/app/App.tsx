@@ -39,12 +39,11 @@ import { AnalysisPanel } from "../features/AnalysisPanel";
 import { AlertsPanel } from "../features/AlertsPanel";
 import { ResearchPanel } from "../features/ResearchPanel";
 import { SignalTable } from "../features/SignalTable";
-import { chartTargets } from "../lib/planLifecycle";
+import { applyPlanEdit } from "../lib/planLifecycle";
 import { api, readStorage, writeStorage } from "../lib/api";
 import { date } from "../lib/format";
 import {
   getInstrument,
-  isGoldStrategy,
   TIMEFRAMES,
   type Analysis,
   type Context,
@@ -383,47 +382,32 @@ export default function App() {
         "Nến này chưa có trong cửa sổ dữ liệu đã tải. Hãy tải thêm lịch sử hoặc chọn đúng khung thời gian.",
       );
   };
+  const restorePlan = useCallback((planId: string, draft: Plan | null) => {
+    setDrafts((d) => {
+      const next = { ...d };
+      if (draft) next[planId] = draft;
+      else delete next[planId];
+      return next;
+    });
+  }, []);
   const editPlan = (field: string, value: number) => {
-    if (!selectedPlan || !Number.isFinite(value)) return;
-    const next = {
-      ...selectedPlan,
-      targets: [...chartTargets(selectedPlan)],
-      manual: true,
-    };
-    if (field === "entry") {
-      const delta = value - next.entry;
-      next.entry = value;
-      next.entry_low += delta;
-      next.entry_high += delta;
-    } else if (field === "stop") next.stop = value;
-    else if (field.startsWith("target"))
-      next.targets[Number(field.slice(6))] = value;
-    const sign = next.direction === "BUY" ? 1 : -1;
-    if (
-      (next.entry - next.stop) * sign <= 0 ||
-      next.targets.some(
-        (t, i) =>
-          (t - next.entry) * sign <= 0 ||
-          (i > 0 && (t - next.targets[i - 1]) * sign < 0),
-      )
-    )
-      return;
-    const reward = (next.targets[0] - next.entry) * sign;
-    const risk = Math.abs(next.entry - next.stop);
-    next.rr = reward / risk;
-    if (isGoldStrategy(next.strategy)) {
-      const spread = next.round_trip_cost_usd_per_oz ?? 0;
-      next.net_rr = (reward - spread) / (risk + spread);
-    }
+    if (!selectedPlan) return;
+    const next = applyPlanEdit(selectedPlan, field, value);
+    if (!next) return;
     setDrafts((d) => ({ ...d, [next.id]: next }));
   };
   const resetPlan = () => {
     if (!original) return;
-    setDrafts((d) => {
-      const next = { ...d };
-      delete next[original.id];
-      return next;
-    });
+    const pid = original.id;
+    const prevDraft = drafts[pid] ?? null;
+    restorePlan(pid, null);
+    if (prevDraft) {
+      chart.current?.pushHistory({
+        label: "Đặt lại vị thế",
+        undo: () => restorePlan(pid, prevDraft),
+        redo: () => restorePlan(pid, null),
+      });
+    }
   };
   const toggleReplay = () => {
     if (replay) {
@@ -459,6 +443,17 @@ export default function App() {
       if (target.matches("input,textarea,select") || target.isContentEditable)
         return;
       if (target.closest('dialog[open], [aria-modal="true"]')) return;
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.defaultPrevented) {
+        const k = e.key.toLowerCase();
+        if (k === "z" && !e.shiftKey) {
+          if (chart.current?.undo() || second.current?.undo()) e.preventDefault();
+          return;
+        }
+        if ((k === "z" && e.shiftKey) || (k === "y" && !e.shiftKey)) {
+          if (chart.current?.redo() || second.current?.redo()) e.preventDefault();
+          return;
+        }
+      }
       if (e.key === "Escape" && !e.defaultPrevented) {
         if (!settings && !sourceOpen) clearSelection();
         setSettings(false);
@@ -552,6 +547,7 @@ export default function App() {
     onEvent: selectEvent,
     onPlan: pickPlanOnChart,
     onEditPlan: editPlan,
+    onRestorePlan: restorePlan,
     onLoadOlder: loadOlder,
     onAlertAtPrice: (price: number) => {
       setAlertDraft({ symbol, price });

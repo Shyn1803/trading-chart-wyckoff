@@ -2674,3 +2674,135 @@ table {
 .pattern-checks .fail i { color: #f23645; }
 .pattern-checks span { opacity: 0.8; }
 @media (max-width: 600px) { .pattern-checks li { grid-template-columns: 16px 1fr; } .pattern-checks span { grid-column: 2; } }
+
+/* TradingView-style drawing rail icons & unified draggable floating toolbar */
+.chart-canvas .oac-glyph[data-tv-svg="1"] > svg,
+.chart-canvas .oac-rail .oac-rail__tool svg[data-tv-svg="1"],
+.chart-canvas .oac-rail .oac-rail__btn--chrome svg[data-tv-svg="1"] {
+  width: 22px;
+  height: 22px;
+  stroke: none;
+  fill: currentColor;
+}
+.chart-canvas .oac-drawbar {
+  z-index: 35 !important;
+  gap: 2px !important;
+  padding: 3px 6px !important;
+  border-radius: 9px !important;
+  background: var(--chrome) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34) !important;
+}
+.chart-canvas .oac-drawbar[data-tv-positioned="1"] {
+  left: var(--wyckoff-bar-left) !important;
+  top: var(--wyckoff-bar-top) !important;
+  right: auto !important;
+  bottom: auto !important;
+}
+.tv-drawbar-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 28px;
+  color: var(--muted);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.tv-drawbar-grip:active { cursor: grabbing; }
+.tv-drawbar-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  color: var(--text) !important;
+}
+.chart-canvas .oac-drawbar [data-drawbar="lock"],
+.chart-canvas .oac-drawbar [data-drawbar="delete"],
+.chart-canvas .oac-drawbar [data-drawbar="more"] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+}
+.chart-canvas .oac-drawbar [data-drawbar="lock"][aria-pressed="true"] {
+  color: var(--accent, #2962ff) !important;
+  background: rgba(41, 98, 255, 0.14) !important;
+}
+.chart-canvas .oac-drawbar .tv-drawbar-color-btn {
+  display: inline-flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 30px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+.chart-canvas .oac-drawbar .tv-drawbar-color-btn:hover {
+  background: var(--raised) !important;
+}
+.tv-color-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.tv-color-bar {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  margin-top: 2px;
+  background: linear-gradient(90deg, #ff3b30, #ff9500, #ffcc00, #34c759, #007aff, #af52de);
+}
+.chart-canvas .oac-drawbar .tv-drawbar-width-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  min-width: auto !important;
+  padding: 0 7px !important;
+  height: 28px !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  color: var(--text) !important;
+}
+.tv-drawbar-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 185px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--chrome);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+  z-index: 40;
+}
+.tv-drawbar-menu > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.tv-drawbar-menu > button:hover {
+  background: var(--raised);
+}

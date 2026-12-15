@@ -6,6 +6,70 @@ export function chartTargets(plan: Plan): number[] {
   return isGoldStrategy(plan.strategy) ? plan.targets.slice(0, 1) : plan.targets;
 }
 
+export function applyPlanLevels(
+  plan: Plan,
+  levels: { entry?: number; stop?: number; target0?: number },
+): Plan | null {
+  const next: Plan = {
+    ...plan,
+    targets: [...chartTargets(plan)],
+    manual: true,
+  };
+  if (levels.entry !== undefined) {
+    if (!Number.isFinite(levels.entry)) return null;
+    const delta = levels.entry - next.entry;
+    next.entry = levels.entry;
+    next.entry_low += delta;
+    next.entry_high += delta;
+  }
+  if (levels.stop !== undefined) {
+    if (!Number.isFinite(levels.stop)) return null;
+    next.stop = levels.stop;
+  }
+  if (levels.target0 !== undefined) {
+    if (!Number.isFinite(levels.target0)) return null;
+    next.targets[0] = levels.target0;
+  }
+  return finalizeEditedPlan(next);
+}
+
+export function applyPlanEdit(plan: Plan, field: string, value: number): Plan | null {
+  if (!Number.isFinite(value)) return null;
+  if (field === "entry") return applyPlanLevels(plan, { entry: value });
+  if (field === "stop") return applyPlanLevels(plan, { stop: value });
+  if (field === "target0") return applyPlanLevels(plan, { target0: value });
+  const next: Plan = {
+    ...plan,
+    targets: [...chartTargets(plan)],
+    manual: true,
+  };
+  if (field.startsWith("target")) {
+    next.targets[Number(field.slice(6))] = value;
+  }
+  return finalizeEditedPlan(next);
+}
+
+function finalizeEditedPlan(next: Plan): Plan | null {
+  const sign = next.direction === "BUY" ? 1 : -1;
+  if (
+    (next.entry - next.stop) * sign <= 0 ||
+    next.targets.some(
+      (t, i) =>
+        (t - next.entry) * sign <= 0 ||
+        (i > 0 && (t - next.targets[i - 1]) * sign < 0),
+    )
+  )
+    return null;
+  const reward = (next.targets[0] - next.entry) * sign;
+  const risk = Math.abs(next.entry - next.stop);
+  next.rr = reward / risk;
+  if (isGoldStrategy(next.strategy)) {
+    const spread = next.round_trip_cost_usd_per_oz ?? 0;
+    next.net_rr = (reward - spread) / (risk + spread);
+  }
+  return next;
+}
+
 export function planEnded(p: Plan, lastTime: number): boolean {
   return (
     !p.manual &&

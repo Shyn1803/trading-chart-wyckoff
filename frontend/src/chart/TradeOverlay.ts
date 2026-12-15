@@ -12,6 +12,69 @@ import { positionStyle } from "./positionStyle";
 
 type MarkerBox = { x: number; y: number; w: number; h: number };
 
+function segmentDistance(p: { x: number; y: number }, x1: number, y1: number, x2: number, y2: number) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const k = Math.max(0, Math.min(1, ((p.x - x1) * dx + (p.y - y1) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(p.x - x1 - k * dx, p.y - y1 - k * dy);
+}
+
+type HoverPill = {
+  anchorX: number;
+  anchorY: number;
+  label: string;
+  bg: string;
+  fg: string;
+  border?: string;
+};
+
+function drawTagPill(
+  ctx: CanvasRenderingContext2D,
+  plotWidth: number,
+  plotHeight: number,
+  anchorX: number,
+  anchorY: number,
+  label: string,
+  bg: string,
+  fg: string,
+  avoid: MarkerBox[] = [],
+  border?: string,
+): MarkerBox {
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.font = '600 10.5px "Be Vietnam Pro", sans-serif';
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  const lw = Math.ceil(ctx.measureText(label).width) + 12;
+  const h = 19;
+  const lx = Math.max(4, Math.min(plotWidth - lw - 4, anchorX));
+  let ly = Math.max(4, Math.min(plotHeight - h - 4, anchorY));
+  const overlaps = (yPos: number) =>
+    avoid.some((b) => lx < b.x + b.w + 4 && lx + lw + 4 > b.x && yPos < b.y + b.h + 4 && yPos + h + 4 > b.y);
+  if (overlaps(ly)) {
+    for (const dy of [-22, 22, -44, 44, -66, 66]) {
+      const cand = Math.max(4, Math.min(plotHeight - h - 4, anchorY + dy));
+      if (!overlaps(cand)) {
+        ly = cand;
+        break;
+      }
+    }
+  }
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(lx, ly, lw, h, 4);
+  ctx.fill();
+  if (border) {
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.fillStyle = fg;
+  ctx.fillText(label, lx + 6, ly + h / 2);
+  ctx.restore();
+  return { x: lx, y: ly, w: lw, h };
+}
+
 function placeTradePin(
   rc: PrimitiveRenderContext,
   px: number,
@@ -171,6 +234,7 @@ export class TradeOverlay implements IPrimitive {
       }
     }
     const occupied: MarkerBox[] = [];
+    const hoverPills: HoverPill[] = [];
     const halfBar = Math.max(0.5, rc.timeScale.barSpacing / 2);
 
     // Vẽ đầy đủ 3 trụ cột khi vào entry (cụm 5 nến + phá trendline + điểm râu SL + đường trống S/R).
@@ -180,24 +244,50 @@ export class TradeOverlay implements IPrimitive {
       const active = plan.id === this.selected?.id;
       const buy = plan.direction === "BUY";
 
-      // 1. Cụm 5 nến mô hình (chỉ vẽ dải dọc khi người dùng click chọn lệnh)
+      // 1. Cụm 5 nến mô hình (chỉ vẽ hộp gọn quanh 5 nến khi người dùng click chọn lệnh)
       if (active) {
         const cx0 = x(ef.cluster.start) - halfBar;
         const cx1 = x(ef.cluster.end) + halfBar;
+        const clusterPrices = [
+          ...(rc.bars?.() ?? [])
+            .filter((b) => b.time >= ef.cluster.start && b.time <= ef.cluster.end)
+            .flatMap((b) => [b.high, b.low]),
+          ...ef.cluster.events.map((ev) => ev.price),
+          ef.break_candle.wick_price,
+          plan.entry,
+        ];
+        const clusterYs = clusterPrices.map(y).filter(Number.isFinite);
+        const cyTop = clusterYs.length ? Math.max(8, Math.min(...clusterYs) - 10) : 8;
+        const cyBot = clusterYs.length
+          ? Math.min(rc.plotHeight - 8, Math.max(...clusterYs) + 10)
+          : rc.plotHeight - 8;
+        const cyHeight = Math.max(24, cyBot - cyTop);
         if (Number.isFinite(cx0 + cx1) && cx1 >= 0 && cx0 <= rc.plotWidth) {
-          ctx.fillStyle = this.theme === "dark" ? "rgba(139, 92, 246, 0.16)" : "rgba(124, 58, 237, 0.12)";
-          ctx.fillRect(cx0, 0, Math.max(4, cx1 - cx0), rc.plotHeight);
-          ctx.strokeStyle = "rgba(167, 139, 250, 0.7)";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(cx0, 0.5, Math.max(4, cx1 - cx0), rc.plotHeight - 1);
-          ctx.font = '600 10px "Be Vietnam Pro", sans-serif';
-          ctx.textAlign = "left";
-          ctx.fillStyle = this.theme === "dark" ? "#d8b4fe" : "#6d28d9";
-          ctx.fillText(
-            `Cụm 5 nến (+${ef.cluster.with_count}/-${ef.cluster.against_count})`,
-            Math.max(4, cx0 + 4),
-            rc.plotHeight - 12,
+          const cw = Math.max(4, cx1 - cx0);
+          const clusterHover = Boolean(
+            this.hover &&
+              this.hover.x >= cx0 - 4 &&
+              this.hover.x <= cx0 + cw + 4 &&
+              this.hover.y >= cyTop - 4 &&
+              this.hover.y <= cyTop + cyHeight + 4,
           );
+          ctx.fillStyle = this.theme === "dark" ? "rgba(139, 92, 246, 0.16)" : "rgba(124, 58, 237, 0.12)";
+          ctx.beginPath();
+          ctx.roundRect(cx0, cyTop, cw, cyHeight, 4);
+          ctx.fill();
+          ctx.strokeStyle = clusterHover ? "rgba(196, 181, 253, 0.95)" : "rgba(167, 139, 250, 0.7)";
+          ctx.lineWidth = clusterHover ? 1.5 : 1;
+          ctx.stroke();
+          if (clusterHover) {
+            hoverPills.push({
+              anchorX: cx0,
+              anchorY: cyTop > 26 ? cyTop - 23 : cyTop + cyHeight + 4,
+              label: `Cụm 5 nến (+${ef.cluster.with_count}/-${ef.cluster.against_count})`,
+              bg: this.theme === "dark" ? "rgba(76, 29, 149, 0.95)" : "rgba(109, 40, 217, 0.94)",
+              fg: "#ede9fe",
+              border: "rgba(196, 181, 253, 0.75)",
+            });
+          }
           // Dấu tam giác mô hình nến trong cụm 5 nến
           for (const ev of ef.cluster.events) {
             const ex = x(ev.time);
@@ -233,10 +323,20 @@ export class TradeOverlay implements IPrimitive {
         const tx1 = x(tl.start), ty1 = y(tl.start_price);
         const tx2 = x(tl.end), ty2 = y(tl.end_price);
         if (Number.isFinite(tx1 + ty1 + tx2 + ty2) && Math.max(tx1, tx2) >= 0 && Math.min(tx1, tx2) <= rc.plotWidth) {
+          const touchHover = tl.touches.some((pt) => {
+            const px = x(pt.time), py = y(pt.price);
+            return Number.isFinite(px + py) && this.hover != null && Math.hypot(this.hover.x - px, this.hover.y - py) <= 9;
+          });
+          const tlHover = Boolean(
+            this.hover &&
+              (segmentDistance(this.hover, tx1, ty1, tx2, ty2) <= 9 ||
+                Math.hypot(this.hover.x - tx2, this.hover.y - ty2) <= 11 ||
+                touchHover),
+          );
           const tlColor = this.theme === "dark" ? "#fbbf24" : "#d97706";
           ctx.strokeStyle = tlColor;
-          ctx.globalAlpha = active ? 1 : 0.45;
-          ctx.lineWidth = active ? 2.6 : 1.5;
+          ctx.globalAlpha = active || tlHover ? 1 : 0.45;
+          ctx.lineWidth = tlHover ? 3 : active ? 2.6 : 1.5;
           ctx.beginPath();
           ctx.moveTo(tx1, ty1);
           ctx.lineTo(tx2, ty2);
@@ -248,9 +348,9 @@ export class TradeOverlay implements IPrimitive {
             if (!Number.isFinite(px + py)) continue;
             ctx.fillStyle = tlColor;
             ctx.beginPath();
-            ctx.arc(px, py, active ? 4 : 2.5, 0, Math.PI * 2);
+            ctx.arc(px, py, active || tlHover ? 4 : 2.5, 0, Math.PI * 2);
             ctx.fill();
-            if (active) {
+            if (active || tlHover) {
               ctx.strokeStyle = palette.surface;
               ctx.lineWidth = 1.5;
               ctx.stroke();
@@ -270,19 +370,15 @@ export class TradeOverlay implements IPrimitive {
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          if (active) {
-            const tlLabel = `Phá TL (${tl.touch_count} chạm · ${tl.age} nến)`;
-            ctx.font = '600 10.5px "Be Vietnam Pro", sans-serif';
-            ctx.textAlign = "left";
-            const lw = Math.ceil(ctx.measureText(tlLabel).width) + 12;
-            const lx = Math.max(4, Math.min(rc.plotWidth - lw - 4, tx2 - lw - 10));
-            const ly = Math.max(24, Math.min(rc.plotHeight - 24, buy ? ty2 - 22 : ty2 + 8));
-            ctx.fillStyle = this.theme === "dark" ? "rgba(146, 64, 14, 0.92)" : "rgba(217, 119, 6, 0.92)";
-            ctx.beginPath();
-            ctx.roundRect(lx, ly, lw, 18, 4);
-            ctx.fill();
-            ctx.fillStyle = "#fef3c7";
-            ctx.fillText(tlLabel, lx + 6, ly + 9);
+          if (tlHover && this.hover) {
+            hoverPills.push({
+              anchorX: this.hover.x - 60,
+              anchorY: this.hover.y > 28 ? this.hover.y - 26 : this.hover.y + 12,
+              label: `Phá TL (${tl.touch_count} chạm · ${tl.age} nến)`,
+              bg: this.theme === "dark" ? "rgba(146, 64, 14, 0.95)" : "rgba(217, 119, 6, 0.94)",
+              fg: "#fef3c7",
+              border: "rgba(251, 191, 36, 0.78)",
+            });
           }
           ctx.globalAlpha = 1;
         }
@@ -615,6 +711,7 @@ export class TradeOverlay implements IPrimitive {
     const found = over && this.hits.find(
       (b) => b.tip && over.x >= b.x && over.x <= b.x + b.w && over.y >= b.y && over.y <= b.y + b.h,
     );
+    const tipBoxes: MarkerBox[] = [];
     if (found?.tip) {
       ctx.font = '600 11px "Be Vietnam Pro", sans-serif';
       ctx.textAlign = "left";
@@ -629,6 +726,23 @@ export class TradeOverlay implements IPrimitive {
       ctx.stroke();
       ctx.fillStyle = palette.ink;
       ctx.fillText(found.tip, left + 7, top + 10);
+      tipBoxes.push({ x: left, y: top, w: width, h: 20 });
+    }
+    for (const pill of hoverPills) {
+      tipBoxes.push(
+        drawTagPill(
+          ctx,
+          rc.plotWidth,
+          rc.plotHeight,
+          pill.anchorX,
+          pill.anchorY,
+          pill.label,
+          pill.bg,
+          pill.fg,
+          tipBoxes,
+          pill.border,
+        ),
+      );
     }
     ctx.restore();
   }

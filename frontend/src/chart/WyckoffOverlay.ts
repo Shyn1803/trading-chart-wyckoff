@@ -27,6 +27,7 @@ export class WyckoffOverlay implements IPrimitive {
   private hits: HitBox[] = [];
   private hover: { x: number; y: number } | null = null;
   private theme: "dark" | "light" = "dark";
+  private markerPlans: Plan[] = [];
   constructor(
     private analysis: Analysis | null,
     private layers: Layers,
@@ -53,12 +54,14 @@ export class WyckoffOverlay implements IPrimitive {
     plan: Plan | null,
     event: string | null,
     theme: "dark" | "light",
+    markerPlans: Plan[] = [],
   ) {
     this.analysis = analysis;
     this.layers = layers;
     this.plan = plan;
     this.selectedEvent = event;
     this.theme = theme;
+    this.markerPlans = markerPlans;
     this.host?.requestUpdate();
   }
   draw(ctx: CanvasRenderingContext2D, rc: PrimitiveRenderContext) {
@@ -111,12 +114,28 @@ export class WyckoffOverlay implements IPrimitive {
       }
     }
     if (this.layers.trendlines) {
+      const barW = Math.max(1, Math.abs(rc.timeScale.indexToX(1) - rc.timeScale.indexToX(0)));
+      const lastBarX = rc.timeScale.indexToX(rc.dataLayer.baseIndex);
+      const goldLines = this.layers.plans
+        ? [...this.markerPlans, ...(this.analysis.plans ?? []), ...(this.plan ? [this.plan] : [])]
+            .map((p) => p.entry_factors?.trendline)
+            .filter((tl): tl is NonNullable<typeof tl> => Boolean(tl))
+        : [];
       for (const line of this.analysis.trendlines ?? []) {
+        if (
+          goldLines.some(
+            (tl) => tl.side === line.side && tl.start === line.start && tl.end === line.end,
+          )
+        ) {
+          continue;
+        }
         const x1 = x(line.start), x2 = x(line.end);
         if (x2 <= x1 || x1 > w || (!line.active && x2 < 0)) continue;
         const y1 = y(line.start_price), y2 = y(line.end_price);
-        // Đường đã phá hoặc bị bỏ xa dừng tại đó; đường còn hiệu lực kéo tới mép phải.
-        const reach = line.active ? w : x2;
+        // Đường đã phá hoặc bị bỏ xa dừng tại đó; đường còn hiệu lực chỉ kéo thêm 12 nến (10–15 nến) sau nến cuối.
+        const activeEnd = Number.isFinite(lastBarX) ? Math.max(x2, lastBarX) + 12 * barW : w;
+        const reach = line.active ? Math.min(w, activeEnd) : x2;
+        if (reach <= x1) continue;
         const endY = y1 + ((y2 - y1) * (reach - x1)) / (x2 - x1);
         const color = palette.ink;
         const near = this.hover ? segmentDistance(this.hover, x1, y1, reach, endY) : Infinity;

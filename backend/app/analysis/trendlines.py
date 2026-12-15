@@ -42,11 +42,27 @@ def segments(bars: list[Candle], atr: list[float], sign: int) -> list[dict]:
         return line["start_price"] + line["slope"] * (j - line["first"])
 
     for i, bar in enumerate(bars):
-        if active and (bar.close - value(active, i)) * sign < -.2 * atr[i]:
-            active["broke"] = i
-            # Đường mới không được neo vào trước điểm neo của đường vừa gãy.
-            known = [j for j in known if j > active["first"]]
-            active = None
+        if active:
+            c_gap = (bar.close - value(active, i)) * sign
+            w_gap = (price(i) - value(active, i)) * sign
+            if c_gap < -.2 * atr[i]:
+                active["broke"] = i
+                # Đường mới không được neo vào trước điểm neo của đường vừa gãy.
+                known = [j for j in known if j > active["first"]]
+                active = None
+            elif (
+                w_gap < -.05 * atr[i]
+                and i > active["first"] + PIVOT
+                and (price(i) - active["start_price"]) * sign > 0
+            ):
+                new_slope = (price(i) - active["start_price"]) / (i - active["first"])
+                if all(
+                    (price(k) - active["start_price"] - new_slope * (k - active["first"])) * sign >= -.05 * atr[k]
+                    for k in range(active["first"], i + 1)
+                ):
+                    active["slope"] = new_slope
+                    if i not in active["touches"]:
+                        active["touches"].append(i)
         j = confirmed.get(i)
         if j is None:
             continue
@@ -69,6 +85,17 @@ def segments(bars: list[Candle], atr: list[float], sign: int) -> list[dict]:
                     candidates.append((price(first) * sign, first, slope))
             if candidates:
                 _, first, slope = min(candidates)
+                for k in range(first + 1, i + 1):
+                    if (
+                        (price(k) - price(first) - slope * (k - first)) * sign < -.05 * atr[k]
+                        and (price(k) - price(first)) * sign > 0
+                    ):
+                        cand_s = (price(k) - price(first)) / (k - first)
+                        if all(
+                            (price(m) - price(first) - cand_s * (m - first)) * sign >= -.05 * atr[m]
+                            for m in range(first, i + 1)
+                        ):
+                            slope = cand_s
                 active = dict(first=first, start_price=price(first), slope=slope, formed=i, broke=None,
                               retired=None, touches=[first, i])
                 found.append(active)
@@ -81,6 +108,24 @@ def _prepare(bars: list[Candle], timeframe: str):
     return atr, {side: segments(bars, atr, sign) for side, sign in SIDES.items()}
 
 
+def _visual_slope(bars: list[Candle], line: dict, end: int, sign: int) -> float:
+    """Nắn độ dốc về mép râu ngoài cùng trong đoạn [first..end] để đường vẽ không cắt qua nến."""
+    first = line["first"]
+    start_price = line["start_price"]
+    slope = line["slope"]
+    broke = line["broke"] is not None
+    limit = end if broke else end + 1
+    wick = (lambda j: bars[j].low) if sign == 1 else (lambda j: bars[j].high)
+    for k in range(first + 1, limit):
+        s_k = (wick(k) - start_price) / (k - first)
+        if s_k * sign <= 0 or (s_k - slope) * sign >= 0:
+            continue
+        if broke and (bars[end].close - (start_price + s_k * (end - first))) * sign >= 0:
+            continue
+        slope = s_k
+    return slope
+
+
 def detect(bars: list[Candle], symbol: str, timeframe: str) -> list[dict]:
     """Mọi đường trong cửa sổ nến, để vẽ lên chart."""
     bars = [b for b in bars if b.closed]
@@ -89,13 +134,15 @@ def detect(bars: list[Candle], symbol: str, timeframe: str) -> list[dict]:
     _, lines = _prepare(bars, timeframe)
     result = []
     for side, items in lines.items():
+        sign = SIDES[side]
         for line in items:
             stop = line["broke"] if line["broke"] is not None else line["retired"]
             end = stop if stop is not None else len(bars) - 1
+            slope = _visual_slope(bars, line, end, sign)
             result.append(dict(
                 side=side, start=bars[line["first"]].time, start_price=line["start_price"],
                 formed=bars[line["formed"]].time, end=bars[end].time,
-                end_price=line["start_price"] + line["slope"] * (end - line["first"]),
+                end_price=line["start_price"] + slope * (end - line["first"]),
                 touches=len(line["touches"]), broken=line["broke"] is not None, active=stop is None,
             ))
     return result

@@ -170,10 +170,10 @@ def _rev6_hits(bars: list[Candle], atr: list[float], sign: int, j: int) -> list[
 
 
 def _is_doji_small(bar: Candle, atr_val: float) -> bool:
-    """Nến Doji / thân nhỏ đi ngang (thân ≤ 35% biên nến hoặc ≤ 0,2 ATR)."""
+    """Nến Doji / thân nhỏ đi ngang (thân ≤ 40% biên nến hoặc ≤ 0,2 ATR)."""
     rng = max(bar.high - bar.low, 1e-9)
     body = abs(bar.close - bar.open)
-    return body <= 0.35 * rng or body <= 0.2 * atr_val
+    return body <= 0.40 * rng or body <= 0.2 * atr_val
 def _pat_vn(code: str, sign: int) -> str:
     from app.analysis import candle_patterns
 

@@ -18,7 +18,15 @@ def test_segments_cover_history_and_never_look_ahead():
         cut = len(bars) // 2
         prefix = t.segments(bars[:cut], atr[:cut], sign)
         for a, b in zip(prefix, full):
-            assert (a["first"], a["slope"], a["formed"]) == (b["first"], b["slope"], b["formed"])
+            assert (a["first"], a["formed"]) == (b["first"], b["formed"])
+            ended_before_cut = (
+                (b["broke"] is not None and b["broke"] < cut)
+                or (b["retired"] is not None and b["retired"] < cut)
+            )
+            if ended_before_cut:
+                assert a["slope"] == b["slope"]
+            else:
+                assert (b["slope"] - a["slope"]) * sign <= 1e-12
             assert a["broke"] == (b["broke"] if b["broke"] is not None and b["broke"] < cut else None)
 
 
