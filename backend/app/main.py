@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, Query
 from fastapi.middleware.cors import CORSMiddleware
 from app.analysis.engine import analyze, VERSION
-from app.analysis import candle_patterns, gold_breakout, trendlines, zones
+from app.analysis import candle_patterns, gold_breakout, smc_forecast, trendlines, zones
 from app.analysis.backtest import SIMULATOR_VERSION
 from app.analysis.research import evaluate
 from app.analysis.policy import policy_manifest
@@ -131,6 +131,8 @@ async def chart_payload(
     analysis["zones"] = zones.detect(bars, symbol, timeframe, daily)
     analysis["trendlines"] = trendlines.detect(bars, symbol, timeframe)
     analysis["shape"] = trendlines.shape(bars, symbol, timeframe)
+    if "forecasts" not in analysis:
+        analysis["forecasts"] = await asyncio.to_thread(smc_forecast.build_smc_forecasts, bars, symbol, timeframe, daily=daily)
     if snap["status"] in ("stale", "unavailable", "delayed"):
         analysis["summary"]["trade_gate"] = "blocked"
         for p in analysis["plans"]:

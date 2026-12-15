@@ -249,11 +249,36 @@ export interface Summary {
   alternative: string;
   trade_gate?: string;
 }
+export interface SmcForecast {
+  id: string;
+  symbol: SymbolCode;
+  timeframe: string;
+  direction: "BUY" | "SHORT";
+  zone_label: string;
+  zone_low: number;
+  zone_high: number;
+  zone_start: number;
+  impulse_start: number;
+  impulse_end: number;
+  fvg: { low: number; high: number; start: number } | null;
+  ote: { low: number; high: number };
+  entry: number;
+  stop: number;
+  tp1: number;
+  tp2: number;
+  rr_tp1: number;
+  rr_tp2: number;
+  score: number;
+  confluence: string[];
+  status: "pending" | "in_zone";
+  path: { bar_offset: number; price: number }[];
+}
 export interface Analysis {
   version: string;
   events: WyckoffEvent[];
   plans: Plan[];
   patterns?: Plan[];
+  forecasts?: SmcForecast[];
   trendlines?: Trendline[];
   shape?: {
     name: string;
@@ -362,6 +387,7 @@ export interface Layers {
   zones: boolean;
   trendlines: boolean;
   allCandles: boolean;
+  forecasts: boolean;
 }
 export const TIMEFRAMES = ["1m", "5m", "15m", "30m", "1h", "4h", "1d"];
 export const SECONDS: Record<string, number> = {

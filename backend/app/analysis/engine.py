@@ -398,11 +398,14 @@ def analyze(
             "AR": "Giả thuyết pha A/B · tạo range",
             "Test": "Kiểm tra lại cung / cầu",
         }.get(latest, phase)
+    from app.analysis.smc_forecast import build_smc_forecasts
+
     return {
         "version": VERSION,
         "execution_model": SIMULATOR_VERSION,
         "events": events if full_history else events[-120:],
         "plans": plans if full_history else plans[-80:],
+        "forecasts": build_smc_forecasts(bars, symbol, timeframe) if not full_history else [],
         "ranges": ranges[-8:],
         "swings": swings[-80:],
         "summary": {

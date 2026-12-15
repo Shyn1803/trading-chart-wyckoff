@@ -27,7 +27,7 @@ const defaults: Preferences = {
   capital: 1000,
   riskPercent: 1,
   minScore: 50,
-  layers: { ranges: false, events: false, swings: false, plans: true, candles: true, zones: true, trendlines: true, allCandles: false },
+  layers: { ranges: false, events: false, swings: false, plans: true, candles: true, zones: true, trendlines: true, allCandles: false, forecasts: true },
   chartStyle: 2,
 };
 

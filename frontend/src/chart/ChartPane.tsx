@@ -18,6 +18,7 @@ import { chartLabel } from "./chartLabels";
 import { attachCanvasBackground, chartStorage, gridDefaults } from "./canvasSettings";
 import { attachTimeAxis, timeAxisHeight } from "./timeAxis";
 import { WyckoffOverlay } from "./WyckoffOverlay";
+import { ForecastOverlay } from "./ForecastOverlay";
 import { TradeOverlay } from "./TradeOverlay";
 import { CandleOverlay } from "./CandleOverlay";
 import {
@@ -132,6 +133,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       overlay = useRef<WyckoffOverlay | null>(null);
     const trades = useRef<TradeOverlay | null>(null);
     const candles = useRef<CandleOverlay | null>(null);
+    const forecastsLayer = useRef<ForecastOverlay | null>(null);
     const bracket = useRef<PlanWindow | null>(null);
     const latest = useRef(props);
     latest.current = props;
@@ -413,6 +415,9 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       const layer = new WyckoffOverlay(null, latest.current.layers, null, null);
       overlay.current = layer;
       w.chart.addPrimitive(layer);
+      const forecastLayer = new ForecastOverlay();
+      forecastsLayer.current = forecastLayer;
+      w.chart.addPrimitive(forecastLayer);
       const candleLayer = new CandleOverlay();
       candles.current = candleLayer;
       w.chart.addPrimitive(candleLayer);
@@ -532,6 +537,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
             : null;
         planWindow.setHover(point);
         layer.setHover(point);
+        forecastLayer.setHover(point);
         candleLayer.setHover(point);
         tradeLayer.setHover(point);
       });
@@ -562,6 +568,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         w.destroy();
         widget.current = null;
         overlay.current = null;
+        forecastsLayer.current = null;
         candles.current = null;
         trades.current = null;
         bracket.current = null;
@@ -725,6 +732,11 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
         props.plan,
         props.theme,
         props.bars[0]?.time ?? Infinity,
+        props.bars.at(-1)?.time ?? -Infinity,
+      );
+      forecastsLayer.current?.update(
+        props.layers.forecasts ? (props.analysis?.forecasts ?? []) : [],
+        props.theme,
         props.bars.at(-1)?.time ?? -Infinity,
       );
       bracket.current?.update(

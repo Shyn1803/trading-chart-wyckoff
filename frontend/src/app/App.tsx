@@ -636,6 +636,7 @@ export default function App() {
                     ["allCandles", "Hiện mọi mô hình nến"],
                     ["zones", "Vùng hỗ trợ / kháng cự"],
                     ["trendlines", "Trendline"],
+                    ["forecasts", "Dự báo SMC (S/D · FVG · OTE)"],
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key}>

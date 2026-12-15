@@ -1101,6 +1101,9 @@ def analyze_gold_breakout(bars, symbol, timeframe, source, full_history, *, dail
     from app.analysis import trendlines
 
     trendlines.annotate(plans[-80:] if not full_history else plans, closed, timeframe)
+    from app.analysis.smc_forecast import build_smc_forecasts
+
+    forecasts = build_smc_forecasts(closed, symbol, timeframe, daily=daily) if not full_history else []
     summary = legacy["summary"] | {"strategy": STRATEGY, "trade_gate": "experimental"}
     note = TIMEFRAME_NOTES.get(timeframe)
     if note:
@@ -1108,4 +1111,5 @@ def analyze_gold_breakout(bars, symbol, timeframe, source, full_history, *, dail
     events = legacy["events"]
     return legacy | dict(version=VERSION, execution_model="swing-trail/3.0.0", summary=summary,
                          plans=plans if full_history else plans[-80:],
-                         events=events if full_history else events[-120:])
+                         events=events if full_history else events[-120:],
+                         forecasts=forecasts)
