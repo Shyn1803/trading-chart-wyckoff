@@ -42,11 +42,11 @@ def test_bearish_smc_forecast_detects_s_zone_fvg_ote_and_path():
     assert [p["price"] for p in f["path"]][:3] == [3683.5, f["entry"], f["tp1"]]
     assert any("BOS" in item for item in f["confluence"])
 
-    # Nếu giá đã chạm lại vùng Supply từ trước rồi mới vòng xuống thì không tái sử dụng vùng cũ
+    # Nếu giá đã chạm lại vùng Supply từ trước rồi mới vòng xuống thì không tái sử dụng vùng Supply cũ (S ZONE)
     retested = list(bars)
     retested.append(_bar(t0 + len(retested) * 900, 3683.5, 3692.5, 3683, 3685))
     retested.append(_bar(t0 + len(retested) * 900, 3685, 3686, 3682, 3683))
-    assert build_smc_forecasts(retested, "XAUUSD", "15m") == []
+    assert all(not item["zone_label"].startswith("S ZONE") for item in build_smc_forecasts(retested, "XAUUSD", "15m"))
 
 
 def test_bullish_smc_forecast_detects_d_zone_and_targets():

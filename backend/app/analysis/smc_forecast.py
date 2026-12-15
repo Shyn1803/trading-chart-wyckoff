@@ -130,10 +130,15 @@ def _channel_forecast(
     if not shape:
         return None
     name = shape.get("name", "")
-    if name not in ("Kênh tăng", "Kênh giảm", "Tam giác tăng", "Tam giác giảm"):
+    if name not in ("Kênh tăng", "Kênh giảm", "Tam giác tăng", "Tam giác giảm", "Nêm tăng", "Nêm giảm", "Hộp đi ngang"):
         return None
 
-    direction = "BUY" if name in ("Kênh tăng", "Tam giác tăng") else "SHORT"
+    if name in ("Kênh tăng", "Tam giác tăng", "Nêm giảm"):
+        direction = "BUY"
+    elif name in ("Kênh giảm", "Tam giác giảm", "Nêm tăng"):
+        direction = "SHORT"
+    else:
+        direction = "BUY" if live_price >= emas[-1] else "SHORT"
     n = len(bars)
     last_time = bars[-1].time
     step = INTERVALS[timeframe]
@@ -631,6 +636,252 @@ def _smc_bos_candidate(
     return None
 
 
+def _sr_trendline_forecast(
+    bars: list[Candle],
+    atrs: list[float],
+    emas: list[float],
+    active_lines: list[dict],
+    sr_zones: list[dict],
+    d1_bias: int,
+    symbol: str,
+    timeframe: str,
+    dec: int,
+    spread: float,
+    live_price: float,
+) -> dict | None:
+    """Dự phóng theo Trendline hoạt động + Vùng S/R + EMA21 + Nến khi chưa có Kênh/BOS rõ."""
+    n = len(bars)
+    if n < 20:
+        return None
+    last_time = bars[-1].time
+    last_atr = max(atrs[-1], live_price * 1e-5)
+    ema_now = emas[-1]
+    ema_rising = len(emas) >= 5 and emas[-1] > emas[-5]
+    ema_falling = len(emas) >= 5 and emas[-1] < emas[-5]
+
+    sup_tl = [tl for tl in active_lines if tl["side"] == "support" and tl["end_price"] <= live_price + 0.35 * last_atr]
+    res_tl = [tl for tl in active_lines if tl["side"] == "resistance" and tl["end_price"] >= live_price - 0.35 * last_atr]
+    sup_zones = sorted(
+        [z for z in sr_zones if z["high"] <= live_price + 0.3 * last_atr and live_price - z["high"] <= 4.0 * last_atr],
+        key=lambda z: live_price - z["high"],
+    )
+    res_zones = sorted(
+        [z for z in sr_zones if z["low"] >= live_price - 0.3 * last_atr and z["low"] - live_price <= 4.0 * last_atr],
+        key=lambda z: z["low"] - live_price,
+    )
+
+    cands: list[dict] = []
+    for direction in ("BUY", "SHORT"):
+        confluence: list[str] = []
+        score = 35
+        net_pat, pat_names = _recent_candle_signals(bars, atrs, direction)
+        fvgs = _find_fvg(bars, max(1, n - 30), n - 2, direction)
+
+        if direction == "BUY":
+            if not (sup_tl or sup_zones):
+                continue
+            if live_price >= ema_now - 0.3 * last_atr and ema_rising:
+                confluence.append("EMA 21 hướng lên")
+                score += 14
+            elif ema_rising:
+                score += 6
+            if d1_bias == 1:
+                confluence.append("D1 Tăng")
+                score += 10
+            elif d1_bias == -1:
+                score -= 6
+            if sup_tl:
+                confluence.append("Trendline hỗ trợ")
+                score += 14
+            if sup_zones:
+                confluence.append(f"S/R hỗ trợ ({sup_zones[0]['touches']} chạm)")
+                score += 14
+            if net_pat > 0 or bars[-1].close > bars[-1].open:
+                confluence.append(f"Nến: {pat_names[0]}" if pat_names else "Lực nến tăng")
+                score += 10
+
+            if len(confluence) < 2 or score < 55:
+                continue
+
+            if sup_zones:
+                sz = sup_zones[0]
+                z_low, z_high = sz["low"], sz["high"]
+                z_start = sz["start"]
+                tag = "S/R HỖ TRỢ"
+            else:
+                tl = max(sup_tl, key=lambda t: t["end"])
+                z_high = min(live_price, tl["end_price"] + 0.15 * last_atr)
+                z_low = z_high - 0.65 * last_atr
+                z_start = tl["start"]
+                tag = "TL HỖ TRỢ"
+
+            if z_high - z_low < 0.3 * last_atr:
+                z_low = z_high - 0.55 * last_atr
+            elif z_high - z_low > 1.35 * last_atr:
+                z_low = z_high - 1.0 * last_atr
+
+            best_fvg = max(
+                (f for f in fvgs if max(0.0, z_low - f["high"], f["low"] - z_high) <= 0.8 * last_atr),
+                key=lambda f: f["idx"],
+                default=None,
+            )
+            if best_fvg:
+                confluence.append("FVG hợp lưu")
+                score += 10
+
+            in_zone = live_price <= z_high
+            entry = round(z_high if not in_zone else max(z_low + 0.15 * last_atr, live_price), dec)
+            stop = round(min(z_low, entry - 0.6 * last_atr) - max(0.3 * last_atr, spread * 2), dec)
+            risk = entry - stop
+            if risk <= 0:
+                continue
+
+            recent_hi = max(b.high for b in bars[max(0, n - 24) :])
+            tp1 = round(max(live_price + max(0.35 * risk, 0.3 * last_atr), entry + 1.2 * risk, recent_hi), dec)
+            tp2 = round(max(tp1 + 1.15 * risk, entry + 2.4 * risk), dec)
+            rr1 = round((tp1 - entry) / risk, 2)
+            rr2 = round((tp2 - entry) / risk, 2)
+            path = (
+                [
+                    {"bar_offset": 0, "price": round(live_price, dec)},
+                    {"bar_offset": 3, "price": round(max(z_low + 0.15 * (z_high - z_low), live_price - 0.15 * last_atr), dec)},
+                    {"bar_offset": 11, "price": tp1},
+                    {"bar_offset": 18, "price": round(tp2 + 0.25 * risk, dec)},
+                ]
+                if in_zone
+                else [
+                    {"bar_offset": 0, "price": round(live_price, dec)},
+                    {"bar_offset": 6, "price": entry},
+                    {"bar_offset": 13, "price": tp1},
+                    {"bar_offset": 20, "price": round(tp2 + 0.25 * risk, dec)},
+                ]
+            )
+            ote_lo, ote_hi = round(z_low, dec), round(z_high, dec)
+        else:
+            if not (res_tl or res_zones):
+                continue
+            if live_price <= ema_now + 0.3 * last_atr and ema_falling:
+                confluence.append("EMA 21 hướng xuống")
+                score += 14
+            elif ema_falling:
+                score += 6
+            if d1_bias == -1:
+                confluence.append("D1 Giảm")
+                score += 10
+            elif d1_bias == 1:
+                score -= 6
+            if res_tl:
+                confluence.append("Trendline kháng cự")
+                score += 14
+            if res_zones:
+                confluence.append(f"S/R kháng cự ({res_zones[0]['touches']} chạm)")
+                score += 14
+            if net_pat > 0 or bars[-1].close < bars[-1].open:
+                confluence.append(f"Nến: {pat_names[0]}" if pat_names else "Lực nến giảm")
+                score += 10
+
+            if len(confluence) < 2 or score < 55:
+                continue
+
+            if res_zones:
+                rz = res_zones[0]
+                z_low, z_high = rz["low"], rz["high"]
+                z_start = rz["start"]
+                tag = "S/R KHÁNG CỰ"
+            else:
+                tl = max(res_tl, key=lambda t: t["end"])
+                z_low = max(live_price, tl["end_price"] - 0.15 * last_atr)
+                z_high = z_low + 0.65 * last_atr
+                z_start = tl["start"]
+                tag = "TL KHÁNG CỰ"
+
+            if z_high - z_low < 0.3 * last_atr:
+                z_high = z_low + 0.55 * last_atr
+            elif z_high - z_low > 1.35 * last_atr:
+                z_high = z_low + 1.0 * last_atr
+
+            best_fvg = max(
+                (f for f in fvgs if max(0.0, z_low - f["high"], f["low"] - z_high) <= 0.8 * last_atr),
+                key=lambda f: f["idx"],
+                default=None,
+            )
+            if best_fvg:
+                confluence.append("FVG hợp lưu")
+                score += 10
+
+            in_zone = live_price >= z_low
+            entry = round(z_low if not in_zone else min(z_high - 0.15 * last_atr, live_price), dec)
+            stop = round(max(z_high, entry + 0.6 * last_atr) + max(0.3 * last_atr, spread * 2), dec)
+            risk = stop - entry
+            if risk <= 0:
+                continue
+
+            recent_lo = min(b.low for b in bars[max(0, n - 24) :])
+            tp1 = round(min(live_price - max(0.35 * risk, 0.3 * last_atr), entry - 1.2 * risk, recent_lo), dec)
+            tp2 = round(min(tp1 - 1.15 * risk, entry - 2.4 * risk), dec)
+            rr1 = round((entry - tp1) / risk, 2)
+            rr2 = round((entry - tp2) / risk, 2)
+            path = (
+                [
+                    {"bar_offset": 0, "price": round(live_price, dec)},
+                    {"bar_offset": 3, "price": round(min(z_high - 0.15 * (z_high - z_low), live_price + 0.15 * last_atr), dec)},
+                    {"bar_offset": 11, "price": tp1},
+                    {"bar_offset": 18, "price": round(tp2 - 0.25 * risk, dec)},
+                ]
+                if in_zone
+                else [
+                    {"bar_offset": 0, "price": round(live_price, dec)},
+                    {"bar_offset": 6, "price": entry},
+                    {"bar_offset": 13, "price": tp1},
+                    {"bar_offset": 20, "price": round(tp2 - 0.25 * risk, dec)},
+                ]
+            )
+            ote_lo, ote_hi = round(z_low, dec), round(z_high, dec)
+
+        z_low_r, z_high_r = round(z_low, dec), round(z_high, dec)
+        cands.append(
+            {
+                "id": f"smc:{symbol}:{timeframe}:sr:{direction}:{last_time}",
+                "symbol": symbol,
+                "timeframe": timeframe,
+                "direction": direction,
+                "zone_label": f"{tag} {_format_zone_span(z_low_r, z_high_r, dec)}",
+                "zone_low": z_low_r,
+                "zone_high": z_high_r,
+                "zone_start": z_start,
+                "impulse_start": z_start,
+                "impulse_end": last_time,
+                "fvg": (
+                    {
+                        "low": round(best_fvg["low"], dec),
+                        "high": round(best_fvg["high"], dec),
+                        "start": best_fvg["start"],
+                    }
+                    if best_fvg
+                    else None
+                ),
+                "ote": {"low": min(ote_lo, ote_hi), "high": max(ote_lo, ote_hi)},
+                "entry": entry,
+                "stop": stop,
+                "tp1": tp1,
+                "tp2": tp2,
+                "rr_tp1": rr1,
+                "rr_tp2": rr2,
+                "score": min(100, score),
+                "confluence": confluence,
+                "status": "in_zone" if in_zone else "pending",
+                "path": path,
+                "_score": score,
+            }
+        )
+
+    if not cands:
+        return None
+    best = max(cands, key=lambda c: c["_score"])
+    best.pop("_score", None)
+    return best
+
+
 def build_smc_forecasts(
     bars: list[Candle],
     symbol: str,
@@ -657,7 +908,7 @@ def build_smc_forecasts(
     active_lines = [tl for tl in lines if tl.get("active")]
     sr_zones = zones.detect(closed, symbol, timeframe, daily)
 
-    # 1. Ưu tiên mô hình Kênh tăng/giảm đang chạy nếu hội tụ đủ điều kiện (tránh vẽ xuyên thủng kênh)
+    # 1. Ưu tiên mô hình Kênh/Tam giác/Nêm đang chạy nếu hội tụ đủ điều kiện
     channel_cand = _channel_forecast(
         window, atrs, emas, shape, active_lines, sr_zones, d1_bias,
         symbol, timeframe, dec, spread, live_price,
@@ -666,7 +917,7 @@ def build_smc_forecasts(
         channel_cand.pop("_priority", None)
         return [channel_cand]
 
-    # 2. Nếu không có Kênh đang đỡ/ép giá, chọn cấu trúc BOS + S/D + FVG/OTE + đa điều kiện
+    # 2. Cấu trúc BOS + S/D + FVG/OTE + đa điều kiện
     cands = [
         cand
         for direction in ("SHORT", "BUY")
@@ -678,9 +929,15 @@ def build_smc_forecasts(
         )
         is not None
     ]
-    if not cands:
-        return []
-    cands.sort(key=lambda c: c["_priority"], reverse=True)
-    best = cands[0]
-    best.pop("_priority", None)
-    return [best]
+    if cands:
+        cands.sort(key=lambda c: c["_priority"], reverse=True)
+        best = cands[0]
+        best.pop("_priority", None)
+        return [best]
+
+    # 3. Nếu chưa có Kênh/BOS rõ, dự phóng theo Trendline hoạt động + Vùng S/R + EMA21
+    sr_cand = _sr_trendline_forecast(
+        window, atrs, emas, active_lines, sr_zones, d1_bias,
+        symbol, timeframe, dec, spread, live_price,
+    )
+    return [sr_cand] if sr_cand is not None else []

@@ -104,12 +104,21 @@ export class ForecastOverlay implements IPrimitive {
     const horizonBars = 21;
     const rawSpan = horizonBars * barW;
     const avail = rc.plotWidth - 8 - lastX;
-    if (avail < 56) return;
-    const scaleX = rawSpan > avail ? avail / rawSpan : Math.max(1, Math.min(1.5, 130 / Math.max(20, rawSpan)));
-    const fx = (offset: number) => Math.min(rc.plotWidth - 6, lastX + offset * barW * scaleX);
-    const projStartX = Math.max(lastX + 6, fx(1.4));
-    const projEndX = Math.max(projStartX + 68, Math.min(rc.plotWidth - 8, fx(horizonBars)));
-    const boxW = projEndX - projStartX;
+    if (rc.plotWidth < 120 || lastX < 0) return;
+    const scaleX = avail >= 80 && rawSpan > avail ? avail / rawSpan : Math.max(1, Math.min(1.5, 130 / Math.max(20, rawSpan)));
+    const projEndX =
+      avail >= 80
+        ? Math.max(lastX + 76, Math.min(rc.plotWidth - 8, lastX + horizonBars * barW * scaleX))
+        : rc.plotWidth - 8;
+    const projStartX =
+      avail >= 80
+        ? Math.max(lastX + 6, Math.min(projEndX - 68, lastX + 1.4 * barW * scaleX))
+        : Math.max(24, projEndX - Math.min(115, Math.max(76, rc.plotWidth * 0.24)));
+    const boxW = Math.max(60, projEndX - projStartX);
+    const fx = (offset: number) =>
+      offset <= 0
+        ? Math.min(rc.plotWidth - 10, lastX)
+        : Math.min(rc.plotWidth - 6, projStartX + (offset / horizonBars) * boxW);
 
     ctx.save();
     ctx.scale(rc.dpr, rc.dpr);
