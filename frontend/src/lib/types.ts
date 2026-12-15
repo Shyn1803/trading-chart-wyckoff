@@ -144,8 +144,12 @@ export interface EntryFactors {
     pattern: "BB" | "PS" | "SB";
     label: string;
     ema20_value: number;
-    ema20_points: { time: number; price: number }[];
     target_rr: number;
+    breakeven_after_close_r?: number;
+    entry_gap_atr?: number;
+    entry_from_barrier_atr?: number;
+    entry_risk_atr?: number;
+    spread_r?: number;
     box_start: number;
     box_end: number;
     box_low: number;

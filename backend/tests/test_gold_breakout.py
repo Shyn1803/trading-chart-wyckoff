@@ -144,6 +144,30 @@ def test_manual_reversal_stop_applies_from_next_bar_and_only_tightens():
     assert moved["stop_moves"] == [{"time": bars[3].time, "price": 101.0, "reason": "reversal"}]
 
 
+def test_breakeven_stop_uses_closed_bar_and_applies_on_next_bar():
+    start = MONDAY * g.DAY + 6 * 3600
+    bars = [
+        candle(start, 99.0, 100.0),
+        candle(start + STEP, 100.0, 105.0, high=106.0, low=99.5),
+        candle(start + 2 * STEP, 104.0, 101.0, high=104.0, low=100.0),
+    ]
+    signal = dict(index=0, sign=1, stop=95.0, target=115.0, end=start + 5 * STEP)
+    result, exit_idx = g.simulate(
+        bars, STEP, signal, spread=.26, breakeven_after_close_r=1.0,
+    )
+    assert exit_idx == 2 and result["outcome"] == "trail"
+    assert result["r"] == 0
+    assert result["stop_moves"][0]["time"] == bars[1].time
+    assert result["stop_moves"][0]["price"] == 100.26
+
+    below_threshold = bars.copy()
+    below_threshold[1] = below_threshold[1].model_copy(update={"close": 104.9})
+    pending, _ = g.simulate(
+        below_threshold, STEP, signal, spread=.26, breakeven_after_close_r=1.0,
+    )
+    assert pending["outcome"] == "open" and pending["stop_moves"] == []
+
+
 def test_p6_structure_stop_moves_without_r_threshold():
     """Dời SL P6 thuần cấu trúc: kích hoạt khi có cụm đảo chiều hoặc gãy TL mà không cần mốc +R."""
     start = MONDAY * g.DAY + 6 * 3600
@@ -361,7 +385,7 @@ def test_all_three_sleeves_independent_and_causal():
                 assert ef["d1_vote"] * (1 if p["direction"] == "BUY" else -1) > 0
         elif ef["kind"] == "volman_crown":
             assert ef["volman"]["pattern"] in ("BB", "PS", "SB")
-            assert len(ef["volman"]["ema20_points"]) >= 2
+            assert ef["volman"]["ema20_value"] > 0
             assert ef["volman"]["box_high"] >= ef["volman"]["box_low"]
     assert overlap_count >= 1, "Kỳ vọng có lệnh cùng setup mở gối đầu khi có tín hiệu mới tốt"
 
@@ -488,15 +512,28 @@ def test_bob_volman_crown3_adaptive_rr_and_1m_filter():
         update={"time": irregular[first_idx + 1].time - 60}
     )
     assert not g._volman_regular_context(irregular, first_idx, STEP)
+    prefix = bars[:first_idx + 1]
+    live = bars[first_idx + 1].model_copy(update={"closed": False})
+    prior_ids = {p["id"] for p in g.build_plans(prefix, "XAUUSD", "30m", "test")}
+    live_plans = g.build_plans(prefix, "XAUUSD", "30m", "test", live_bar=live)
+    assert volman_gold[0]["id"] not in prior_ids
+    current = next(p for p in live_plans if p["id"] == volman_gold[0]["id"])
+    assert current["entry"] == live.open
+    assert current["time"] == prefix[-1].time
     for p in volman_gold:
         assert p["setup"].startswith("Volman · ")
         assert p["entry_factors"]["volman"]["target_rr"] == 3.0
+        assert p["entry_factors"]["volman"]["breakeven_after_close_r"] is None
+        assert p["entry_factors"]["volman"]["entry_gap_atr"] <= 0.5
+        assert p["entry_factors"]["volman"]["entry_from_barrier_atr"] > 0
+        assert p["entry_factors"]["volman"]["entry_risk_atr"] > 0
 
     fx_plans = g.build_plans(bars, "EURUSD", "30m", "test")
     volman_fx = [p for p in fx_plans if p["entry_factors"]["kind"] == "volman_crown"]
     assert volman_fx
     for p in volman_fx:
         assert p["entry_factors"]["volman"]["target_rr"] == 1.8
+        assert p["entry_factors"]["volman"]["breakeven_after_close_r"] is None
 
     # Khung 1m không phát sinh tín hiệu volman_crown
     bars_1m = [

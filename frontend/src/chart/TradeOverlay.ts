@@ -487,25 +487,12 @@ export class TradeOverlay implements IPrimitive {
         }
       }
 
-      // 2e. Bob Volman Crown-3 (Đường EMA 20 + Hộp nén Build-up / 2 chân Second Break + Điểm phá biên)
+      // 2e. Bob Volman Crown-3: EMA 20 dùng indicator sẵn có của chart.
       const vm = ef.volman;
       if (vm) {
         const bxBreak = x(ef.break_candle.time);
         const byBarrier = y(vm.barrier);
         if (active) {
-          // Đường EMA 20 dẫn hướng
-          const ePts = vm.ema20_points
-            .map((pt) => ({ px: x(pt.time), py: y(pt.price) }))
-            .filter((pt) => Number.isFinite(pt.px + pt.py));
-          if (ePts.length >= 2) {
-            ctx.strokeStyle = this.theme === "dark" ? "#f59e0b" : "#d97706";
-            ctx.lineWidth = 2.2;
-            ctx.globalAlpha = 0.92;
-            ctx.beginPath();
-            ePts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.px, pt.py) : ctx.lineTo(pt.px, pt.py)));
-            ctx.stroke();
-          }
-
           // Hộp cụm nén Build-up / Squeeze
           const sx1 = x(vm.box_start) - halfBar;
           const sx2 = x(vm.box_end) + halfBar;
@@ -779,9 +766,14 @@ export class TradeOverlay implements IPrimitive {
         leadLine,
         { k: "2. Cụm 5 nến:", v: `+${selEf.cluster.with_count} (${patsTxt}) ≥ -${selEf.cluster.against_count}`, c: "#c4b5fd" },
         { k: "3. Vùng S/R & D1:", v: `trống ${aheadTxt} · D1 ${d1Txt}`, c: "#6ee7b7" },
+        ...(selEf.volman?.entry_gap_atr !== undefined ? [{
+          k: "4. Entry open:",
+          v: `gap ${selEf.volman.entry_gap_atr.toFixed(2)} ATR · qua biên ${selEf.volman.entry_from_barrier_atr?.toFixed(2) ?? "—"} ATR · phí ${selEf.volman.spread_r?.toFixed(2) ?? "—"}R`,
+          c: "#fbbf24",
+        }] : []),
         {
-          k: "4. SL & Dời SL:",
-          v: `SL ${selEf.volman ? "Tipping Point" : p.direction === "BUY" ? "dưới râu" : "trên râu"} ${fmtPrice(p.stop, dec)} · TP ${selEf.volman ? selEf.volman.target_rr : 3}R · Trail T1+C2+Doji (${mvCnt} lần)`,
+          k: selEf.volman?.entry_gap_atr !== undefined ? "5. SL & Dời SL:" : "4. SL & Dời SL:",
+          v: `SL ${selEf.volman ? "Tipping Point" : p.direction === "BUY" ? "dưới râu" : "trên râu"} ${fmtPrice(p.stop, dec)} · TP ${selEf.volman ? selEf.volman.target_rr : 3}R · Trail T1+C2+Doji${selEf.volman?.breakeven_after_close_r ? ` + hòa vốn ${selEf.volman.breakeven_after_close_r.toFixed(1).replace(".", ",")}R` : ""} (${mvCnt} lần)`,
           c: "#93c5fd",
         },
       ];

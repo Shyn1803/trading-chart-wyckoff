@@ -30,7 +30,7 @@ Trong DB cục bộ, một số hàng XAUUSD 15m/30m không phải nến đầy 
 
 DB gần đây gồm 82 chuỗi hợp lệ, 60.991 nến còn lại sau khi bỏ hàng Deriv lệch lưới thời gian, có 5m–1d và đủ dữ liệu D1; nhiều chuỗi cùng thời gian/tài sản nên không độc lập. Hàng "trước lọc" được đo trên 63.362 nến gốc. CSV lưu trong `.team/data` được đánh giá theo các cửa sổ có phần khởi động và phần đuôi, mỗi tín hiệu chỉ đếm một lần ở phần giữa. Nguồn CSV có thể khác feed live. Chỉ tính các lệnh mô phỏng đã đóng; chưa có bid/ask thực, trượt giá hay kiểm chứng giao dịch tài khoản.
 
-### XAUUSD 15m trên cùng nguồn CSV, 2024–2026
+### XAUUSD 15m trên cùng nguồn CSV, 2024–2026 (SL cấu trúc ban đầu)
 
 File `.team/data/xauusd_15m.csv` kết thúc lúc **2026-12-08 23:45 UTC**, nên 2026 chưa đủ cả năm. Đây là lệnh mô phỏng **đã đóng**, R sau spread cấu hình $0,26/oz, chưa tính trượt giá. TP dự kiến của ba setup Vàng là **3R**; dời SL theo cấu trúc khiến R thực nhận khác 3R.
 
@@ -43,7 +43,7 @@ File `.team/data/xauusd_15m.csv` kết thúc lúc **2026-12-08 23:45 UTC**, nên
 
 Trên 9 lệnh BB, lệnh thắng đạt trung bình **+2,05R**, lệnh thua **−0,45R**. Trên cả 94 lệnh Crown-3, các mức tương ứng là **+1,90R** và **−0,77R**. Cỡ mẫu BB quá nhỏ để dùng tỷ lệ thắng 5/9 làm ước lượng đáng tin cậy.
 
-### XAUUSD 5m: kiểm tra cách tăng tần suất
+### XAUUSD 5m: kiểm tra cách tăng tần suất (SL cấu trúc ban đầu)
 
 Chạy cùng Crown-3 và spread trên `.team/data/xauusd_5m.csv`, kết thúc **2026-12-08 23:55 UTC**. Đây là nguồn nến 5m riêng, không phải nến 15m chia nhỏ. Chỉ tính lệnh mô phỏng đã đóng.
 
@@ -55,6 +55,27 @@ Chạy cùng Crown-3 và spread trên `.team/data/xauusd_5m.csv`, kết thúc **
 | **Tổng** | **202** | **81 / 121** | **+17,27R** | **59** | **76** | **67** |
 
 5m tạo **2,15 lần** số lệnh 15m (202 so với 94), nhưng tổng R gần như bằng nhau (+17,27R so với +18,11R). R mỗi lệnh giảm từ khoảng +0,19R xuống +0,09R, và năm 2024 âm sâu hơn. Vì vậy 5m có thể dùng để theo dõi thêm tín hiệu, nhưng chưa có bằng chứng rằng chuyển ưu tiên giao dịch sang 5m cải thiện kết quả. Không cộng R của hai khung vì tín hiệu có thể tương quan.
+
+### Nâng cấp entry live và dời SL (16/12/2026)
+
+Luồng live trước đây chỉ phát hiện tín hiệu sau khi **nến kế đã đóng**, dù kết quả mô phỏng ghi entry ở **open của nến kế**. Nay bộ phát hiện dùng giá open của nến live kế tiếp để xác nhận entry ngay lúc nến đó mở; mọi cấu trúc tín hiệu vẫn lấy từ nến đã đóng. Nến live chỉ được ghép khi đúng một bước thời gian. Sửa này không thay đổi số lệnh lịch sử, nhưng khớp thời điểm hiển thị tín hiệu với giả định của backtest.
+
+Chart sử dụng **indicator EMA 20 có sẵn** của OpenAlgo Charts. API của indicator nhận `length: 20`; cấu hình cũ truyền `period: 20` nên có thể hiển thị EMA 9 mặc định. Chart nay sửa hoặc thêm EMA 20 khi cần. Đường EMA tự vẽ riêng cho Volman đã được bỏ; hộp nén, biên phá và hai chân SB vẫn nằm trong lớp tín hiệu. Bảng yếu tố entry còn hiển thị gap open, khoảng cách tới biên phá và spread theo R.
+
+Với Volman XAUUSD **5m và 15m**, thêm quy tắc bảo vệ lãi: khi nến **đóng** đạt ít nhất **+1,5R**, dời SL tới mức hòa vốn sau spread nếu SL cấu trúc chưa chặt hơn. SL mới có hiệu lực từ nến kế; gap vẫn có thể làm giá thoát xấu hơn. 30m chỉ có 19 lệnh trong dữ liệu cũ và ngưỡng 1,5R không đổi kết quả, nên tiếp tục dùng SL cấu trúc. Các mã và khung khác chưa áp dụng quy tắc mới.
+
+| Khung/năm | Lệnh | R SL cấu trúc | R thêm bảo vệ 1,5R |
+|---|---:|---:|---:|
+| 15m 2024 | 36 | −6,88R | −6,53R |
+| 15m 2025 | 35 | +18,27R | +18,70R |
+| 15m 2026 đến 08/12 | 23 | +6,72R | +6,84R |
+| **15m tổng** | **94** | **+18,11R** | **+19,00R** |
+| 5m 2024 | 60 | −17,15R | −17,02R |
+| 5m 2025 | 89 | +18,19R | +19,17R |
+| 5m 2026 đến 08/12 | 53 | +16,24R | +16,69R |
+| **5m tổng** | **202** | **+17,27R** | **+18,84R** |
+
+Đã thử thêm các yếu tố entry: open nến kế vẫn nằm ngoài biên phá trong toàn bộ 296 lệnh; giới hạn mức chạy quá biên ở 0,8 ATR và yêu cầu đường trống đến cản đủ cho TP đều làm mất nhiều lệnh, không cải thiện nhất quán giữa 5m, 15m và 2026. Vì thế các bộ lọc này chưa được bật. Mức tăng R từ dời SL còn nhỏ; riêng 5m năm 2024 vẫn lỗ sâu. Đây là phép mô phỏng trên nến lịch sử với spread cấu hình, chưa có trượt giá, bid/ask thực hay tập kiểm chứng độc lập.
 
 Để đối chiếu với ví dụ 30m trong DB, 30m được tổng hợp từ **chính CSV 15m trên**, chỉ giữ các nhóm đủ hai nến 15m liên tiếp. Không cộng kết quả 15m và 30m thành một danh mục vì các tín hiệu có thể cùng phản ánh một biến động giá.
 
@@ -70,3 +91,5 @@ Các biến thể để tăng tần suất đã được thử trên DB gần đ
 **Kết luận sử dụng:** Crown-3 đang ở trạng thái thử nghiệm. Kết quả +R gần đây không chứng minh có lợi thế ổn định; không nên tăng số lệnh bằng cách nới ngưỡng trên cùng dữ liệu đã dùng để chọn ngưỡng. Cần thêm dữ liệu tương lai đúng nguồn, kiểm tra theo từng mã/khung và chi phí khớp lệnh trước khi thay đổi điều kiện vào lệnh.
 
 Các phép thử có thể chạy lại trong thư mục `backend/` bằng `PYTHONPATH=. .venv/bin/python scripts/study_volman_variants.py --family sb` (cũng hỗ trợ `room`, `ps`, `bb`) và `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py`. Bảng XAUUSD ba năm dùng thêm `--end-year 2026 --symbol XAUUSD --variant baseline` cho lệnh thứ hai; thêm `--timeframe 5m` hoặc `--timeframe 30m` cho các bảng tương ứng.
+
+Bảng nâng cấp entry/SL dùng `PYTHONPATH=. .venv/bin/python scripts/study_volman_entry_trail.py --timeframe 15m`; chạy lại với `5m` hoặc `30m` để đối chiếu khung tương ứng.

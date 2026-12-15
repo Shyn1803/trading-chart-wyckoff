@@ -554,8 +554,15 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       w.ready.then(() => {
         if (w.isDestroyed) return;
         w.setTheme(chartTheme(latest.current.theme, latest.current.background));
-        if (!w.chart.indicators().length) {
-          w.chart.addIndicator("ema", { period: 20 });
+        const indicators = w.chart.indicators();
+        if (!indicators.some((indicator) =>
+          indicator.indicatorId === "ema" && indicator.settings().length === 20
+        )) {
+          const oldDefault = indicators.find((indicator) =>
+            indicator.indicatorId === "ema" && indicator.settings().period === 20
+          );
+          if (!oldDefault?.setSettings({ length: 20 }))
+            w.chart.addIndicator("ema", { length: 20 });
         }
         latest.current.onReady?.();
       });

@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from app.models import Candle, INTERVALS, SYMBOL_META, is_crypto, is_price_action_symbol, spread_for
 
 STRATEGY = "gold-breakout"
-VERSION = "gold-breakout/3.2.0"
+VERSION = "gold-breakout/3.3.0"
 ROUND_TRIP_SPREAD = .26
 DAY = 86400
 TRENDS = (10, 20, 50)
@@ -37,6 +37,7 @@ VOLMAN_PS_WINDOWS = (3,)
 VOLMAN_BB_WINDOWS = (12,)
 VOLMAN_SB_LEG2_WINDOWS = (2,)
 VOLMAN_MAX_OPEN_GAP_ATR = 0.5
+VOLMAN_BREAKEVEN_AFTER_CLOSE_R = 1.5
 SWING_PIVOT = 3
 SAME_SETUP_COOLDOWN_BARS = 3
 
@@ -837,6 +838,10 @@ def find_signals(
         e50_v = _ema_series(closes_all, 50)
         cat_sym = SYMBOL_META.get(symbol, {}).get("category", "")
         volman_rr = 1.8 if cat_sym in ("Forex", "Chỉ số") else TARGET_RR
+        volman_be_r = (
+            VOLMAN_BREAKEVEN_AFTER_CLOSE_R
+            if symbol == "XAUUSD" and tf in ("5m", "15m") else None
+        )
 
         for i in range(45, n - 1):
             bar = bars[i]
@@ -1022,6 +1027,11 @@ def find_signals(
                 if risk <= 0:
                     vm_count("invalid_risk")
                     continue
+                next_open = bars[i + 1].open
+                entry_risk = (next_open - stop) * sign
+                if entry_risk <= 0:
+                    vm_count("invalid_entry_risk")
+                    continue
                 target = bar.close + sign * volman_rr * risk
                 ahead, ahead_price, plan_zones = _sr_check_and_zones(
                     bars, ctx, d1_swings, step, i, sign, stop, target, min_room=VOLMAN_MIN_ROOM_ATR,
@@ -1033,10 +1043,6 @@ def find_signals(
 
                 v_label = VOLMAN_LABELS[v_kind]
                 my_names = list(dict.fromkeys(_pat_vn(c, sign) for c in my_codes))
-                ema20_pts = [
-                    dict(time=bars[k].time, price=round(e20_v[k], 5))
-                    for k in range(max(0, i - 24), i + 1)
-                ]
                 signals.append(dict(
                     index=i, sign=sign, sleeve=VOLMAN_SLEEVE, level=v_geom["barrier"],
                     stop=stop, target=target, end=bar.time + 2 * step,
@@ -1047,8 +1053,12 @@ def find_signals(
                             pattern=v_kind,
                             label=v_label,
                             ema20_value=round(e20_v[i], 5),
-                            ema20_points=ema20_pts,
                             target_rr=volman_rr,
+                            breakeven_after_close_r=volman_be_r,
+                            entry_gap_atr=round(abs(next_open - bar.close) / a, 2),
+                            entry_from_barrier_atr=round((next_open - v_geom["barrier"]) * sign / a, 2),
+                            entry_risk_atr=round(entry_risk / a, 2),
+                            spread_r=round(sp_sym / entry_risk, 3),
                             **v_geom,
                         ),
                         cluster=dict(
@@ -1075,6 +1085,7 @@ def find_signals(
                         volman_kind=v_kind,
                         volman_label=v_label,
                         volman_rr=volman_rr,
+                        volman_be_r=volman_be_r,
                         ema20_val=round(e20_v[i], dec if "dec" in locals() else 5),
                         br_rng_atr=round(rng / a, 2),
                         br_body_atr=round(body / a, 2),
@@ -1098,6 +1109,7 @@ def simulate(
     *,
     stop_ctx: dict | None = None,
     spread: float = ROUND_TRIP_SPREAD,
+    breakeven_after_close_r: float | None = None,
 ) -> tuple[dict, int | None]:
     """-> (reference_outcome, chỉ số nến thoát). r đã trừ spread khứ hồi, tính theo SL ban đầu."""
     sign, stop, target = signal["sign"], signal["stop"], signal["target"]
@@ -1141,6 +1153,10 @@ def simulate(
         manual = (stops or {}).get(j, {}).get(sign)
         if manual is not None:
             candidates.append((manual, "reversal"))
+        if breakeven_after_close_r is not None and (
+            bar.close - entry
+        ) * sign >= breakeven_after_close_r * risk:
+            candidates.append((entry + sign * spread, "giữ hòa vốn sau nến đóng có lãi"))
 
         if stop_ctx is not None:
             a = stop_ctx["atr"][j]
@@ -1237,6 +1253,7 @@ def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pa
     if sleeve.key == "volman-crown":
         v_label = meta.get("volman_label", "Squeeze Break")
         v_rr = meta.get("volman_rr", TARGET_RR)
+        be_r = meta.get("volman_be_r")
         e20_txt = f"{meta.get('ema20_val', level):.{dec}f}"
         reason = (
             f"Bob Volman {v_label} tựa EMA 20 ({e20_txt}) phá biên nén tại {level:.{dec}f} "
@@ -1247,7 +1264,9 @@ def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pa
             f"(thân {meta.get('br_body_atr', 0):.2f} ATR, biên {meta.get('br_rng_atr', 0):.2f} ATR ≤ 2,1, râu ngược ≤ 30%).",
             f"Cụm 5 nến: {meta.get('my_cnt', 0)} mô hình thuận ({pats}) ≥ {meta.get('opp_cnt', 0)} ngược.",
             f"Đường trống tới vùng cản phía trước: {ahead_txt} (≥ 1,8 ATR); xu hướng D1 ({meta.get('d1_vote', 0):+d}/3).",
-            f"SL dưới/trên Tipping Point cụm nén (sàn 0,95 ATR), TP thích ứng {v_rr:.1f}R; dời SL thuần cấu trúc T1+C2+Doji.",
+            f"SL dưới/trên Tipping Point cụm nén (sàn 0,95 ATR), TP thích ứng {v_rr:.1f}R; "
+            + (f"dời SL theo cấu trúc hoặc về hòa vốn sau khi nến đóng đạt {be_r:.1f}R."
+               if be_r is not None else "dời SL theo cấu trúc T1+C2+Doji."),
         ]
         return reason, evidence
     if sleeve.key == "ema-pb":
@@ -1360,7 +1379,13 @@ def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None, li
         daily = daily_rows(daily_bars or bars, include_weekends=is_crypto(symbol))
     plans, busy, last_bar, taken = [], {}, {}, set()
     ctx = build_stop_context(bars, timeframe, daily_bars=daily_bars)
-    signals = find_signals(bars, step, daily, timeframe=timeframe, daily_bars=daily_bars, ctx=ctx, symbol=symbol)
+    # Nến live chỉ cung cấp giá mở của nến kế để xác nhận entry. Mọi yếu tố
+    # phát hiện và cấu trúc vẫn được tính trên các nến đã đóng trong ctx.
+    signal_bars = bars + [live_bar] if (
+        live_bar is not None and bars and live_bar.time == bars[-1].time + step
+    ) else bars
+    signals = find_signals(signal_bars, step, daily, timeframe=timeframe,
+                           daily_bars=daily_bars, ctx=ctx, symbol=symbol)
     for signal in signals:
         i, sign, sleeve = signal["index"], signal["sign"], signal["sleeve"]
         if (sleeve.key, i, sign) in taken:
@@ -1368,7 +1393,14 @@ def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None, li
         is_open_same = i < busy.get(sleeve.key, 0)
         if is_open_same and i - last_bar.get((sleeve.key, sign), -SAME_SETUP_COOLDOWN_BARS) < SAME_SETUP_COOLDOWN_BARS:
             continue
-        outcome, exit_index = simulate(bars, step, signal, stop_ctx=ctx, spread=spread)
+        outcome, exit_index = simulate(
+            bars, step, signal, stop_ctx=ctx, spread=spread,
+            breakeven_after_close_r=(
+                VOLMAN_BREAKEVEN_AFTER_CLOSE_R
+                if sleeve.key == VOLMAN_SLEEVE.key and symbol == "XAUUSD"
+                and timeframe in ("5m", "15m") else None
+            ),
+        )
         if outcome["outcome"] != "cancelled":
             taken.add((sleeve.key, i, sign))
             last_bar[(sleeve.key, sign)] = i
@@ -1449,7 +1481,7 @@ def report(plans: list[dict]) -> dict:
         total += trade["r"]
         equity.append({"index": len(equity), "r": round(total, 4)})
     return {
-        "execution_model": "swing-trail/3.0.0", "trades": trades, "equity": equity,
+        "execution_model": "swing-trail/3.1.0", "trades": trades, "equity": equity,
         "metrics": metrics(closed),
         "assumptions": [
             "5 nguồn entry độc lập: Phá trendline, Hồi EMA 1D, Retest S/R, Mô hình nến đủ điều kiện, Bob Volman Crown-3 (BB/PS/SB).",
@@ -1483,7 +1515,7 @@ def analyze_gold_breakout(bars, symbol, timeframe, source, full_history, *, dail
     if note:
         summary["alternative"] = note
     events = legacy["events"]
-    return legacy | dict(version=VERSION, execution_model="swing-trail/3.0.0", summary=summary,
+    return legacy | dict(version=VERSION, execution_model="swing-trail/3.1.0", summary=summary,
                          plans=plans if full_history else plans[-80:],
                          events=events if full_history else events[-120:],
                          forecasts=forecasts)
