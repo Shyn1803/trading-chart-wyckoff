@@ -22,11 +22,13 @@ class MarketService:
     def stream_status(
         candle: Candle, event_ms: int, seconds: int, now: int
     ) -> tuple[str, int]:
-        age = max(0, now - (candle.time + seconds))
-        event_age = max(0, now - event_ms // 1000)
+        event_sec = event_ms // 1000
+        ref_now = max(now, event_sec) if event_sec <= now + 300 else now
+        age = max(0, ref_now - (candle.time + seconds))
+        event_age = max(0, now - event_sec)
         return (
             "delayed"
-            if age > 180 or event_age > 90 or event_ms // 1000 > now + 30
+            if age > 180 or event_age > 90 or event_sec > now + 300
             else "live",
             max(age, event_age),
         )
@@ -95,6 +97,7 @@ class MarketService:
                     "source": source,
                     "status": status,
                     "received_at": now,
+                    "server_time": max(now, bars[-1].time) if end is None and bars[-1].time - now <= 300 else now,
                     "latency_ms": round((time.monotonic() - started) * 1000),
                     "last_bar_age": age,
                     "volume_type": "exchange" if source in ("binance", "yahoo") else "unavailable",
@@ -204,6 +207,7 @@ class MarketService:
                         **current,
                         "bars": updated[-1000:],
                         "received_at": now,
+                        "server_time": event_ms // 1000,
                         "status": status,
                         "error": None,
                         "latency_ms": max(0, int(time.time() * 1000) - event_ms),

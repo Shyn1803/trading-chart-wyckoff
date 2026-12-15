@@ -173,6 +173,16 @@ def test_delayed_stream_never_reopens_live_gate():
         MarketService.stream_status(candle, (BASE + 100) * 1000, 900, BASE + 100)[0]
         == "live"
     )
+    # Lệch đồng hồ hệ thống so với server trong ngưỡng 5 phút vẫn tính live
+    future_bar = Candle(time=BASE + 90, open=100, high=101, low=99, close=100, closed=False)
+    assert (
+        MarketService.stream_status(future_bar, (BASE + 95) * 1000, 60, BASE)[0]
+        == "live"
+    )
+    assert (
+        MarketService.stream_status(future_bar, (BASE + 400) * 1000, 60, BASE)[0]
+        == "delayed"
+    )
 
 
 def test_alert_source_identity_is_preserved(tmp_path):

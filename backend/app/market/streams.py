@@ -29,6 +29,7 @@ def parse_deriv(data: dict, seconds: int) -> tuple[Candle, int] | None:
     if not ohlc:
         return None
     stamp = int(ohlc["open_time"])
+    epoch = int(ohlc["epoch"])
     return Candle(
         time=stamp,
         open=float(ohlc["open"]),
@@ -36,8 +37,8 @@ def parse_deriv(data: dict, seconds: int) -> tuple[Candle, int] | None:
         low=float(ohlc["low"]),
         close=float(ohlc["close"]),
         volume=None,
-        closed=stamp + seconds <= time.time(),
-    ), int(ohlc["epoch"]) * 1000
+        closed=stamp + seconds <= epoch,
+    ), epoch * 1000
 
 
 async def stream_candles(

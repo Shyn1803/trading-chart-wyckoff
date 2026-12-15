@@ -297,6 +297,7 @@ export interface Snapshot {
   source: string;
   status: "live" | "stale" | "unavailable" | "delayed" | "historical";
   received_at: number;
+  server_time?: number;
   latency_ms: number | null;
   last_bar_age: number | null;
   volume_type: string;

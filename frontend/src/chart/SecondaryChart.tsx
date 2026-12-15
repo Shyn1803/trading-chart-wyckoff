@@ -62,6 +62,11 @@ export const SecondaryChart = forwardRef<
         replay={false}
         priceCountdown={priceCountdown}
         countdownLive={snapshot?.status === "live"}
+        clockOffset={
+          snapshot?.server_time && snapshot.received_at && Math.abs(snapshot.server_time - snapshot.received_at) > 15 && Math.abs(snapshot.server_time - snapshot.received_at) <= 300
+            ? snapshot.server_time - snapshot.received_at
+            : 0
+        }
         onPriceCountdownChange={onPriceCountdownChange}
         onEvent={() => {}}
         onEditPlan={() => {}}

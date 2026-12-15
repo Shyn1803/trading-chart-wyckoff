@@ -542,6 +542,10 @@ export default function App() {
     replay,
     priceCountdown: prefs.priceCountdown,
     countdownLive: snapshot?.status === "live",
+    clockOffset:
+      snapshot?.server_time && snapshot.received_at && Math.abs(snapshot.server_time - snapshot.received_at) > 15 && Math.abs(snapshot.server_time - snapshot.received_at) <= 300
+        ? snapshot.server_time - snapshot.received_at
+        : 0,
     onPriceCountdownChange: (value: boolean) =>
       setPref("priceCountdown", value),
     onEvent: selectEvent,

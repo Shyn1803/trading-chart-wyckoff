@@ -102,6 +102,7 @@ interface Props {
   replay: boolean;
   priceCountdown: boolean;
   countdownLive: boolean;
+  clockOffset?: number;
   onPriceCountdownChange: (value: boolean) => void;
   onEvent: (id: string) => void;
   onPlan?: (plan: Plan) => void;
@@ -135,6 +136,8 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
     const candles = useRef<CandleOverlay | null>(null);
     const forecastsLayer = useRef<ForecastOverlay | null>(null);
     const bracket = useRef<PlanWindow | null>(null);
+    const clockOffsetRef = useRef(props.clockOffset ?? 0);
+    clockOffsetRef.current = props.clockOffset ?? 0;
     const latest = useRef(props);
     latest.current = props;
     const previousBars = useRef<Candle[]>([]),
@@ -589,12 +592,15 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
       void w.ready.then(() => {
         if (cancelled || w.isDestroyed) return;
         const remaining =
-          countdownEnd === null ? 0 : countdownEnd * 1000 - Date.now();
+          countdownEnd === null ? 0 : countdownEnd * 1000 - (Date.now() + clockOffsetRef.current * 1000);
         let expected = props.priceCountdown && remaining > 0;
         const setCountdown = (enabled: boolean) => {
           expected = enabled;
-          if (!!w.chart.axisChromeOptions().barCountdown !== enabled) {
-            w.chart.setAxisChromeOptions({ barCountdown: enabled });
+          if (!!w.chart.axisChromeOptions().barCountdown !== enabled || enabled) {
+            w.chart.setAxisChromeOptions({
+              barCountdown: enabled,
+              clock: () => Date.now() / 1000 + clockOffsetRef.current,
+            });
           }
         };
         setCountdown(expected);
@@ -605,7 +611,7 @@ export const ChartPane = forwardRef<ChartHandle, Props>(
           latest.current.onPriceCountdownChange(enabled);
           if (
             enabled &&
-            (countdownEnd === null || Date.now() >= countdownEnd * 1000)
+            (countdownEnd === null || Date.now() + clockOffsetRef.current * 1000 >= countdownEnd * 1000)
           ) {
             setCountdown(false);
           } else {
