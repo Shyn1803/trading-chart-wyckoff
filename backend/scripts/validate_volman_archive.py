@@ -1,10 +1,10 @@
 """Check Bob Volman variants on archived 2024–2026 bars.
 
-Reads the archived 15m CSVs in .team/data, which are outside the recent candle DB
-used to select Crown-3. Uses overlapping windows for bounded context building;
+Reads archived 5m or 15m CSVs in .team/data, which are outside the recent
+candle DB used to select Crown-3. Uses overlapping windows for context building;
 each signal is counted only once in its center window. This is a historical
 cross-check, not a broker execution backtest. The optional 30m/1h views use
-complete groups of 15m candles from that same source.
+complete groups of 15m candles from that same source. Only XAUUSD has 5m data.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def daily_bars_from(bars: list[Candle]) -> list[Candle]:
 
 
 def aggregate_bars(bars: list[Candle], timeframe: str) -> list[Candle]:
-    if timeframe == "15m":
+    if timeframe in ("5m", "15m"):
         return bars
     step = INTERVALS[timeframe]
     parts = step // INTERVALS["15m"]
@@ -70,17 +70,21 @@ def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"
     g.VOLMAN_PS_WINDOWS = (3,)
     report = {name: defaultdict(list) for name in variants}
     for symbol in symbols:
-        path = ROOT / ".team" / "data" / f"{symbol.lower()}_15m.csv"
+        source_tf = "5m" if timeframe == "5m" else "15m"
+        path = ROOT / ".team" / "data" / f"{symbol.lower()}_{source_tf}.csv"
         bars = aggregate_bars(load_csv(path, end), timeframe)
         times = [b.time for b in bars]
         daily_bars = daily_bars_from(bars)
         daily = g.daily_rows(daily_bars)
         begin = bisect.bisect_left(times, START)
         finish = bisect.bisect_left(times, end)
-        for central_start in range(begin, finish, STRIDE):
-            central_end = min(central_start + STRIDE, finish)
-            left = max(0, central_start - WARMUP)
-            right = min(len(bars), central_end + TAIL)
+        stride = 5000 if timeframe == "5m" else STRIDE
+        warmup = max(WARMUP, 14 * g.DAY // INTERVALS[timeframe])
+        tail = max(TAIL, 3 * g.DAY // INTERVALS[timeframe])
+        for central_start in range(begin, finish, stride):
+            central_end = min(central_start + stride, finish)
+            left = max(0, central_start - warmup)
+            right = min(len(bars), central_end + tail)
             window = bars[left:right]
             ctx = g.build_stop_context(window, timeframe, daily_bars=daily_bars)
             for name, leg_windows in variants.items():
@@ -139,7 +143,9 @@ if __name__ == "__main__":
     parser.add_argument("--end-year", type=int, choices=(2025, 2026), default=2025)
     parser.add_argument("--symbol", choices=("XAUUSD", "EURUSD", "both"), default="both")
     parser.add_argument("--variant", choices=("all", "baseline", "sb_2_3", "sb_2_3_4"), default="all")
-    parser.add_argument("--timeframe", choices=("15m", "30m", "1h"), default="15m")
+    parser.add_argument("--timeframe", choices=("5m", "15m", "30m", "1h"), default="15m")
     args = parser.parse_args()
+    if args.timeframe == "5m" and args.symbol != "XAUUSD":
+        parser.error("5m archive is available only for XAUUSD; pass --symbol XAUUSD")
     symbols = ("XAUUSD", "EURUSD") if args.symbol == "both" else (args.symbol,)
     main(end_year=args.end_year, symbols=symbols, variant=args.variant, timeframe=args.timeframe)

@@ -43,6 +43,19 @@ File `.team/data/xauusd_15m.csv` kết thúc lúc **2026-12-08 23:45 UTC**, nên
 
 Trên 9 lệnh BB, lệnh thắng đạt trung bình **+2,05R**, lệnh thua **−0,45R**. Trên cả 94 lệnh Crown-3, các mức tương ứng là **+1,90R** và **−0,77R**. Cỡ mẫu BB quá nhỏ để dùng tỷ lệ thắng 5/9 làm ước lượng đáng tin cậy.
 
+### XAUUSD 5m: kiểm tra cách tăng tần suất
+
+Chạy cùng Crown-3 và spread trên `.team/data/xauusd_5m.csv`, kết thúc **2026-12-08 23:55 UTC**. Đây là nguồn nến 5m riêng, không phải nến 15m chia nhỏ. Chỉ tính lệnh mô phỏng đã đóng.
+
+| Năm | BB+PS+SB: lệnh | Thắng/thua | Tổng R | BB | PS | SB |
+|---|---:|---:|---:|---:|---:|---:|
+| 2024 | 60 | 17 / 43 | −17,16R | 18 | 26 | 16 |
+| 2025 | 89 | 41 / 48 | +18,19R | 25 | 28 | 36 |
+| 2026 đến 08/12 | 53 | 23 / 30 | +16,24R | 16 | 22 | 15 |
+| **Tổng** | **202** | **81 / 121** | **+17,27R** | **59** | **76** | **67** |
+
+5m tạo **2,15 lần** số lệnh 15m (202 so với 94), nhưng tổng R gần như bằng nhau (+17,27R so với +18,11R). R mỗi lệnh giảm từ khoảng +0,19R xuống +0,09R, và năm 2024 âm sâu hơn. Vì vậy 5m có thể dùng để theo dõi thêm tín hiệu, nhưng chưa có bằng chứng rằng chuyển ưu tiên giao dịch sang 5m cải thiện kết quả. Không cộng R của hai khung vì tín hiệu có thể tương quan.
+
 Để đối chiếu với ví dụ 30m trong DB, 30m được tổng hợp từ **chính CSV 15m trên**, chỉ giữ các nhóm đủ hai nến 15m liên tiếp. Không cộng kết quả 15m và 30m thành một danh mục vì các tín hiệu có thể cùng phản ánh một biến động giá.
 
 | Năm | BB 30m: lệnh | Thắng/thua | Tổng R | Cả BB+PS+SB 30m: lệnh | Thắng/thua | Tổng R |
@@ -56,4 +69,4 @@ Các biến thể để tăng tần suất đã được thử trên DB gần đ
 
 **Kết luận sử dụng:** Crown-3 đang ở trạng thái thử nghiệm. Kết quả +R gần đây không chứng minh có lợi thế ổn định; không nên tăng số lệnh bằng cách nới ngưỡng trên cùng dữ liệu đã dùng để chọn ngưỡng. Cần thêm dữ liệu tương lai đúng nguồn, kiểm tra theo từng mã/khung và chi phí khớp lệnh trước khi thay đổi điều kiện vào lệnh.
 
-Các phép thử có thể chạy lại trong thư mục `backend/` bằng `PYTHONPATH=. .venv/bin/python scripts/study_volman_variants.py --family sb` (cũng hỗ trợ `room`, `ps`, `bb`) và `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py`. Bảng XAUUSD ba năm dùng thêm `--end-year 2026 --symbol XAUUSD --variant baseline` cho lệnh thứ hai; thêm `--timeframe 30m` cho bảng 30m.
+Các phép thử có thể chạy lại trong thư mục `backend/` bằng `PYTHONPATH=. .venv/bin/python scripts/study_volman_variants.py --family sb` (cũng hỗ trợ `room`, `ps`, `bb`) và `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py`. Bảng XAUUSD ba năm dùng thêm `--end-year 2026 --symbol XAUUSD --variant baseline` cho lệnh thứ hai; thêm `--timeframe 5m` hoặc `--timeframe 30m` cho các bảng tương ứng.
