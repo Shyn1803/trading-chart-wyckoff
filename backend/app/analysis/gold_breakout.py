@@ -1,17 +1,9 @@
-"""Multi-pillar price-action confluence (V3.1) + pure-structure swing SL trailing (P6/T1/C2).
+"""Five independent price-action entries with structural stop trailing.
 
-3 nguồn entry cân bằng (hoàn toàn nhân quả, vào ở open nến kế tiếp, 1 lệnh mở tại 1 thời điểm):
-  1. Phá Trendline (tl-confluence): phá trendline (≥2 chạm, tuổi ≥6 nến) bằng nến dứt khoát không FOMO
-     (biên ≤2,4 ATR, vượt đường ≤1,8 ATR, chưa vượt điểm bắt đầu trendline) + cụm 5 nến + S/R ≥2 ATR + D1.
-  2. Hồi EMA 1D (ema-pb): giá kéo hồi về EMA khung ~1 ngày (EMA48 trên 30m, EMA24 trên 1h, EMA96 trên 15m)
-     đang dốc thuận xu hướng D1 đồng thuận 3/3 + mô hình nến mạnh bật dứt khoát + cụm 5 nến + S/R ≥2 ATR.
-  3. Retest vùng S/R mạnh (sr-retest): phá vùng S/R ≥3 chạm rồi hồi chạm lại mặt ngoài vùng trong 2..12 nến
-     (Role Reversal) + mô hình nến bật ngay tại nến tín hiệu + cụm 5 nến + đường trống S/R kế ≥2 ATR + D1.
-
-Chung cho cả 3 nguồn:
-  - Khung giờ hoạt động <21h UTC; nến tín hiệu dứt khoát không FOMO (biên ≤2,4 ATR, thân ≥0,45 ATR, đóng ≥65%).
-  - SL đặt ngay dưới/trên bóng râu nến tín hiệu (∓0,25 ATR, sàn rủi ro 1,0 ATR); TP cố định 3,0R.
-  - Dời SL thuần cấu trúc T1 + C2 (không dùng ngưỡng +R, chỉ siết chặt và có hiệu lực từ nến sau).
+Trendline break, daily EMA pullback, S/R retest, qualified candle and Volman
+Crown-3 each confirm on a closed bar. Reference entry is the next bar open.
+The Volman branch additionally checks contiguous timeframe bars to exclude
+partial history rows that can inflate next-open returns.
 """
 
 from bisect import bisect_right
@@ -21,12 +13,12 @@ from datetime import datetime, timedelta, timezone
 from app.models import Candle, INTERVALS, SYMBOL_META, is_crypto, is_price_action_symbol, spread_for
 
 STRATEGY = "gold-breakout"
-VERSION = "gold-breakout/3.1.0"
+VERSION = "gold-breakout/3.2.0"
 ROUND_TRIP_SPREAD = .26
 DAY = 86400
 TRENDS = (10, 20, 50)
 
-# Tham số chung & 3 nguồn entry đã kiểm định 11 năm (2016–2026)
+# Tham số chung cho các nguồn entry
 MIN_TL_TOUCHES = 2
 MIN_TL_AGE = 6
 MAX_BREAK_RANGE_ATR = 2.4
@@ -40,6 +32,11 @@ SR_RETEST_MAX_WAIT = 12
 SL_WICK_BUFFER_ATR = 0.25
 MIN_RISK_ATR = 1.0
 TARGET_RR = 3.0
+VOLMAN_MIN_ROOM_ATR = 1.8
+VOLMAN_PS_WINDOWS = (3,)
+VOLMAN_BB_WINDOWS = (12,)
+VOLMAN_SB_LEG2_WINDOWS = (2,)
+VOLMAN_MAX_OPEN_GAP_ATR = 0.5
 SWING_PIVOT = 3
 SAME_SETUP_COOLDOWN_BARS = 3
 
@@ -67,11 +64,19 @@ CONFLUENCE_SLEEVE = Sleeve("tl-confluence", "Phá TL · Nến · S/R", 0, "tl", 
 EMA_PB_SLEEVE = Sleeve("ema-pb", "Hồi EMA 1D · Nến · S/R", 0, "ema", TARGET_RR, MIN_RISK_ATR, True, 24)
 SR_RETEST_SLEEVE = Sleeve("sr-retest", "Retest S/R · Nến", 0, "sr", TARGET_RR, MIN_RISK_ATR, True, 24)
 CANDLE_QUALIFIED_SLEEVE = Sleeve("candle-qualified", "Mô hình nến · Đủ ĐK", 0, "candle", TARGET_RR, MIN_RISK_ATR, True, 24)
-SLEEVES = (CONFLUENCE_SLEEVE, EMA_PB_SLEEVE, SR_RETEST_SLEEVE, CANDLE_QUALIFIED_SLEEVE)
+VOLMAN_SLEEVE = Sleeve("volman-crown", "Volman · EMA20", 0, "volman", TARGET_RR, 0.95, True, 24)
+SLEEVES = (CONFLUENCE_SLEEVE, EMA_PB_SLEEVE, SR_RETEST_SLEEVE, CANDLE_QUALIFIED_SLEEVE, VOLMAN_SLEEVE)
+VOLMAN_LABELS = {
+    "BB": "Block Squeeze",
+    "PS": "Pullback Squeeze",
+    "SB": "Second Break",
+}
 _SLEEVE_PRIORITY = {s.key: idx for idx, s in enumerate(SLEEVES)}
 
 TIMEFRAMES = ("1m", "5m", "15m", "30m", "1h", "4h", "1d")
-TIMEFRAME_NOTES: dict[str, str] = {}
+TIMEFRAME_NOTES: dict[str, str] = {
+    "1m": "Bob Volman Crown-3 chỉ chạy từ 5m vì mẫu 1m trong dữ liệu kiểm tra quá nhiễu; các nguồn entry khác vẫn hoạt động.",
+}
 
 _STEP_TO_TF = {seconds: name for name, seconds in INTERVALS.items()}
 
@@ -280,6 +285,27 @@ def _ema_series(closes: list[float], period: int) -> list[float]:
     return out
 
 
+def _volman_regular_context(bars: list[Candle], idx: int, step: int) -> bool:
+    """The 12-bar pattern and next-open fill must use actual timeframe bars.
+
+    Deriv history can contain short, partially formed candles among 15m/30m
+    rows. Treating their next open as a full new bar inflated historical R.
+    Daily bars may skip weekends, but must keep the same session timestamp.
+    """
+    if idx < 12 or idx + 1 >= len(bars):
+        return False
+    if step < DAY and bars[idx].time % step != 0:
+        return False
+    for k in range(idx - 11, idx + 2):
+        delta = bars[k].time - bars[k - 1].time
+        if step < DAY:
+            if delta != step:
+                return False
+        elif delta < step or delta > 3 * step or delta % step != 0:
+            return False
+    return True
+
+
 def _collect_cluster(bars: list[Candle], ctx: dict, idx: int, sign: int) -> tuple[list[str], list[str], list[dict]]:
     mine_arr = ctx["pat_up"] if sign == 1 else ctx["pat_dn"]
     opp_arr = ctx["pat_dn"] if sign == 1 else ctx["pat_up"]
@@ -314,6 +340,7 @@ def _sr_check_and_zones(
     stop: float,
     target: float,
     skip_zone: dict | None = None,
+    min_room: float = MIN_SR_ROOM_ATR,
 ) -> tuple[float, float | None, list[dict]]:
     bar = bars[idx]
     a = ctx["atr"][idx]
@@ -333,7 +360,7 @@ def _sr_check_and_zones(
             kind = "support" if hi < bar.close else "resistance" if lo > bar.close else "testing"
             d1_zone_objs.append(dict(low=lo, high=hi, kind=kind, start=fts, touches=3, sources=["swing 1D"]))
     ahead, ahead_price = _ahead_distance_atr(z_bounds, bar.close, a, sign)
-    if ahead < MIN_SR_ROOM_ATR:
+    if ahead < min_room:
         return ahead, ahead_price, []
 
     p_lo = min(bar.low, stop, target) - 2.0 * a
@@ -372,8 +399,9 @@ def find_signals(
     daily_bars=None,
     ctx: dict | None = None,
     symbol: str = "XAUUSD",
+    volman_diagnostics: dict[str, int] | None = None,
 ) -> list[dict]:
-    """Tín hiệu 4 nguồn độc lập (Phá TL + Hồi EMA 1D + Retest S/R + Mô hình nến đủ ĐK) — 100% nhân quả."""
+    """Tín hiệu 5 nguồn độc lập, dùng dữ kiện đã đóng và kiểm tra giá mở nến kế."""
     if len(bars) < 22:
         return []
     tf = timeframe or _STEP_TO_TF.get(step, "30m")
@@ -795,6 +823,269 @@ def find_signals(
             ),
         ))
 
+    # ── 5. BOB VOLMAN CROWN-3 (BB + PS + SB · EMA 20 + TP THÍCH ỨNG) ────────
+    # Kích hoạt trên khung >= 5m; gồm 3 mẫu xác suất cao nhất:
+    #   BB (Block Build-up Squeeze), PS (Pullback Squeeze trên EMA 20), SB (Second Break 2 nhịp HL/LH tại EMA 20).
+    if step >= 300 and n >= 47:
+        def vm_count(key: str) -> None:
+            if volman_diagnostics is not None:
+                volman_diagnostics[key] = volman_diagnostics.get(key, 0) + 1
+
+        sp_sym = spread_for(symbol)
+        closes_all = [b.close for b in bars]
+        e20_v = _ema_series(closes_all, 20)
+        e50_v = _ema_series(closes_all, 50)
+        cat_sym = SYMBOL_META.get(symbol, {}).get("category", "")
+        volman_rr = 1.8 if cat_sym in ("Forex", "Chỉ số") else TARGET_RR
+
+        for i in range(45, n - 1):
+            bar = bars[i]
+            if (bar.time % DAY) // 3600 >= VOLMAN_SLEEVE.exit_hour:
+                continue
+            vm_count("bars")
+            a = atr[i]
+            if not _volman_regular_context(bars, i, step):
+                vm_count("irregular_bars")
+                continue
+            if abs(bars[i + 1].open - bar.close) > VOLMAN_MAX_OPEN_GAP_ATR * a:
+                vm_count("entry_gap")
+                continue
+            if sp_sym > 0 and a < 6.5 * sp_sym:
+                vm_count("spread")
+                continue
+            rng = max(bar.high - bar.low, 1e-9)
+            vote = day_vote.get(bar.time // DAY, 0)
+
+            for sign in (1, -1):
+                vm_count("directions")
+                if vote * sign <= 0:
+                    vm_count("daily_trend")
+                    continue
+                if (e20_v[i] - e20_v[i - 5]) * sign <= 0.13 * a:
+                    vm_count("ema20_slope")
+                    continue
+                if (e20_v[i] - e50_v[i]) * sign <= 0.05 * a or (e50_v[i] - e50_v[i - 5]) * sign < -0.02 * a:
+                    vm_count("ema50_alignment")
+                    continue
+
+                body = (bar.close - bar.open) * sign
+                cpos = ((bar.close - bar.low) if sign == 1 else (bar.high - bar.close)) / rng
+                opp_wick = (bar.high - bar.close) if sign == 1 else (bar.close - bar.low)
+                if rng > 2.10 * a or body < 0.40 * a or cpos < 0.64 or opp_wick > 0.30 * rng:
+                    vm_count("break_candle")
+                    continue
+                dist_e20 = (bar.close - e20_v[i]) * sign
+                if dist_e20 < 0.10 * a or dist_e20 > 1.75 * a:
+                    vm_count("ema20_distance")
+                    continue
+
+                my_codes, opp_codes, pat_events = _collect_cluster(bars, ctx, i, sign)
+                if len(my_codes) < len(opp_codes):
+                    vm_count("candle_cluster")
+                    continue
+                vm_count("pattern_candidates")
+
+                v_kind = None
+                raw_stop = None
+                v_geom: dict | None = None
+
+                # Mẫu BB: Block / Range Build-up Squeeze Break
+                for box_len in VOLMAN_BB_WINDOWS:
+                    box = bars[i - box_len:i]
+                    b_hi, b_lo = max(x.high for x in box), min(x.low for x in box)
+                    if not (0.50 * a <= (b_hi - b_lo) <= 2.30 * a):
+                        continue
+                    barrier = b_hi if sign == 1 else b_lo
+                    touches = sum(1 for x in box if (barrier - (x.high if sign == 1 else x.low)) * sign <= 0.25 * a)
+                    bu4 = bars[i - 4:i]
+                    bu_hi, bu_lo = max(x.high for x in bu4), min(x.low for x in bu4)
+                    over = (bar.close - barrier) * sign
+                    ema_near = abs((bu_lo if sign == 1 else bu_hi) - e20_v[i - 1]) <= 0.80 * a
+                    squeezed = (bu_hi - bu_lo) <= 1.30 * a and (
+                        bu_lo >= b_lo + 0.35 * (b_hi - b_lo) if sign == 1 else bu_hi <= b_hi - 0.35 * (b_hi - b_lo)
+                    )
+                    if touches >= 2 and squeezed and ema_near and 0.06 * a <= over <= 1.20 * a:
+                        v_kind = "BB"
+                        raw_stop = (min(bu_lo, bar.low) - 0.18 * a) if sign == 1 else (max(bu_hi, bar.high) + 0.18 * a)
+                        v_geom = dict(
+                            box_start=bars[i - 4].time, box_end=bars[i - 1].time,
+                            box_low=round(bu_lo, 5), box_high=round(bu_hi, 5),
+                            barrier_start=bars[i - box_len].time, barrier=round(barrier, 5),
+                            touches=touches, leg1=None, leg2=None,
+                        )
+                        break
+
+                # Mẫu PS: Pullback Squeeze trên EMA 20
+                if v_kind is None:
+                    for sq_len in VOLMAN_PS_WINDOWS:
+                        extra = sq_len - 3
+                        above_cnt = sum(1 for k in range(i - 14 - extra, i - 3 - extra) if (bars[k].close - e20_v[k]) * sign > 0)
+                        had_imp = any(
+                            ((bars[k].high if sign == 1 else -bars[k].low) - e20_v[k] * sign) >= 0.85 * a
+                            for k in range(i - 12 - extra, i - 2 - extra)
+                        )
+                        if above_cnt < 7 or not had_imp:
+                            continue
+                        sq = bars[i - sq_len:i]
+                        sq_hi, sq_lo = max(x.high for x in sq), min(x.low for x in sq)
+                        small_bars = sum(1 for x in sq if (x.high - x.low) <= 0.95 * a)
+                        ema_touch = (
+                            (sq_lo <= e20_v[i - 1] + 0.30 * a and sq_lo >= e20_v[i - 1] - 0.50 * a)
+                            if sign == 1 else
+                            (sq_hi >= e20_v[i - 1] - 0.30 * a and sq_hi <= e20_v[i - 1] + 0.50 * a)
+                        )
+                        broke_sq = (bar.close - sq_hi) > 0.06 * a if sign == 1 else (sq_lo - bar.close) > 0.06 * a
+                        recent_ext = (
+                            max(bars[k].high for k in range(i - 12 - extra, i - 2 - extra)) if sign == 1
+                            else min(bars[k].low for k in range(i - 12 - extra, i - 2 - extra))
+                        )
+                        room_or_broke = (
+                            ((recent_ext - bar.close) * sign >= 0.40 * a)
+                            or ((bar.close - recent_ext) * sign >= 0.05 * a)
+                        )
+                        if (sq_hi - sq_lo) <= 1.20 * a and small_bars >= sq_len - 1 and ema_touch and broke_sq and room_or_broke:
+                            v_kind = "PS"
+                            raw_stop = (min(sq_lo, bar.low) - 0.18 * a) if sign == 1 else (max(sq_hi, bar.high) + 0.18 * a)
+                            edge_sq = sq_hi if sign == 1 else sq_lo
+                            v_geom = dict(
+                                box_start=bars[i - sq_len].time, box_end=bars[i - 1].time,
+                                box_low=round(sq_lo, 5), box_high=round(sq_hi, 5),
+                                barrier_start=bars[i - sq_len].time, barrier=round(edge_sq, 5),
+                                touches=small_bars, leg1=None, leg2=None,
+                            )
+                            break
+
+                # Mẫu SB: Second Break (2-Leg Higher-Low / Lower-High tại EMA 20)
+                if v_kind is None:
+                    for leg_len in VOLMAN_SB_LEG2_WINDOWS:
+                        first_leg = range(i - 11, i - leg_len - 1)
+                        second_leg = range(i - leg_len, i)
+                        if sign == 1:
+                            low1_idx = min(first_leg, key=lambda k: bars[k].low)
+                            low1 = bars[low1_idx].low
+                            neck = max(bars[k].high for k in range(low1_idx + 1, i))
+                            l2_idx = min(second_leg, key=lambda k: bars[k].low)
+                            low2 = bars[l2_idx].low
+                            trig_sb = max(bars[k].high for k in second_leg)
+                            passed = (
+                                abs(low1 - e20_v[low1_idx]) <= 0.60 * a
+                                and 0.45 * a <= (neck - low1) <= 2.30 * a
+                                and low2 >= low1 - 0.06 * a
+                                and low2 <= e20_v[i - 1] + 0.35 * a
+                                and bar.close > trig_sb + 0.05 * a
+                                and sum(1 for k in range(max(0, low1_idx - 7), low1_idx) if bars[k].close > e20_v[k]) >= 4
+                            )
+                            raw_candidate = min(low2, bar.low) - 0.18 * a
+                            box_low, box_high = low2, trig_sb
+                        else:
+                            hi1_idx = max(first_leg, key=lambda k: bars[k].high)
+                            hi1 = bars[hi1_idx].high
+                            neck = min(bars[k].low for k in range(hi1_idx + 1, i))
+                            h2_idx = max(second_leg, key=lambda k: bars[k].high)
+                            hi2 = bars[h2_idx].high
+                            trig_sb = min(bars[k].low for k in second_leg)
+                            passed = (
+                                abs(hi1 - e20_v[hi1_idx]) <= 0.60 * a
+                                and 0.45 * a <= (hi1 - neck) <= 2.30 * a
+                                and hi2 <= hi1 + 0.06 * a
+                                and hi2 >= e20_v[i - 1] - 0.35 * a
+                                and bar.close < trig_sb - 0.05 * a
+                                and sum(1 for k in range(max(0, hi1_idx - 7), hi1_idx) if bars[k].close < e20_v[k]) >= 4
+                            )
+                            raw_candidate = max(hi2, bar.high) + 0.18 * a
+                            box_low, box_high = trig_sb, hi2
+                        if passed:
+                            first_idx = low1_idx if sign == 1 else hi1_idx
+                            second_idx = l2_idx if sign == 1 else h2_idx
+                            first_price = low1 if sign == 1 else hi1
+                            second_price = low2 if sign == 1 else hi2
+                            v_kind = "SB"
+                            raw_stop = raw_candidate
+                            v_geom = dict(
+                                box_start=bars[i - leg_len].time, box_end=bars[i - 1].time,
+                                box_low=round(box_low, 5), box_high=round(box_high, 5),
+                                barrier_start=bars[first_idx].time, barrier=round(trig_sb, 5),
+                                touches=2,
+                                leg1=dict(time=bars[first_idx].time, price=round(first_price, 5)),
+                                leg2=dict(time=bars[second_idx].time, price=round(second_price, 5)),
+                            )
+                            break
+
+                if v_kind is None or raw_stop is None or v_geom is None:
+                    vm_count("pattern_geometry")
+                    continue
+                vm_count(f"pattern_{v_kind}")
+
+                min_stop = bar.close - sign * 0.95 * a
+                stop = min(raw_stop, min_stop) if sign == 1 else max(raw_stop, min_stop)
+                risk = (bar.close - stop) * sign
+                if risk <= 0:
+                    vm_count("invalid_risk")
+                    continue
+                target = bar.close + sign * volman_rr * risk
+                ahead, ahead_price, plan_zones = _sr_check_and_zones(
+                    bars, ctx, d1_swings, step, i, sign, stop, target, min_room=VOLMAN_MIN_ROOM_ATR,
+                )
+                if ahead < VOLMAN_MIN_ROOM_ATR:
+                    vm_count("sr_room")
+                    continue
+                vm_count("signals")
+
+                v_label = VOLMAN_LABELS[v_kind]
+                my_names = list(dict.fromkeys(_pat_vn(c, sign) for c in my_codes))
+                ema20_pts = [
+                    dict(time=bars[k].time, price=round(e20_v[k], 5))
+                    for k in range(max(0, i - 24), i + 1)
+                ]
+                signals.append(dict(
+                    index=i, sign=sign, sleeve=VOLMAN_SLEEVE, level=v_geom["barrier"],
+                    stop=stop, target=target, end=bar.time + 2 * step,
+                    zones=plan_zones,
+                    entry_factors=dict(
+                        kind="volman_crown",
+                        volman=dict(
+                            pattern=v_kind,
+                            label=v_label,
+                            ema20_value=round(e20_v[i], 5),
+                            ema20_points=ema20_pts,
+                            target_rr=volman_rr,
+                            **v_geom,
+                        ),
+                        cluster=dict(
+                            start=bars[max(0, i - 4)].time,
+                            end=bar.time,
+                            with_count=len(my_codes),
+                            against_count=len(opp_codes),
+                            patterns=my_names,
+                            events=pat_events,
+                        ),
+                        break_candle=dict(
+                            time=bar.time,
+                            body_atr=round(body / a, 2),
+                            range_atr=round(rng / a, 2),
+                            wick_price=round(bar.low if sign == 1 else bar.high, 5),
+                        ),
+                        sr=dict(
+                            ahead_atr=round(ahead, 1),
+                            ahead_price=round(ahead_price, 5) if ahead_price is not None else None,
+                        ),
+                        d1_vote=vote,
+                    ),
+                    meta=dict(
+                        volman_kind=v_kind,
+                        volman_label=v_label,
+                        volman_rr=volman_rr,
+                        ema20_val=round(e20_v[i], dec if "dec" in locals() else 5),
+                        br_rng_atr=round(rng / a, 2),
+                        br_body_atr=round(body / a, 2),
+                        my_pats=my_names,
+                        my_cnt=len(my_codes),
+                        opp_cnt=len(opp_codes),
+                        ahead_atr=round(ahead, 1),
+                        d1_vote=vote,
+                    ),
+                ))
+
     return sorted(signals, key=lambda s: (s["index"], _SLEEVE_PRIORITY.get(s["sleeve"].key, 99)))
 
 
@@ -943,6 +1234,22 @@ def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pa
             "SL đặt ngoài râu mô hình (sàn 1 ATR), TP 3R; dời SL thuần cấu trúc T1+C2+Doji.",
         ]
         return reason, evidence
+    if sleeve.key == "volman-crown":
+        v_label = meta.get("volman_label", "Squeeze Break")
+        v_rr = meta.get("volman_rr", TARGET_RR)
+        e20_txt = f"{meta.get('ema20_val', level):.{dec}f}"
+        reason = (
+            f"Bob Volman {v_label} tựa EMA 20 ({e20_txt}) phá biên nén tại {level:.{dec}f} "
+            f"thuận xu hướng D1 ({meta.get('d1_vote', 0):+d}/3)."
+        )
+        evidence = [
+            f"Bob Volman ({v_label}) sát EMA 20 @ {e20_txt}: nến phá đóng xác nhận "
+            f"(thân {meta.get('br_body_atr', 0):.2f} ATR, biên {meta.get('br_rng_atr', 0):.2f} ATR ≤ 2,1, râu ngược ≤ 30%).",
+            f"Cụm 5 nến: {meta.get('my_cnt', 0)} mô hình thuận ({pats}) ≥ {meta.get('opp_cnt', 0)} ngược.",
+            f"Đường trống tới vùng cản phía trước: {ahead_txt} (≥ 1,8 ATR); xu hướng D1 ({meta.get('d1_vote', 0):+d}/3).",
+            f"SL dưới/trên Tipping Point cụm nén (sàn 0,95 ATR), TP thích ứng {v_rr:.1f}R; dời SL thuần cấu trúc T1+C2+Doji.",
+        ]
+        return reason, evidence
     if sleeve.key == "ema-pb":
         ema_len = meta.get("ema_len", 24)
         ema_pat = meta.get("ema_pat") or pats
@@ -1080,7 +1387,12 @@ def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None, li
         ahead_txt = f"{meta['ahead_atr']:.1f} ATR" if meta.get("ahead_atr", 99) < 50 else "thoáng (>10 ATR)"
         reason, evidence = _plan_copy(sleeve, sign, signal["level"], meta, dec, pats, ahead_txt)
         identity = f"{STRATEGY}:{source}:{symbol}:{timeframe}:{bar.time}:{sleeve.key}:{sign}"
-        setup_label = f"Nến · {meta['pat_name']}" if sleeve.key == "candle-qualified" and meta.get("pat_name") else sleeve.label
+        if sleeve.key == "candle-qualified" and meta.get("pat_name"):
+            setup_label = f"Nến · {meta['pat_name']}"
+        elif sleeve.key == "volman-crown" and meta.get("volman_label"):
+            setup_label = f"Volman · {meta['volman_label']}"
+        else:
+            setup_label = sleeve.label
         plans.append(dict(
             id=identity, event_id=identity, strategy=STRATEGY, version=VERSION,
             symbol=symbol, source=source, timeframe=timeframe, setup=setup_label,
@@ -1140,9 +1452,9 @@ def report(plans: list[dict]) -> dict:
         "execution_model": "swing-trail/3.0.0", "trades": trades, "equity": equity,
         "metrics": metrics(closed),
         "assumptions": [
-            "3 nguồn entry tách riêng độc lập (không chặn lệnh của nhau): (1) Phá trendline không FOMO, (2) Hồi EMA 1D (D1 3/3) + mô hình nến mạnh, (3) Retest vùng S/R ≥3 chạm + mô hình nến bật",
-            "Tất cả yêu cầu nến dứt khoát không FOMO (biên ≤ 2,4 ATR), cụm 5 nến thuận ≥ ngược, đường trống tới S/R phía trước ≥ 2 ATR, thuận xu hướng D1",
-            "SL đặt dưới/trên bóng râu nến tín hiệu (+0,25 ATR, sàn 1 ATR); TP cố định 3R",
+            "5 nguồn entry độc lập: Phá trendline, Hồi EMA 1D, Retest S/R, Mô hình nến đủ điều kiện, Bob Volman Crown-3 (BB/PS/SB).",
+            "Nguồn Volman chạy từ 5m, yêu cầu 12 nến cấu trúc và nến vào đúng khung thời gian, gap mở nến kế ≤0,5 ATR, S/R phía trước ≥1,8 ATR.",
+            "Volman dùng SL ngoài cụm nén (sàn 0,95 ATR); TP 1,8R Forex/Chỉ số hoặc 3R nhóm còn lại. Các nguồn cũ giữ ngưỡng riêng.",
             "Dời SL thuần cấu trúc T1+C2 (không dùng mốc +R): đảo chiều cấu trúc (chờ swing xác nhận) hoặc cụm tiếp diễn mạnh thuận chiều (cực trị 2 nến)",
             f"Khi cùng nguồn setup đang có lệnh mở vẫn cho phép mở thêm lệnh mới nếu cách tín hiệu cùng chiều trước ≥{SAME_SETUP_COOLDOWN_BARS} nến (tránh trùng 1 nhịp); áp dụng mọi mã & mọi khung 1m–1d",
             f"Đã trừ spread khứ hồi ${ROUND_TRIP_SPREAD:.2f}/oz (vàng) / spread chuẩn từng mã",

@@ -346,7 +346,7 @@ def test_all_three_sleeves_independent_and_causal():
             end_ts = out["exit_time"] if out["exit_time"] is not None else 10**18
             prev_open_end[key] = max(prev_open_end.get(key, -1), end_ts)
         ef = p["entry_factors"]
-        assert ef and ef["kind"] in ("tl_break", "ema_pb", "sr_retest", "candle_qualified")
+        assert ef and ef["kind"] in ("tl_break", "ema_pb", "sr_retest", "candle_qualified", "volman_crown")
         if ef["kind"] == "tl_break":
             assert ef["trendline"]["touch_count"] >= 2
         elif ef["kind"] == "ema_pb":
@@ -359,6 +359,10 @@ def test_all_three_sleeves_independent_and_causal():
             assert ef["candle_pattern"].get("skipped") in (None, "session", "confirm")
             if ef["candle_pattern"].get("skipped") == "confirm":
                 assert ef["d1_vote"] * (1 if p["direction"] == "BUY" else -1) > 0
+        elif ef["kind"] == "volman_crown":
+            assert ef["volman"]["pattern"] in ("BB", "PS", "SB")
+            assert len(ef["volman"]["ema20_points"]) >= 2
+            assert ef["volman"]["box_high"] >= ef["volman"]["box_low"]
     assert overlap_count >= 1, "Kỳ vọng có lệnh cùng setup mở gối đầu khi có tín hiệu mới tốt"
 
     # Đảm bảo toàn bộ lệnh Phá TL khi chạy riêng đều có mặt khi ghép 4 nguồn
@@ -469,3 +473,36 @@ def test_apply_live_bar_transitions_and_floating_r():
     assert updated["status"] in ("invalidated", "trailing_stop")
     assert updated["reference_outcome"]["exit_time"] == live.time
     assert all(p["time"] < live.time for p in live_res["plans"])
+
+
+def test_bob_volman_crown3_adaptive_rr_and_1m_filter():
+    """Bob Volman Crown-3 (BB + PS + SB) kích hoạt trên >=5m với TP thích ứng (3.0R Kim loại, 1.8R Forex) và tắt trên 1m."""
+    bars = random_bars(days=260, seed=11)
+    gold_plans = g.build_plans(bars, "XAUUSD", "30m", "test")
+    volman_gold = [p for p in gold_plans if p["entry_factors"]["kind"] == "volman_crown"]
+    assert volman_gold, "Kỳ vọng phát hiện tín hiệu Bob Volman Crown-3 trên chuỗi 260 ngày"
+    first_idx = next(i for i, bar in enumerate(bars) if bar.time == volman_gold[0]["time"])
+    assert g._volman_regular_context(bars, first_idx, STEP)
+    irregular = bars.copy()
+    irregular[first_idx + 1] = irregular[first_idx + 1].model_copy(
+        update={"time": irregular[first_idx + 1].time - 60}
+    )
+    assert not g._volman_regular_context(irregular, first_idx, STEP)
+    for p in volman_gold:
+        assert p["setup"].startswith("Volman · ")
+        assert p["entry_factors"]["volman"]["target_rr"] == 3.0
+
+    fx_plans = g.build_plans(bars, "EURUSD", "30m", "test")
+    volman_fx = [p for p in fx_plans if p["entry_factors"]["kind"] == "volman_crown"]
+    assert volman_fx
+    for p in volman_fx:
+        assert p["entry_factors"]["volman"]["target_rr"] == 1.8
+
+    # Khung 1m không phát sinh tín hiệu volman_crown
+    bars_1m = [
+        candle(MONDAY * g.DAY + k * 60, 2000.0 + k * 0.05, 2000.04 + k * 0.05, high=2000.5 + k * 0.05, low=1999.7 + k * 0.05)
+        for k in range(300)
+    ]
+    d1_rows = rising_daily(MONDAY)
+    plans_1m = g.build_plans(bars_1m, "XAUUSD", "1m", "test", daily=d1_rows)
+    assert all(p["entry_factors"]["kind"] != "volman_crown" for p in plans_1m)

@@ -105,7 +105,7 @@ export interface Zone {
   hit?: boolean;
 }
 export interface EntryFactors {
-  kind?: "tl_break" | "ema_pb" | "sr_retest" | "candle_qualified";
+  kind?: "tl_break" | "ema_pb" | "sr_retest" | "candle_qualified" | "volman_crown";
   trendline?: {
     side: "support" | "resistance";
     start: number;
@@ -139,6 +139,22 @@ export interface EntryFactors {
     passed: number;
     total: number;
     skipped?: "session" | "confirm" | null;
+  };
+  volman?: {
+    pattern: "BB" | "PS" | "SB";
+    label: string;
+    ema20_value: number;
+    ema20_points: { time: number; price: number }[];
+    target_rr: number;
+    box_start: number;
+    box_end: number;
+    box_low: number;
+    box_high: number;
+    barrier_start: number;
+    barrier: number;
+    touches: number;
+    leg1?: { time: number; price: number } | null;
+    leg2?: { time: number; price: number } | null;
   };
   cluster: {
     start: number;

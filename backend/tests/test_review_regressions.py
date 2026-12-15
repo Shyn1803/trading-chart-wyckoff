@@ -161,6 +161,19 @@ def test_offline_history_cache_filters_end_before_limit(tmp_path):
     store.close()
 
 
+def test_deriv_cache_excludes_partial_history_rows_before_limit(tmp_path):
+    store = Storage(str(tmp_path / "deriv-history.db"))
+    aligned = 1_800_000_000
+    bars = [
+        Candle(time=t, open=100, high=101, low=99, close=100)
+        for t in (aligned, aligned + 76, aligned + 900)
+    ]
+    store.save_bars("deriv", "XAUUSD", "15m", bars)
+    _, loaded = store.load_bars("XAUUSD", "15m", limit=2, source="deriv")
+    assert [bar.time for bar in loaded] == [aligned, aligned + 900]
+    store.close()
+
+
 def test_delayed_stream_never_reopens_live_gate():
     from app.market.service import MarketService
 

@@ -5,7 +5,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from app.models import Candle, SYMBOL_META
+from app.models import Candle, INTERVALS, SYMBOL_META
 
 
 class Storage:
@@ -65,9 +65,18 @@ class Storage:
                 if not row:
                     return "", []
                 source = row["source"]
+            # Older Deriv history requests persisted a partial first candle at
+            # an off-grid timestamp. Filter before LIMIT so chart and analysis
+            # receive the requested number of complete timeframe slots.
+            grid_clause = " AND time % ? = 0" if source == "deriv" and timeframe in INTERVALS else ""
+            params = [symbol, timeframe, source, end or 2**62]
+            if grid_clause:
+                params.append(INTERVALS[timeframe])
+            params.append(limit)
             rows = self.db.execute(
-                "SELECT payload FROM candles WHERE symbol=? AND timeframe=? AND source=? AND time < ? ORDER BY time DESC LIMIT ?",
-                (symbol, timeframe, source, end or 2**62, limit),
+                "SELECT payload FROM candles WHERE symbol=? AND timeframe=? AND source=? AND time < ?"
+                + grid_clause + " ORDER BY time DESC LIMIT ?",
+                params,
             ).fetchall()
         return source, [
             Candle.model_validate_json(r["payload"]) for r in reversed(rows)

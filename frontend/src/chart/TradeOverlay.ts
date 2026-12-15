@@ -487,6 +487,108 @@ export class TradeOverlay implements IPrimitive {
         }
       }
 
+      // 2e. Bob Volman Crown-3 (Đường EMA 20 + Hộp nén Build-up / 2 chân Second Break + Điểm phá biên)
+      const vm = ef.volman;
+      if (vm) {
+        const bxBreak = x(ef.break_candle.time);
+        const byBarrier = y(vm.barrier);
+        if (active) {
+          // Đường EMA 20 dẫn hướng
+          const ePts = vm.ema20_points
+            .map((pt) => ({ px: x(pt.time), py: y(pt.price) }))
+            .filter((pt) => Number.isFinite(pt.px + pt.py));
+          if (ePts.length >= 2) {
+            ctx.strokeStyle = this.theme === "dark" ? "#f59e0b" : "#d97706";
+            ctx.lineWidth = 2.2;
+            ctx.globalAlpha = 0.92;
+            ctx.beginPath();
+            ePts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.px, pt.py) : ctx.lineTo(pt.px, pt.py)));
+            ctx.stroke();
+          }
+
+          // Hộp cụm nén Build-up / Squeeze
+          const sx1 = x(vm.box_start) - halfBar;
+          const sx2 = x(vm.box_end) + halfBar;
+          const syTop = y(vm.box_high);
+          const syBot = y(vm.box_low);
+          if (Number.isFinite(sx1 + sx2 + syTop + syBot)) {
+            ctx.fillStyle = this.theme === "dark" ? "rgba(245, 158, 11, 0.16)" : "rgba(217, 119, 6, 0.13)";
+            ctx.fillRect(sx1, Math.min(syTop, syBot), Math.max(6, sx2 - sx1), Math.max(5, Math.abs(syBot - syTop)));
+            ctx.strokeStyle = this.theme === "dark" ? "#fbbf24" : "#b45309";
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([4, 3]);
+            ctx.strokeRect(sx1, Math.min(syTop, syBot), Math.max(6, sx2 - sx1), Math.max(5, Math.abs(syBot - syTop)));
+            ctx.setLineDash([]);
+          }
+
+          // Đường biên cản ngang Barrier từ đầu cấu trúc tới nến phá
+          const lx0 = x(vm.barrier_start) - halfBar;
+          if (Number.isFinite(lx0 + bxBreak + byBarrier)) {
+            ctx.strokeStyle = this.theme === "dark" ? "#fde68a" : "#92400e";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(lx0, byBarrier);
+            ctx.lineTo(bxBreak, byBarrier);
+            ctx.stroke();
+          }
+
+          // Nối 2 chân thử (HL / LH) cho mẫu Second Break (SB)
+          if (vm.leg1 && vm.leg2) {
+            const p1x = x(vm.leg1.time), p1y = y(vm.leg1.price);
+            const p2x = x(vm.leg2.time), p2y = y(vm.leg2.price);
+            if (Number.isFinite(p1x + p1y + p2x + p2y)) {
+              ctx.strokeStyle = "#38bdf8";
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(p1x, p1y);
+              ctx.lineTo(p2x, p2y);
+              ctx.stroke();
+              for (const [px, py] of [[p1x, p1y], [p2x, p2y]]) {
+                ctx.fillStyle = "#38bdf8";
+                ctx.beginPath();
+                ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+          }
+
+          if (Number.isFinite(bxBreak + byBarrier)) {
+            const vmLabel = `Volman · ${vm.label} (EMA 20)`;
+            ctx.font = '600 10.5px "Be Vietnam Pro", sans-serif';
+            ctx.textAlign = "left";
+            const lw = Math.ceil(ctx.measureText(vmLabel).width) + 12;
+            const lx = Math.max(4, Math.min(rc.plotWidth - lw - 4, bxBreak - lw - 10));
+            const ly = Math.max(24, Math.min(rc.plotHeight - 24, buy ? byBarrier + 8 : byBarrier - 24));
+            ctx.fillStyle = this.theme === "dark" ? "rgba(120, 53, 15, 0.94)" : "rgba(180, 83, 9, 0.92)";
+            ctx.beginPath();
+            ctx.roundRect(lx, ly, lw, 18, 4);
+            ctx.fill();
+            ctx.fillStyle = "#fef3c7";
+            ctx.fillText(vmLabel, lx + 6, ly + 9);
+          }
+          ctx.globalAlpha = 1;
+        }
+        // Hình thoi cam vàng tại điểm phá biên nén
+        if (Number.isFinite(bxBreak + byBarrier) && bxBreak >= 0 && bxBreak <= rc.plotWidth) {
+          ctx.globalAlpha = active ? 1 : 0.45;
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.moveTo(bxBreak, byBarrier - 5.5);
+          ctx.lineTo(bxBreak + 5.5, byBarrier);
+          ctx.lineTo(bxBreak, byBarrier + 5.5);
+          ctx.lineTo(bxBreak - 5.5, byBarrier);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+
       // 2d. Mô hình nến đủ điều kiện (đánh dấu nến mô hình + nhãn Đủ ĐK)
       const cp = ef.candle_pattern;
       if (cp) {
@@ -636,7 +738,13 @@ export class TradeOverlay implements IPrimitive {
       const patsTxt = selEf.cluster.patterns.slice(0, 3).join(", ") || "thuận chiều";
       const mvCnt = p.reference_outcome?.stop_moves?.length ?? 0;
       const dec = getInstrument(p.symbol).decimals;
-      const leadLine = selEf.candle_pattern
+      const leadLine = selEf.volman
+        ? {
+            k: "1. Bob Volman:",
+            v: `${selEf.volman.label} · EMA 20 @ ${fmtPrice(selEf.volman.ema20_value, dec)} · nến phá ${selEf.break_candle.range_atr} ATR`,
+            c: "#f59e0b",
+          }
+        : selEf.candle_pattern
         ? {
             k: "1. Mô hình nến:",
             v: `${selEf.candle_pattern.name} · ${selEf.candle_pattern.passed}/${selEf.candle_pattern.total} ĐK${
@@ -671,7 +779,11 @@ export class TradeOverlay implements IPrimitive {
         leadLine,
         { k: "2. Cụm 5 nến:", v: `+${selEf.cluster.with_count} (${patsTxt}) ≥ -${selEf.cluster.against_count}`, c: "#c4b5fd" },
         { k: "3. Vùng S/R & D1:", v: `trống ${aheadTxt} · D1 ${d1Txt}`, c: "#6ee7b7" },
-        { k: "4. SL & Dời SL:", v: `SL ${p.direction === "BUY" ? "dưới" : "trên"} râu ${fmtPrice(p.stop, dec)} · TP 3R · Trail T1+C2+Doji (${mvCnt} lần)`, c: "#93c5fd" },
+        {
+          k: "4. SL & Dời SL:",
+          v: `SL ${selEf.volman ? "Tipping Point" : p.direction === "BUY" ? "dưới râu" : "trên râu"} ${fmtPrice(p.stop, dec)} · TP ${selEf.volman ? selEf.volman.target_rr : 3}R · Trail T1+C2+Doji (${mvCnt} lần)`,
+          c: "#93c5fd",
+        },
       ];
       ctx.font = '600 11px "Be Vietnam Pro", sans-serif';
       ctx.textAlign = "left";

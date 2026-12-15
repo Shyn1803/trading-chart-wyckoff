@@ -1,3 +1,4 @@
+from app.market.providers import _deriv_history_candles
 from app.market.streams import parse_binance, parse_deriv
 
 
@@ -36,3 +37,14 @@ def test_gold_stream_does_not_invent_volume():
         900,
     )
     assert bar.time == 1700000000 and bar.volume is None and event == 1700000100000
+
+
+def test_deriv_history_drops_partial_boundary_candle():
+    aligned = 1_800_000_000
+    rows = [
+        {"epoch": aligned + 76, "open": "100", "high": "102", "low": "99", "close": "101"},
+        {"epoch": aligned + 900, "open": "101", "high": "103", "low": "100", "close": "102"},
+    ]
+    bars = _deriv_history_candles(rows, 900, aligned + 1800)
+    assert len(bars) == 1
+    assert bars[0].time == aligned + 900

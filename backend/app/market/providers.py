@@ -8,6 +8,28 @@ import websockets
 from app.models import Candle, INTERVALS, SYMBOL_META
 
 
+def _deriv_history_candles(rows: list[dict], seconds: int, now: int) -> list[Candle]:
+    """Drop partial history boundary bars whose epoch is not a candle open.
+
+    Deriv can return an off-grid first row when a history request starts in the
+    middle of a candle. Persisting it as a full bar creates a second, short bar
+    next to the regular candle and can distort next-open backtests.
+    """
+    return [
+        Candle(
+            time=stamp,
+            open=float(r["open"]),
+            high=float(r["high"]),
+            low=float(r["low"]),
+            close=float(r["close"]),
+            volume=None,
+            closed=stamp + seconds <= now,
+        )
+        for r in rows
+        if (stamp := int(r["epoch"])) % seconds == 0
+    ]
+
+
 async def binance_bars(
     client: httpx.AsyncClient,
     timeframe: str,
@@ -76,18 +98,7 @@ async def deriv_bars(
         if "error" in data:
             raise RuntimeError("Deriv: " + data["error"].get("code", "request failed"))
         now = int(time.time())
-        return [
-            Candle(
-                time=int(r["epoch"]),
-                open=float(r["open"]),
-                high=float(r["high"]),
-                low=float(r["low"]),
-                close=float(r["close"]),
-                volume=None,
-                closed=int(r["epoch"]) + INTERVALS[timeframe] <= now,
-            )
-            for r in data.get("candles", [])
-        ]
+        return _deriv_history_candles(data.get("candles", []), INTERVALS[timeframe], now)
 
 
 async def yahoo_bars(
