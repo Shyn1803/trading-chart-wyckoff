@@ -388,3 +388,84 @@ def test_engine_report_and_unsupported_inputs():
     res_1d = analyze(daily_bars, "XAUUSD", "1d", "test", True, "gold-breakout")
     assert res_1d["version"] == g.VERSION
     assert "không phát lệnh" not in res_1d["summary"].get("alternative", "")
+
+
+def test_apply_live_bar_transitions_and_floating_r():
+    """Nến live (closed=False) phải cập nhật tức thời SL/TP, mở lệnh chờ ở open, và tính R tạm tính."""
+    live_bar = Candle(time=MONDAY * g.DAY + 10 * STEP, open=2000.0, high=2002.0, low=1998.0, close=2001.5, closed=False)
+
+    # 1. Lệnh SHORT đang mở và râu nến live quét vượt SL -> đóng SL tức thì
+    sig_short = {"index": 5, "sign": -1, "stop": 2001.0, "target": 1995.0, "end": live_bar.time + STEP * 10}
+    open_short = {"outcome": "open", "r": 0.0, "entry_time": live_bar.time - STEP, "exit_time": None, "entry_price": 2000.0, "stop_moves": []}
+    hit_sl = g._apply_live_bar(open_short, sig_short, live_bar, closed_len=10, spread=0.0)
+    assert hit_sl["outcome"] == "sl"
+    assert hit_sl["exit_time"] == live_bar.time
+    assert hit_sl["exit_price"] == 2001.0
+    assert hit_sl["r"] == -1.0
+
+    # 2. Lệnh đã dời SL mà bị chạm trên nến live -> trả về outcome='trail'
+    trailed_short = {**open_short, "stop_moves": [{"time": live_bar.time - STEP, "price": 2000.5}]}
+    hit_trail = g._apply_live_bar(trailed_short, sig_short, live_bar, closed_len=10, spread=0.0)
+    assert hit_trail["outcome"] == "trail"
+    assert hit_trail["exit_price"] == 2000.5
+    assert hit_trail["r"] == -0.5
+
+    # 3. Lệnh BUY đang mở chưa chạm SL/TP -> giữ outcome='open' và cập nhật R tạm tính theo live_bar.close
+    sig_buy = {"index": 5, "sign": 1, "stop": 1997.0, "target": 2006.0, "end": live_bar.time + STEP * 10}
+    open_buy = {"outcome": "open", "r": 0.0, "entry_time": live_bar.time - STEP, "exit_time": None, "entry_price": 2000.0, "stop_moves": []}
+    running = g._apply_live_bar(open_buy, sig_buy, live_bar, closed_len=10, spread=0.0)
+    assert running["outcome"] == "open"
+    assert running["exit_time"] is None
+    assert running["r"] == 0.5  # (2001.5 - 2000.0) / (2000.0 - 1997.0) = +0.5R
+
+    # 4. Lệnh vừa xác nhận ở nến đóng cuối (unfilled) -> vào tại live_bar.open và chốt TP1 nếu live_bar chạm TP1
+    unfilled_buy = {"outcome": "unfilled", "r": 0.0, "entry_time": None, "exit_time": None, "entry_price": None, "stop_moves": []}
+    opened_unfilled = g._apply_live_bar(unfilled_buy, {**sig_buy, "index": 9}, live_bar, closed_len=10, spread=0.0)
+    assert opened_unfilled["outcome"] == "open"
+    assert opened_unfilled["entry_time"] == live_bar.time
+    assert opened_unfilled["entry_price"] == 2000.0
+
+    # 5. Qua analyze(..., strategy='gold-breakout'), nến unclosed cập nhật lệnh mở (floating R & SL) nhưng không tự sinh signal mới
+    bars = random_bars(days=200, seed=11)
+    base_res = analyze(bars, "XAUUSD", "30m", "test", True, "gold-breakout")
+    sample = next(
+        p for p in reversed(base_res["plans"])
+        if p["reference_outcome"]["entry_time"] and p["reference_outcome"]["exit_time"]
+        and p["reference_outcome"]["exit_time"] > p["reference_outcome"]["entry_time"]
+    )
+    entry_t = sample["reference_outcome"]["entry_time"]
+    prefix = [b for b in bars if b.time <= entry_t]
+    prefix_res = analyze(prefix, "XAUUSD", "30m", "test", False, "gold-breakout")
+    tracking = next(p for p in prefix_res["plans"] if p["id"] == sample["id"])
+    assert tracking["status"] == "tracking"
+
+    mid_price = (tracking["entry"] + tracking["stop"]) / 2
+    live_float = Candle(
+        time=entry_t + STEP,
+        open=prefix[-1].close,
+        high=max(prefix[-1].close, mid_price),
+        low=min(prefix[-1].close, mid_price),
+        close=mid_price,
+        closed=False,
+    )
+    float_res = analyze(prefix + [live_float], "XAUUSD", "30m", "test", False, "gold-breakout")
+    still_open = next(p for p in float_res["plans"] if p["id"] == sample["id"])
+    assert still_open["status"] == "tracking"
+    assert still_open["reference_outcome"]["exit_time"] is None
+    assert still_open["reference_outcome"]["r"] < 0
+    assert all(p["time"] < live_float.time for p in float_res["plans"])
+
+    spike_price = tracking["stop"] - 1.0 if tracking["direction"] == "BUY" else tracking["stop"] + 1.0
+    live = Candle(
+        time=entry_t + STEP,
+        open=prefix[-1].close,
+        high=max(prefix[-1].close, spike_price),
+        low=min(prefix[-1].close, spike_price),
+        close=spike_price,
+        closed=False,
+    )
+    live_res = analyze(prefix + [live], "XAUUSD", "30m", "test", False, "gold-breakout")
+    updated = next(p for p in live_res["plans"] if p["id"] == sample["id"])
+    assert updated["status"] in ("invalidated", "trailing_stop")
+    assert updated["reference_outcome"]["exit_time"] == live.time
+    assert all(p["time"] < live.time for p in live_res["plans"])

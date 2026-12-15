@@ -958,6 +958,7 @@ export default function App() {
                 <SignalTable
                   plans={plans}
                   spreadAdjusted={gold}
+                  livePrice={last?.close}
                   exportHost={signalExportHost}
                   selected={selectedPlan?.id ?? null}
                   onSelect={togglePlan}

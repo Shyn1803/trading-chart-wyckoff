@@ -34,15 +34,20 @@ const exitTime = ({ plan, state }: SignalEntry) => {
   return time ? dateWithinSession(time, plan.confirmed_at) : "—";
 };
 
-function rawR({ plan, state }: SignalEntry): number | undefined {
-  if (plan.strategy === "candle-pattern" || state.exitTime === null || state.exitPrice === null) {
+function rawR({ plan, state }: SignalEntry, livePrice?: number): { value: number; live: boolean } | undefined {
+  if (plan.strategy === "candle-pattern" || state.entryTime === null) {
+    return undefined;
+  }
+  const closed = state.exitTime !== null && state.exitPrice !== null;
+  const targetPrice = closed ? state.exitPrice! : livePrice;
+  if (targetPrice === undefined || !Number.isFinite(targetPrice)) {
     return undefined;
   }
   const entryPrice = plan.reference_outcome?.entry_price ?? plan.entry;
   const risk = Math.abs(entryPrice - plan.stop);
   if (!Number.isFinite(risk) || risk <= 0) return undefined;
   const sign = plan.direction === "BUY" ? 1 : -1;
-  return ((state.exitPrice - entryPrice) * sign) / risk;
+  return { value: ((targetPrice - entryPrice) * sign) / risk, live: !closed };
 }
 
 function formatR(value: number) {
@@ -65,6 +70,7 @@ export function SignalTable({
   onSelect,
   history = false,
   spreadAdjusted = false,
+  livePrice,
   exportHost,
   summary,
 }: {
@@ -73,6 +79,7 @@ export function SignalTable({
   onSelect: (p: Plan) => void;
   history?: boolean;
   spreadAdjusted?: boolean;
+  livePrice?: number;
   exportHost?: HTMLElement | null;
   summary?: ReactNode;
 }) {
@@ -91,7 +98,7 @@ export function SignalTable({
     status: { label: "Trạng thái", value: ({ state }) => state.title, choice: "status" },
     entryTime: { label: "Vào tham chiếu", value: entryTime },
     exitTime: { label: "Kết thúc", value: exitTime },
-    resultR: { label: "Lời/Lỗ (R)", value: rawR, numeric: true },
+    resultR: { label: "Lời/Lỗ (R)", value: (entry) => rawR(entry, livePrice)?.value, numeric: true },
   } satisfies Record<string, FilterColumn>;
   type Column = keyof typeof columns;
   const [openColumn, setOpenColumn] = useState<Column | null>(null);
@@ -126,7 +133,10 @@ export function SignalTable({
 
   const showR = plans.some((p) => p.strategy !== "candle-pattern");
   const closedRs = showR
-    ? filtered.map((entry) => rawR(entry)).filter((v): v is number => v !== undefined)
+    ? filtered
+        .map((entry) => rawR(entry, livePrice))
+        .filter((v): v is { value: number; live: boolean } => v !== undefined && !v.live)
+        .map((v) => v.value)
     : [];
   const totalRawR = closedRs.reduce((sum, v) => sum + v, 0);
   const winCount = closedRs.filter((v) => v > 0).length;
@@ -248,7 +258,7 @@ export function SignalTable({
       ],
       ...filtered.map((entry) => {
         const { plan: p, state } = entry;
-        const rVal = rawR(entry);
+        const rVal = rawR(entry, livePrice);
         return [
         p.symbol,
         p.source,
@@ -288,7 +298,7 @@ export function SignalTable({
             ).toISOString()
           : "",
         p.net_rr ?? "",
-        rVal === undefined ? "" : Number(rVal.toFixed(4)),
+        rVal === undefined ? "" : Number(rVal.value.toFixed(4)),
         p.volume_available ?? "",
         p.volume_confirmed ?? "",
       ];
@@ -442,7 +452,9 @@ export function SignalTable({
                 .map((entry) => {
                   const { plan: p, state } = entry;
                   const dec = getInstrument(p.symbol).decimals;
-                  const rVal = rawR(entry);
+                  const rInfo = rawR(entry, livePrice);
+                  const rVal = rInfo?.value;
+                  const rLive = rInfo?.live ?? false;
                   const netR = p.reference_outcome?.r;
                   return (
                     <tr
@@ -520,11 +532,11 @@ export function SignalTable({
                           }`}
                           title={
                             rVal !== undefined && netR !== undefined
-                              ? `R raw: ${formatR(rVal)} · R sau spread: ${formatR(netR)}`
+                              ? `${rLive ? "R tạm tính live" : "R raw"}: ${formatR(rVal)} · R sau spread: ${formatR(netR)}`
                               : undefined
                           }
                         >
-                          {rVal === undefined ? "—" : formatR(rVal)}
+                          {rVal === undefined ? "—" : rLive ? `${formatR(rVal)} (live)` : formatR(rVal)}
                         </td>
                       )}
                       <td className="mono">

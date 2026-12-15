@@ -984,7 +984,66 @@ def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pa
     return reason, evidence
 
 
-def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None) -> list[dict]:
+def _apply_live_bar(outcome: dict, signal: dict, live_bar: Candle, closed_len: int, spread: float) -> dict:
+    """Cập nhật tức thời trạng thái SL/TP và R tạm tính của lệnh đã xác nhận theo nến live đang chạy."""
+    status_name = outcome["outcome"]
+    if status_name not in ("open", "unfilled"):
+        return outcome
+    sign, target = signal["sign"], signal["target"]
+    moves = outcome.get("stop_moves") or []
+    if status_name == "unfilled":
+        if signal["index"] != closed_len - 1:
+            return outcome
+        entry = live_bar.open
+        risk = (entry - signal["stop"]) * sign
+        if risk <= 0 or (target - entry) * sign <= 0 or live_bar.time >= signal["end"]:
+            return outcome
+        cur_stop = signal["stop"]
+        entry_time = live_bar.time
+        gap_check = False
+    else:
+        entry = outcome["entry_price"]
+        risk = (entry - signal["stop"]) * sign
+        if risk <= 0:
+            return outcome
+        cur_stop = moves[-1]["price"] if moves else signal["stop"]
+        entry_time = outcome["entry_time"]
+        gap_check = True
+
+    def finish(kind: str, exit_price: float) -> dict:
+        if kind == "sl" and moves:
+            kind = "trail"
+        return {
+            **outcome,
+            "outcome": kind,
+            "r": round(((exit_price - entry) * sign - spread) / risk, 4),
+            "entry_time": entry_time,
+            "exit_time": live_bar.time,
+            "entry_price": entry,
+            "exit_price": exit_price,
+            "stop_moves": moves,
+        }
+
+    if gap_check and (live_bar.open - cur_stop) * sign <= 0:
+        return finish("sl", live_bar.open)
+    if gap_check and (live_bar.open - target) * sign >= 0:
+        return finish("tp", target)
+    if (live_bar.low if sign == 1 else live_bar.high) * sign <= cur_stop * sign:
+        return finish("sl", cur_stop)
+    if (live_bar.high if sign == 1 else live_bar.low) * sign >= target * sign:
+        return finish("tp", target)
+    return {
+        **outcome,
+        "outcome": "open",
+        "r": round(((live_bar.close - entry) * sign - spread) / risk, 4),
+        "entry_time": entry_time,
+        "exit_time": None,
+        "entry_price": entry,
+        "stop_moves": moves,
+    }
+
+
+def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None, live_bar: Candle | None = None) -> list[dict]:
     if not is_price_action_symbol(symbol) or timeframe not in TIMEFRAMES or len(bars) < 22:
         return []
     step = INTERVALS[timeframe]
@@ -1009,6 +1068,8 @@ def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None) ->
             next_busy = len(bars) + 1 if exit_index is None else exit_index
             if next_busy > busy.get(sleeve.key, 0):
                 busy[sleeve.key] = next_busy
+        if live_bar is not None:
+            outcome = _apply_live_bar(outcome, signal, live_bar, len(bars), spread)
         bar = bars[i]
         confirmed = bar.time + step
         planned = bar.close
@@ -1095,9 +1156,10 @@ def analyze_gold_breakout(bars, symbol, timeframe, source, full_history, *, dail
 
     legacy = analyze(bars, symbol, timeframe, source, True)
     closed = [b for b in bars if b.closed]
+    live_bar = bars[-1] if bars and not bars[-1].closed and (not closed or bars[-1].time > closed[-1].time) else None
     supported = is_price_action_symbol(symbol) and timeframe in TIMEFRAMES
     rows = daily_rows(daily, include_weekends=is_crypto(symbol)) if daily else None
-    plans = build_plans(closed, symbol, timeframe, source, rows, daily) if supported else []
+    plans = build_plans(closed, symbol, timeframe, source, rows, daily, live_bar=live_bar) if supported else []
     from app.analysis import trendlines
 
     trendlines.annotate(plans[-80:] if not full_history else plans, closed, timeframe)
