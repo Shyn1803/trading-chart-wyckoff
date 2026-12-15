@@ -141,7 +141,7 @@ export interface EntryFactors {
     skipped?: "session" | "confirm" | null;
   };
   volman?: {
-    pattern: "BB" | "PS" | "SB";
+    pattern: "BB" | "PS" | "SB" | "PB";
     label: string;
     ema20_value: number;
     target_rr: number;

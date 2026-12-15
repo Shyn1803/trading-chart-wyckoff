@@ -487,7 +487,7 @@ export class TradeOverlay implements IPrimitive {
         }
       }
 
-      // 2e. Bob Volman Crown-3: EMA 20 dùng indicator sẵn có của chart.
+      // 2e. Bob Volman: EMA 20 dùng indicator sẵn có của chart.
       const vm = ef.volman;
       if (vm) {
         const bxBreak = x(ef.break_candle.time);
@@ -519,7 +519,7 @@ export class TradeOverlay implements IPrimitive {
             ctx.stroke();
           }
 
-          // Nối 2 chân thử (HL / LH) cho mẫu Second Break (SB)
+          // Nối 2 chân thử của SB hoặc đường hồi của PB.
           if (vm.leg1 && vm.leg2) {
             const p1x = x(vm.leg1.time), p1y = y(vm.leg1.price);
             const p2x = x(vm.leg2.time), p2y = y(vm.leg2.price);
@@ -558,7 +558,7 @@ export class TradeOverlay implements IPrimitive {
           }
           ctx.globalAlpha = 1;
         }
-        // Hình thoi cam vàng tại điểm phá biên nén
+        // Hình thoi cam vàng tại điểm phá biên.
         if (Number.isFinite(bxBreak + byBarrier) && bxBreak >= 0 && bxBreak <= rc.plotWidth) {
           ctx.globalAlpha = active ? 1 : 0.45;
           ctx.fillStyle = "#f59e0b";

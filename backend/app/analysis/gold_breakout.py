@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from app.models import Candle, INTERVALS, SYMBOL_META, is_crypto, is_price_action_symbol, spread_for
 
 STRATEGY = "gold-breakout"
-VERSION = "gold-breakout/3.3.0"
+VERSION = "gold-breakout/3.4.0"
 ROUND_TRIP_SPREAD = .26
 DAY = 86400
 TRENDS = (10, 20, 50)
@@ -36,6 +36,7 @@ VOLMAN_MIN_ROOM_ATR = 1.8
 VOLMAN_PS_WINDOWS = (3,)
 VOLMAN_BB_WINDOWS = (12,)
 VOLMAN_SB_LEG2_WINDOWS = (2,)
+VOLMAN_PB_TIMEFRAMES = ("15m",)  # XAUUSD; 5m giảm R ở 2025–2026
 VOLMAN_MAX_OPEN_GAP_ATR = 0.5
 VOLMAN_BREAKEVEN_AFTER_CLOSE_R = 1.5
 SWING_PIVOT = 3
@@ -70,6 +71,7 @@ SLEEVES = (CONFLUENCE_SLEEVE, EMA_PB_SLEEVE, SR_RETEST_SLEEVE, CANDLE_QUALIFIED_
 VOLMAN_LABELS = {
     "BB": "Block Squeeze",
     "PS": "Pullback Squeeze",
+    "PB": "Pattern Break Pullback",
     "SB": "Second Break",
 }
 _SLEEVE_PRIORITY = {s.key: idx for idx, s in enumerate(SLEEVES)}
@@ -1016,6 +1018,68 @@ def find_signals(
                             )
                             break
 
+                # Ứng viên PB: phá đường hồi trật tự về EMA 20 sau một xung lực.
+                if v_kind is None and symbol == "XAUUSD" and tf in VOLMAN_PB_TIMEFRAMES:
+                    if sign == 1:
+                        peak_i = max(range(i - 10, i - 3), key=lambda k: bars[k].high)
+                        peak = bars[peak_i].high
+                        impulse = peak - e20_v[peak_i] >= 0.85 * a and sum(
+                            bars[k].close > e20_v[k] for k in range(peak_i - 6, peak_i + 1)
+                        ) >= 5
+                        anchor = i - 1 if bars[i - 1].high <= peak - 0.25 * a else i - 2
+                        slope = (bars[anchor].high - peak) / (anchor - peak_i)
+                        def line_at(k: int) -> float:
+                            return peak + slope * (k - peak_i)
+                        pb_ext = min(bars[k].low for k in range(peak_i + 1, i))
+                        barrier = bars[i - 1].high
+                        passed_pb = (
+                            impulse and slope < -0.04 * a
+                            and all(bars[k].close <= line_at(k) + 0.05 * a for k in range(peak_i + 1, i))
+                            and e50_v[i - 1] - 0.20 * a <= pb_ext <= e20_v[i - 1] + 0.25 * a
+                            and bars[i - 1].high - bars[i - 1].low <= 1.05 * a
+                            and 0.08 * a <= bar.close - line_at(i) <= 1.15 * a
+                            and bar.close > barrier
+                        )
+                        raw_pb_stop = min(pb_ext, bar.low) - 0.18 * a
+                        box_low = pb_ext
+                        box_high = max(bars[k].high for k in range(peak_i + 1, i))
+                    else:
+                        trough_i = min(range(i - 10, i - 3), key=lambda k: bars[k].low)
+                        trough = bars[trough_i].low
+                        impulse = e20_v[trough_i] - trough >= 0.85 * a and sum(
+                            bars[k].close < e20_v[k] for k in range(trough_i - 6, trough_i + 1)
+                        ) >= 5
+                        anchor = i - 1 if bars[i - 1].low >= trough + 0.25 * a else i - 2
+                        slope = (bars[anchor].low - trough) / (anchor - trough_i)
+                        def line_at(k: int) -> float:
+                            return trough + slope * (k - trough_i)
+                        pb_ext = max(bars[k].high for k in range(trough_i + 1, i))
+                        barrier = bars[i - 1].low
+                        passed_pb = (
+                            impulse and slope > 0.04 * a
+                            and all(bars[k].close >= line_at(k) - 0.05 * a for k in range(trough_i + 1, i))
+                            and e20_v[i - 1] - 0.25 * a <= pb_ext <= e50_v[i - 1] + 0.20 * a
+                            and bars[i - 1].high - bars[i - 1].low <= 1.05 * a
+                            and 0.08 * a <= line_at(i) - bar.close <= 1.15 * a
+                            and bar.close < barrier
+                        )
+                        raw_pb_stop = max(pb_ext, bar.high) + 0.18 * a
+                        box_low = min(bars[k].low for k in range(trough_i + 1, i))
+                        box_high = pb_ext
+                        peak_i = trough_i
+                    if passed_pb:
+                        v_kind, raw_stop = "PB", raw_pb_stop
+                        v_geom = dict(
+                            box_start=bars[peak_i + 1].time, box_end=bars[i - 1].time,
+                            box_low=round(box_low, 5), box_high=round(box_high, 5),
+                            barrier_start=bars[i - 1].time, barrier=round(barrier, 5),
+                            touches=1,
+                            leg1=dict(time=bars[peak_i].time,
+                                      price=round(bars[peak_i].high if sign == 1 else bars[peak_i].low, 5)),
+                            leg2=dict(time=bars[anchor].time,
+                                      price=round(bars[anchor].high if sign == 1 else bars[anchor].low, 5)),
+                        )
+
                 if v_kind is None or raw_stop is None or v_geom is None:
                     vm_count("pattern_geometry")
                     continue
@@ -1255,8 +1319,9 @@ def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pa
         v_rr = meta.get("volman_rr", TARGET_RR)
         be_r = meta.get("volman_be_r")
         e20_txt = f"{meta.get('ema20_val', level):.{dec}f}"
+        breakout_text = "phá đường hồi" if meta.get("volman_kind") == "PB" else "phá biên nén"
         reason = (
-            f"Bob Volman {v_label} tựa EMA 20 ({e20_txt}) phá biên nén tại {level:.{dec}f} "
+            f"Bob Volman {v_label} tựa EMA 20 ({e20_txt}) {breakout_text} tại {level:.{dec}f} "
             f"thuận xu hướng D1 ({meta.get('d1_vote', 0):+d}/3)."
         )
         evidence = [
@@ -1484,7 +1549,7 @@ def report(plans: list[dict]) -> dict:
         "execution_model": "swing-trail/3.1.0", "trades": trades, "equity": equity,
         "metrics": metrics(closed),
         "assumptions": [
-            "5 nguồn entry độc lập: Phá trendline, Hồi EMA 1D, Retest S/R, Mô hình nến đủ điều kiện, Bob Volman Crown-3 (BB/PS/SB).",
+            "5 nguồn entry độc lập: Phá trendline, Hồi EMA 1D, Retest S/R, Mô hình nến đủ điều kiện, Bob Volman BB/PS/SB và PB trên XAUUSD 15m.",
             "Nguồn Volman chạy từ 5m, yêu cầu 12 nến cấu trúc và nến vào đúng khung thời gian, gap mở nến kế ≤0,5 ATR, S/R phía trước ≥1,8 ATR.",
             "Volman dùng SL ngoài cụm nén (sàn 0,95 ATR); TP 1,8R Forex/Chỉ số hoặc 3R nhóm còn lại. Các nguồn cũ giữ ngưỡng riêng.",
             "Dời SL thuần cấu trúc T1+C2 (không dùng mốc +R): đảo chiều cấu trúc (chờ swing xác nhận) hoặc cụm tiếp diễn mạnh thuận chiều (cực trị 2 nến)",

@@ -1,14 +1,15 @@
-# Bob Volman Crown-3: kiểm tra tích hợp và dữ liệu
+# Bob Volman: kiểm tra tích hợp và dữ liệu
 
-Ngày kiểm tra: 2026-12-16. Đây là bản chuyển thể có quy tắc định lượng của ba mẫu BB (Block Break), PS (Pullback Squeeze) và SB (Second Break), không phải việc sao chép đầy đủ cách giao dịch tùy ngữ cảnh trong sách. Chỉ tạo tín hiệu trên khung từ 5m; 1m vẫn tắt vì mẫu nghiên cứu ngắn trước đó không cho thấy kết quả đủ tốt.
+Ngày kiểm tra: 2026-12-16. Bản Crown-3 gốc chuyển thể BB (Block Break), PS (Pullback Squeeze) và SB (Second Break); phần cuối tài liệu kiểm tra thêm PB (Pattern Break Pullback) cho XAUUSD 15m. Đây là các quy tắc định lượng, không sao chép đầy đủ quyết định tùy ngữ cảnh trong sách. Chỉ tạo tín hiệu trên khung từ 5m; 1m vẫn tắt vì mẫu nghiên cứu ngắn trước đó không cho thấy kết quả đủ tốt.
 
-[Ảnh kiểm tra giao diện XAUUSD 30m, chọn tín hiệu Pullback Squeeze](../screenshots/volman-crown3.png): đường EMA20, hộp nén, biên phá và bảng bằng chứng hiển thị cùng tín hiệu. Trình duyệt không báo lỗi JavaScript khi chọn lệnh.
+[Ảnh kiểm tra giao diện XAUUSD 30m trước nâng cấp EMA](../screenshots/volman-crown3.png) minh họa hộp nén, biên phá và bảng bằng chứng. Cấu hình indicator EMA trên chart đã được sửa ở phần nâng cấp bên dưới.
 
 ## Quy tắc đang chạy
 
 - D1 cùng hướng; EMA20 dốc ít nhất 0,13 ATR trong 5 nến, nằm đúng bên EMA50 và EMA50 không dốc mạnh ngược chiều.
 - Nến phá đóng dứt khoát: thân ít nhất 0,40 ATR, đóng sát cực trị, râu ngược không quá 30% biên nến; giá không cách EMA20 quá 1,75 ATR.
 - BB dùng hộp 12 nến và 4 nến nén cuối; PS dùng 3 nến nén tại EMA20; SB dùng hai chân hồi với chân thứ hai trong 2 nến cuối.
+- Riêng XAUUSD 15m có thêm PB: phá đường hồi về EMA20 sau xung lực, chỉ xét khi BB/PS/SB không khớp.
 - Cản S/R kế tiếp cách ít nhất 1,8 ATR; SL ngoài cực trị cấu trúc với sàn 0,95 ATR; TP 1,8R cho Forex/Chỉ số và 3R cho các nhóm khác. Giá tham chiếu vào lệnh là open nến kế tiếp; R đã trừ spread cấu hình từng mã.
 - Cả 12 nến hình thành mẫu và nến vào kế tiếp phải thuộc chuỗi nến đúng độ dài khung. Gap từ close nến phá tới open nến vào không quá 0,5 ATR. Điều kiện này chặn nến lịch sử bị cắt cụt hoặc xen vào không đúng khung.
 
@@ -93,3 +94,22 @@ Các biến thể để tăng tần suất đã được thử trên DB gần đ
 Các phép thử có thể chạy lại trong thư mục `backend/` bằng `PYTHONPATH=. .venv/bin/python scripts/study_volman_variants.py --family sb` (cũng hỗ trợ `room`, `ps`, `bb`) và `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py`. Bảng XAUUSD ba năm dùng thêm `--end-year 2026 --symbol XAUUSD --variant baseline` cho lệnh thứ hai; thêm `--timeframe 5m` hoặc `--timeframe 30m` cho các bảng tương ứng.
 
 Bảng nâng cấp entry/SL dùng `PYTHONPATH=. .venv/bin/python scripts/study_volman_entry_trail.py --timeframe 15m`; chạy lại với `5m` hoặc `30m` để đối chiếu khung tương ứng.
+
+### Tăng số lệnh bằng Pattern Break Pullback (PB)
+
+Mẫu PB là cú phá đường hồi trật tự về EMA 20 sau một nhịp xung lực. Tín hiệu yêu cầu đường hồi chưa bị phá trước đó, nến trước nhỏ lại, nến phá đóng vượt đường hồi và cực trị nến trước; SL đặt ngoài cực trị nhịp hồi. PB chỉ được xét khi BB/PS/SB không khớp, rồi dùng cùng bộ lọc D1, EMA, spread, vùng cản và chính sách dời SL 1,5R. Đây là bản mã hóa định lượng của ý tưởng Pattern Break Pullback, không đại diện đầy đủ cho quyết định tùy ngữ cảnh của Bob Volman.
+
+| Khung/năm | BB+PS+SB: lệnh / R | Thêm PB: lệnh / R | PB được chọn |
+|---|---:|---:|---:|
+| 15m 2024 | 36 / −6,53R | 57 / −10,27R | 22 |
+| 15m 2025 | 35 / +18,70R | 61 / +26,29R | 27 |
+| 15m 2026 đến 08/12 | 23 / +6,84R | 46 / +16,36R | 23 |
+| **15m tổng** | **94 / +19,00R** | **164 / +32,38R** | **72** |
+| 5m 2024 | 60 / −17,02R | 89 / −4,21R | 29 |
+| 5m 2025 | 89 / +19,17R | 142 / +7,83R | 56 |
+| 5m 2026 đến 08/12 | 53 / +16,69R | 92 / +12,28R | 39 |
+| **5m tổng** | **202 / +18,84R** | **323 / +15,89R** | **124** |
+
+**Áp dụng:** PB được bật cho **XAUUSD 15m**. Trên khung này nó thêm 72 lệnh, nhưng hai lệnh cũ không còn được chọn do quy tắc tránh trùng, nên tổng tăng 70 lệnh. 2024 âm thêm khoảng 3,73R; 2025 và 2026 tăng. PB trên **5m chưa bật** vì dù thêm nhiều lệnh, nó giảm tổng R cả 2025 lẫn 2026. Các kết quả đều là mô phỏng lịch sử sau spread cấu hình, chưa có slippage hay bid/ask thực; quyết định bật 15m vẫn cần theo dõi với dữ liệu tương lai.
+
+Chạy lại từ `backend/`: `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py --end-year 2026 --symbol XAUUSD --variant baseline --timeframe 15m --pb --live-policy`; bỏ `--pb` để lấy đối chứng, đổi `--timeframe 5m` để kiểm tra quyết định không bật PB trên 5m.
