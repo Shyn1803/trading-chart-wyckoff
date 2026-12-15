@@ -208,7 +208,8 @@ export class TradeOverlay implements IPrimitive {
       (m) =>
         m.time >= this.firstTime &&
         m.time <= this.lastTime &&
-        (m.label !== "W" || m.plan.id === this.selected?.id),
+        (m.label !== "W" || m.plan.id === this.selected?.id) &&
+        (m.label !== "DỜI" || m.plan.id === this.selected?.id),
     );
     if (!markers.length) return;
     ctx.save();
@@ -557,10 +558,11 @@ export class TradeOverlay implements IPrimitive {
       }
     }
 
-    // SL đã dời: đường ngang màu cam từ nến quyết định tới lần dời kế tiếp hoặc lúc đóng vị thế.
+    // SL đã dời: đường ngang màu cam từ nến quyết định tới lần dời kế tiếp (chỉ hiện khi chọn vị thế đó).
     ctx.strokeStyle = "#f59e0b";
     ctx.lineWidth = 2;
     for (const plan of this.plans) {
+      if (plan.id !== this.selected?.id) continue;
       const outcome = plan.reference_outcome;
       const moves = outcome?.stop_moves ?? [];
       moves.forEach((move, k) => {
