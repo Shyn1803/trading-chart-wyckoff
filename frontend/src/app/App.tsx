@@ -2,11 +2,14 @@ import { WorkspaceHeader } from "./WorkspaceHeader";
 import { TerminalDialogs } from "./TerminalDialogs";
 import { SecondaryChart } from "../chart/SecondaryChart";
 import { loadPreferences, type Preferences } from "./preferences";
+import { installAudioUnlock } from "../lib/notifications";
 import { useAlertNotifications } from "../features/useAlertNotifications";
+import { useEntryNotifications } from "../features/useEntryNotifications";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Activity,
   Bell,
+  BellRing,
   BookOpen,
   Camera,
   CandlestickChart,
@@ -83,7 +86,11 @@ export default function App() {
   );
   const [contexts, setContexts] = useState<Context[]>([]),
     [history, setHistory] = useState<Plan[]>([]);
-  const [toast, setToast] = useState(""),
+  const [toast, setToast] = useState<{
+      message: string;
+      tone?: "info" | "buy" | "short";
+      plan?: Plan;
+    } | null>(null),
     [settings, setSettings] = useState(false),
     [sourceOpen, setSourceOpen] = useState(false);
   const [alertCount, setAlertCount] = useState(0),
@@ -105,9 +112,13 @@ export default function App() {
     [replaySnapshot, setReplaySnapshot] = useState<Snapshot | null>(null),
     [replayBusy, setReplayBusy] = useState(false);
   const replay = !!frozen;
-  const showToast = useCallback((s: string) => setToast(s), []);
+  const showToast = useCallback(
+    (s: string) => setToast(s ? { message: s, tone: "info" } : null),
+    [],
+  );
   const onCount = useCallback((n: number) => setAlertCount(n), []);
-  useAlertNotifications(showToast, onCount, replay);
+  useAlertNotifications(showToast, onCount, replay, prefs.soundAlerts);
+  useEffect(() => installAudioUnlock(), []);
   useEffect(() => {
     writeStorage("wyckoff:preferences", prefs);
     document.documentElement.dataset.theme = theme;
@@ -143,7 +154,8 @@ export default function App() {
   }, []);
   useEffect(() => {
     if (!toast) return;
-    const id = setTimeout(() => setToast(""), 5000);
+    const ms = toast.plan ? 9000 : 5000;
+    const id = setTimeout(() => setToast(null), ms);
     return () => clearTimeout(id);
   }, [toast]);
   useEffect(() => {
@@ -331,6 +343,25 @@ export default function App() {
     if (p.id === selectedId) clearSelection();
     else selectPlan(p);
   };
+  const onEntryNotification = useCallback((plan: Plan, message: string) => {
+    setToast({
+      message,
+      tone: plan.direction === "BUY" ? "buy" : "short",
+      plan,
+    });
+  }, []);
+  useEntryNotifications({
+    plans,
+    snapshotKey:
+      snapshot && snapshot.source !== "pending"
+        ? `${symbol}:${timeframe}:${snapshot.source}`
+        : "",
+    latestBarTime: last?.time ?? null,
+    paused: replay,
+    enabled: prefs.entryAlerts,
+    soundEnabled: prefs.soundAlerts,
+    onEntry: onEntryNotification,
+  });
   // Bấm trên chart: mở đúng tab để bảng cuộn tới dòng, không kéo chart đi chỗ khác.
   const revealRow = (p: Plan) => {
     if (snapshot) focusedSelection.current = `${snapshot.source}:${snapshot.symbol}:${snapshot.timeframe}:${p.id}`;
@@ -430,7 +461,7 @@ export default function App() {
     setComputedReplayIndex(null);
     setPinnedPlan(null);
     setTab("signals");
-    setToast("");
+    setToast(null);
     setSourceOpen(false);
     setReplayIndex(Math.max(25, closed.length - 120));
     setSelectedId(null);
@@ -565,12 +596,15 @@ export default function App() {
       <WorkspaceHeader
         symbol={symbol}
         theme={theme}
+        entryAlerts={prefs.entryAlerts}
+        soundAlerts={prefs.soundAlerts}
         snapshot={snapshot}
         last={last}
         change={change}
         liveStatus={liveStatus}
         replay={replay}
         setPref={setPref}
+        showToast={showToast}
         setSourceOpen={setSourceOpen}
         setSettings={setSettings}
       >
@@ -1040,13 +1074,29 @@ export default function App() {
         )}
       </main>
       {toast && (
-        <div className="toast" role="status">
-          <Check size={15} />
-          <span>{toast}</span>
+        <div
+          className={`toast ${toast.tone && toast.tone !== "info" ? `toast-${toast.tone}` : ""}`}
+          role="status"
+          data-testid="app-toast"
+        >
+          {toast.plan ? <BellRing size={15} /> : <Check size={15} />}
+          <span>{toast.message}</span>
+          {toast.plan && (
+            <button
+              type="button"
+              className="toast-action"
+              onClick={() => {
+                if (toast.plan) selectPlan(toast.plan);
+                setToast(null);
+              }}
+            >
+              Xem lệnh
+            </button>
+          )}
           <button
             className="icon-button"
             aria-label="Đóng thông báo"
-            onClick={() => setToast("")}
+            onClick={() => setToast(null)}
           >
             <X size={13} />
           </button>

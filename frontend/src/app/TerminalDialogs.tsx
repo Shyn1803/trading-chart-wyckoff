@@ -1,6 +1,13 @@
 import { useEffect } from "react";
-import { ChevronRight, RefreshCw, X } from "lucide-react";
+import { BellRing, ChevronRight, RefreshCw, X } from "lucide-react";
 import { compact, date, price, sourceLabel } from "../lib/format";
+import {
+  browserNotificationPermission,
+  playEntrySound,
+  requestBrowserNotifications,
+  sendBrowserNotification,
+  unlockAudio,
+} from "../lib/notifications";
 import { getInstrument, isCryptoSymbol, type Snapshot, type SymbolCode } from "../lib/types";
 import type { Preferences, SetPreference } from "./preferences";
 interface Props {
@@ -85,6 +92,14 @@ export function TerminalDialogs({
                 values.get("theme") === "light" ? "light" : "dark",
               );
               setPref("priceCountdown", values.has("priceCountdown"));
+              setPref("entryAlerts", values.has("entryAlerts"));
+              setPref("soundAlerts", values.has("soundAlerts"));
+              if (values.has("entryAlerts")) {
+                void requestBrowserNotifications();
+              }
+              if (values.has("soundAlerts")) {
+                void unlockAudio();
+              }
               // Gold đã chốt thuật toán nên không còn phần mô phỏng trong cài đặt.
               if (isCryptoSymbol(symbol)) {
                 setPref("capital", Number(values.get("capital")));
@@ -131,6 +146,53 @@ export function TerminalDialogs({
                 }}
               >
                 Cài đặt Canvas và thang giá <ChevronRight size={15} />
+              </button>
+            </fieldset>
+            <fieldset className="settings-group">
+              <legend>Thông báo &amp; Âm thanh</legend>
+              <label className="setting-row">
+                Thông báo khi vào entry mới
+                <input
+                  type="checkbox"
+                  name="entryAlerts"
+                  defaultChecked={prefs.entryAlerts}
+                />
+              </label>
+              <label className="setting-row">
+                Phát chuông khi vào entry / chạm cảnh báo
+                <input
+                  type="checkbox"
+                  name="soundAlerts"
+                  defaultChecked={prefs.soundAlerts}
+                />
+              </label>
+              <button
+                type="button"
+                className="setting-row advanced-chart"
+                onClick={() => {
+                  void unlockAudio().then(() => playEntrySound("buy"));
+                  void requestBrowserNotifications().then((perm) => {
+                    if (perm === "granted") {
+                      sendBrowserNotification(
+                        "Thử thông báo vào entry · Wyckoff Desk",
+                        "Hệ thống sẽ báo chuông & thông báo desktop ngay khi nến mở entry mới.",
+                        "wyckoff-test-notice",
+                      );
+                    }
+                    const statusTxt =
+                      perm === "granted"
+                        ? "đã cấp quyền thông báo desktop"
+                        : perm === "denied"
+                          ? "trình duyệt đang chặn notification (vẫn báo trên app + kêu chuông)"
+                          : `trạng thái quyền: ${browserNotificationPermission()}`;
+                    showToast(`Đã phát âm thanh thử · ${statusTxt}`);
+                  });
+                }}
+              >
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                  <BellRing size={14} /> Nghe thử chuông &amp; cấp quyền thông báo
+                </span>
+                <ChevronRight size={15} />
               </button>
             </fieldset>
             {isCryptoSymbol(symbol) && (

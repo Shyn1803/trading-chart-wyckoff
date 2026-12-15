@@ -5,6 +5,8 @@ import {
   Moon,
   Settings2,
   Sun,
+  Volume2,
+  VolumeX,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -12,16 +14,24 @@ import type { Candle, Snapshot, SymbolCode } from "../lib/types";
 import type { ReactNode } from "react";
 import type { Preferences, SetPreference } from "./preferences";
 import { price, sourceLabel } from "../lib/format";
+import {
+  playEntrySound,
+  requestBrowserNotifications,
+  unlockAudio,
+} from "../lib/notifications";
 import { SymbolPicker } from "./SymbolPicker";
 interface Props {
   symbol: SymbolCode;
   theme: Preferences["theme"];
+  entryAlerts: boolean;
+  soundAlerts: boolean;
   snapshot: Snapshot | null;
   last: Candle | undefined;
   change: number;
   liveStatus: boolean;
   replay: boolean;
   setPref: SetPreference;
+  showToast: (s: string) => void;
   setSourceOpen: (b: boolean) => void;
   setSettings: (b: boolean) => void;
   children: ReactNode;
@@ -29,12 +39,15 @@ interface Props {
 export function WorkspaceHeader({
   symbol,
   theme,
+  entryAlerts,
+  soundAlerts,
   snapshot,
   last,
   change,
   liveStatus,
   replay,
   setPref,
+  showToast,
   setSourceOpen,
   setSettings,
   children,
@@ -102,6 +115,45 @@ export function WorkspaceHeader({
                     : "Kết nối"}
           </span>
           <ChevronRight className="quote-source" size={12} />
+        </button>
+        <button
+          className={`icon-button ${entryAlerts && soundAlerts ? "sound-active" : ""}`}
+          aria-label={
+            entryAlerts && soundAlerts
+              ? "Tắt âm thanh báo vào lệnh"
+              : "Bật âm thanh và thông báo vào lệnh"
+          }
+          aria-pressed={entryAlerts && soundAlerts}
+          title={
+            entryAlerts && soundAlerts
+              ? "Đang bật báo entry có tiếng (bấm để tắt tiếng)"
+              : "Bấm để bật báo entry có tiếng + thử chuông"
+          }
+          data-testid="toggle-entry-sound"
+          onClick={() => {
+            const active = entryAlerts && soundAlerts;
+            if (active) {
+              setPref("soundAlerts", false);
+              showToast("Đã tắt âm thanh báo vào lệnh (vẫn hiện thông báo trên màn hình)");
+              return;
+            }
+            setPref("entryAlerts", true);
+            setPref("soundAlerts", true);
+            void unlockAudio().then(() => playEntrySound("buy"));
+            void requestBrowserNotifications().then((perm) => {
+              showToast(
+                perm === "granted"
+                  ? "Đã bật chuông & thông báo desktop khi vào entry"
+                  : "Đã bật chuông & thông báo khi vào entry",
+              );
+            });
+          }}
+        >
+          {entryAlerts && soundAlerts ? (
+            <Volume2 size={16} />
+          ) : (
+            <VolumeX size={16} />
+          )}
         </button>
         <button
           className="icon-button theme-toggle"

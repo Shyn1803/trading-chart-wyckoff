@@ -1655,6 +1655,32 @@ tbody tr.selected-row td:first-child {
 }
 .toast > svg {
   color: var(--mint);
+  flex-shrink: 0;
+}
+.toast.toast-buy {
+  border-color: var(--mint);
+}
+.toast.toast-short {
+  border-color: var(--rose, #ef4444);
+}
+.toast.toast-short > svg {
+  color: var(--rose, #ef4444);
+}
+.toast-action {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.toast-action:hover {
+  border-color: var(--accent, var(--mint));
+}
+.header-actions .icon-button.sound-active {
+  color: var(--mint);
 }
 .modal-backdrop {
   position: fixed;
