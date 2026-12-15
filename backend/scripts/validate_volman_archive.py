@@ -1,4 +1,4 @@
-"""Check Bob Volman variants on archived 2024–2025 15m bars.
+"""Check Bob Volman variants on archived 2024–2026 15m bars.
 
 Reads the archived CSVs in .team/data, which are outside the recent candle DB
 used to select Crown-3. Uses overlapping windows for bounded context building;
@@ -8,6 +8,7 @@ cross-check, not a broker execution backtest.
 
 from __future__ import annotations
 
+import argparse
 import bisect
 import csv
 import json
@@ -20,19 +21,18 @@ from app.models import INTERVALS, Candle, spread_for
 
 ROOT = Path(__file__).resolve().parents[2]
 START = 1704067200  # 2024-01-01 UTC
-END = 1767225600  # 2026-01-01 UTC
 STRIDE = 2400
 WARMUP = 700
 TAIL = 700
 
 
-def load_csv(path: Path) -> list[Candle]:
+def load_csv(path: Path, end: int) -> list[Candle]:
     with path.open() as f:
         return [Candle.model_construct(
             time=int(r["time"]), open=float(r["open"]),
             high=float(r["high"]), low=float(r["low"]),
             close=float(r["close"]), volume=None, closed=True,
-        ) for r in csv.DictReader(f) if int(r["time"]) >= START - 100 * g.DAY and int(r["time"]) < END + 30 * g.DAY]
+        ) for r in csv.DictReader(f) if int(r["time"]) >= START - 100 * g.DAY and int(r["time"]) < end + 30 * g.DAY]
 
 
 def daily_bars_from(bars: list[Candle]) -> list[Candle]:
@@ -45,20 +45,22 @@ def daily_bars_from(bars: list[Candle]) -> list[Candle]:
     ) for day, xs in sorted(groups.items())]
 
 
-def main() -> None:
-    variants = {"baseline": (2,), "sb_2_3": (2, 3), "sb_2_3_4": (2, 3, 4)}
+def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"), variant: str = "all") -> None:
+    all_variants = {"baseline": (2,), "sb_2_3": (2, 3), "sb_2_3_4": (2, 3, 4)}
+    variants = all_variants if variant == "all" else {variant: all_variants[variant]}
+    end = int(datetime(end_year + 1, 1, 1, tzinfo=UTC).timestamp())
     g.VOLMAN_MIN_ROOM_ATR = 1.8
     g.VOLMAN_BB_WINDOWS = (12,)
     g.VOLMAN_PS_WINDOWS = (3,)
     report = {name: defaultdict(list) for name in variants}
-    for symbol in ("XAUUSD", "EURUSD"):
+    for symbol in symbols:
         path = ROOT / ".team" / "data" / f"{symbol.lower()}_15m.csv"
-        bars = load_csv(path)
+        bars = load_csv(path, end)
         times = [b.time for b in bars]
         daily_bars = daily_bars_from(bars)
         daily = g.daily_rows(daily_bars)
         begin = bisect.bisect_left(times, START)
-        finish = bisect.bisect_left(times, END)
+        finish = bisect.bisect_left(times, end)
         for central_start in range(begin, finish, STRIDE):
             central_end = min(central_start + STRIDE, finish)
             left = max(0, central_start - WARMUP)
@@ -109,7 +111,7 @@ def main() -> None:
                     str(year): {
                         "count": sum(t["year"] == year for t in trades),
                         "net_r": round(sum(t["r"] for t in trades if t["year"] == year), 4),
-                    } for year in (2024, 2025)
+                    } for year in range(2024, end_year + 1)
                 },
                 "trades": trades,
             }
@@ -117,4 +119,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--end-year", type=int, choices=(2025, 2026), default=2025)
+    parser.add_argument("--symbol", choices=("XAUUSD", "EURUSD", "both"), default="both")
+    parser.add_argument("--variant", choices=("all", "baseline", "sb_2_3", "sb_2_3_4"), default="all")
+    args = parser.parse_args()
+    symbols = ("XAUUSD", "EURUSD") if args.symbol == "both" else (args.symbol,)
+    main(end_year=args.end_year, symbols=symbols, variant=args.variant)

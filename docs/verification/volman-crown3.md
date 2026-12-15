@@ -30,8 +30,21 @@ Trong DB cục bộ, một số hàng XAUUSD 15m/30m không phải nến đầy 
 
 DB gần đây gồm 82 chuỗi hợp lệ, 60.991 nến còn lại sau khi bỏ hàng Deriv lệch lưới thời gian, có 5m–1d và đủ dữ liệu D1; nhiều chuỗi cùng thời gian/tài sản nên không độc lập. Hàng "trước lọc" được đo trên 63.362 nến gốc. CSV lưu trong `.team/data` được đánh giá theo các cửa sổ có phần khởi động và phần đuôi, mỗi tín hiệu chỉ đếm một lần ở phần giữa. Nguồn CSV có thể khác feed live. Chỉ tính các lệnh mô phỏng đã đóng; chưa có bid/ask thực, trượt giá hay kiểm chứng giao dịch tài khoản.
 
+### XAUUSD 15m trên cùng nguồn CSV, 2024–2026
+
+File `.team/data/xauusd_15m.csv` kết thúc lúc **2026-12-08 23:45 UTC**, nên 2026 chưa đủ cả năm. Đây là lệnh mô phỏng **đã đóng**, R sau spread cấu hình $0,26/oz, chưa tính trượt giá. TP dự kiến của ba setup Vàng là **3R**; dời SL theo cấu trúc khiến R thực nhận khác 3R.
+
+| Năm | Chỉ BB: lệnh | BB thắng/thua | BB tổng R | Cả BB+PS+SB: lệnh | Thắng/thua | Tổng R |
+|---|---:|---:|---:|---:|---:|---:|
+| 2024 | 2 | 0 / 2 | −1,33R | 36 | 8 / 28 | −6,88R |
+| 2025 | 3 | 3 / 0 | +4,25R | 35 | 16 / 19 | +18,27R |
+| 2026 đến 08/12 | 4 | 2 / 2 | +5,53R | 23 | 10 / 13 | +6,72R |
+| **Tổng** | **9** | **5 / 4** | **+8,45R** | **94** | **34 / 60** | **+18,11R** |
+
+Trên 9 lệnh BB, lệnh thắng đạt trung bình **+2,05R**, lệnh thua **−0,45R**. Trên cả 94 lệnh Crown-3, các mức tương ứng là **+1,90R** và **−0,77R**. Cỡ mẫu BB quá nhỏ để dùng tỷ lệ thắng 5/9 làm ước lượng đáng tin cậy.
+
 Các biến thể để tăng tần suất đã được thử trên DB gần đây: hạ khoảng trống S/R xuống 1,2–1,5 ATR; nén PS 2–5 nến; hộp BB 8–14 nến; chân SB thứ hai 3–4 nến. Chúng thêm ít lệnh và các lệnh mới ở phần dữ liệu muộn chủ yếu lỗ, nên **không bật trong tín hiệu live**. Trên CSV cũ, kéo dài chân SB tăng nhẹ R của XAUUSD 2025 nhưng làm EURUSD kém hơn và không sửa được XAUUSD 2024 âm.
 
 **Kết luận sử dụng:** Crown-3 đang ở trạng thái thử nghiệm. Kết quả +R gần đây không chứng minh có lợi thế ổn định; không nên tăng số lệnh bằng cách nới ngưỡng trên cùng dữ liệu đã dùng để chọn ngưỡng. Cần thêm dữ liệu tương lai đúng nguồn, kiểm tra theo từng mã/khung và chi phí khớp lệnh trước khi thay đổi điều kiện vào lệnh.
 
-Các phép thử có thể chạy lại trong thư mục `backend/` bằng `PYTHONPATH=. .venv/bin/python scripts/study_volman_variants.py --family sb` (cũng hỗ trợ `room`, `ps`, `bb`) và `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py`.
+Các phép thử có thể chạy lại trong thư mục `backend/` bằng `PYTHONPATH=. .venv/bin/python scripts/study_volman_variants.py --family sb` (cũng hỗ trợ `room`, `ps`, `bb`) và `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py`. Bảng XAUUSD ba năm dùng thêm `--end-year 2026 --symbol XAUUSD --variant baseline` cho lệnh thứ hai.
