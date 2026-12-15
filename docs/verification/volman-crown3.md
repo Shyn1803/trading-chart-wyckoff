@@ -43,8 +43,17 @@ File `.team/data/xauusd_15m.csv` kết thúc lúc **2026-12-08 23:45 UTC**, nên
 
 Trên 9 lệnh BB, lệnh thắng đạt trung bình **+2,05R**, lệnh thua **−0,45R**. Trên cả 94 lệnh Crown-3, các mức tương ứng là **+1,90R** và **−0,77R**. Cỡ mẫu BB quá nhỏ để dùng tỷ lệ thắng 5/9 làm ước lượng đáng tin cậy.
 
+Để đối chiếu với ví dụ 30m trong DB, 30m được tổng hợp từ **chính CSV 15m trên**, chỉ giữ các nhóm đủ hai nến 15m liên tiếp. Không cộng kết quả 15m và 30m thành một danh mục vì các tín hiệu có thể cùng phản ánh một biến động giá.
+
+| Năm | BB 30m: lệnh | Thắng/thua | Tổng R | Cả BB+PS+SB 30m: lệnh | Thắng/thua | Tổng R |
+|---|---:|---:|---:|---:|---:|---:|
+| 2024 | 2 | 1 / 1 | −0,57R | 4 | 1 / 3 | −2,68R |
+| 2025 | 2 | 2 / 0 | +1,60R | 12 | 7 / 5 | +4,37R |
+| 2026 đến 08/12 | 1 | 0 / 1 | −1,01R | 3 | 1 / 2 | +1,06R |
+| **Tổng** | **5** | **3 / 2** | **+0,01R** | **19** | **9 / 10** | **+2,75R** |
+
 Các biến thể để tăng tần suất đã được thử trên DB gần đây: hạ khoảng trống S/R xuống 1,2–1,5 ATR; nén PS 2–5 nến; hộp BB 8–14 nến; chân SB thứ hai 3–4 nến. Chúng thêm ít lệnh và các lệnh mới ở phần dữ liệu muộn chủ yếu lỗ, nên **không bật trong tín hiệu live**. Trên CSV cũ, kéo dài chân SB tăng nhẹ R của XAUUSD 2025 nhưng làm EURUSD kém hơn và không sửa được XAUUSD 2024 âm.
 
 **Kết luận sử dụng:** Crown-3 đang ở trạng thái thử nghiệm. Kết quả +R gần đây không chứng minh có lợi thế ổn định; không nên tăng số lệnh bằng cách nới ngưỡng trên cùng dữ liệu đã dùng để chọn ngưỡng. Cần thêm dữ liệu tương lai đúng nguồn, kiểm tra theo từng mã/khung và chi phí khớp lệnh trước khi thay đổi điều kiện vào lệnh.
 
-Các phép thử có thể chạy lại trong thư mục `backend/` bằng `PYTHONPATH=. .venv/bin/python scripts/study_volman_variants.py --family sb` (cũng hỗ trợ `room`, `ps`, `bb`) và `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py`. Bảng XAUUSD ba năm dùng thêm `--end-year 2026 --symbol XAUUSD --variant baseline` cho lệnh thứ hai.
+Các phép thử có thể chạy lại trong thư mục `backend/` bằng `PYTHONPATH=. .venv/bin/python scripts/study_volman_variants.py --family sb` (cũng hỗ trợ `room`, `ps`, `bb`) và `PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py`. Bảng XAUUSD ba năm dùng thêm `--end-year 2026 --symbol XAUUSD --variant baseline` cho lệnh thứ hai; thêm `--timeframe 30m` cho bảng 30m.

@@ -1,9 +1,10 @@
-"""Check Bob Volman variants on archived 2024–2026 15m bars.
+"""Check Bob Volman variants on archived 2024–2026 bars.
 
-Reads the archived CSVs in .team/data, which are outside the recent candle DB
+Reads the archived 15m CSVs in .team/data, which are outside the recent candle DB
 used to select Crown-3. Uses overlapping windows for bounded context building;
 each signal is counted only once in its center window. This is a historical
-cross-check, not a broker execution backtest.
+cross-check, not a broker execution backtest. The optional 30m/1h views use
+complete groups of 15m candles from that same source.
 """
 
 from __future__ import annotations
@@ -45,7 +46,22 @@ def daily_bars_from(bars: list[Candle]) -> list[Candle]:
     ) for day, xs in sorted(groups.items())]
 
 
-def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"), variant: str = "all") -> None:
+def aggregate_bars(bars: list[Candle], timeframe: str) -> list[Candle]:
+    if timeframe == "15m":
+        return bars
+    step = INTERVALS[timeframe]
+    parts = step // INTERVALS["15m"]
+    groups: dict[int, list[Candle]] = defaultdict(list)
+    for bar in bars:
+        groups[bar.time // step * step].append(bar)
+    return [Candle.model_construct(
+        time=start, open=xs[0].open, high=max(b.high for b in xs),
+        low=min(b.low for b in xs), close=xs[-1].close, volume=None, closed=True,
+    ) for start, xs in sorted(groups.items())
+        if len(xs) == parts and all(b.time == start + j * INTERVALS["15m"] for j, b in enumerate(xs))]
+
+
+def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"), variant: str = "all", timeframe: str = "15m") -> None:
     all_variants = {"baseline": (2,), "sb_2_3": (2, 3), "sb_2_3_4": (2, 3, 4)}
     variants = all_variants if variant == "all" else {variant: all_variants[variant]}
     end = int(datetime(end_year + 1, 1, 1, tzinfo=UTC).timestamp())
@@ -55,7 +71,7 @@ def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"
     report = {name: defaultdict(list) for name in variants}
     for symbol in symbols:
         path = ROOT / ".team" / "data" / f"{symbol.lower()}_15m.csv"
-        bars = load_csv(path, end)
+        bars = aggregate_bars(load_csv(path, end), timeframe)
         times = [b.time for b in bars]
         daily_bars = daily_bars_from(bars)
         daily = g.daily_rows(daily_bars)
@@ -66,11 +82,11 @@ def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"
             left = max(0, central_start - WARMUP)
             right = min(len(bars), central_end + TAIL)
             window = bars[left:right]
-            ctx = g.build_stop_context(window, "15m", daily_bars=daily_bars)
+            ctx = g.build_stop_context(window, timeframe, daily_bars=daily_bars)
             for name, leg_windows in variants.items():
                 g.VOLMAN_SB_LEG2_WINDOWS = leg_windows
                 signals = g.find_signals(
-                    window, INTERVALS["15m"], daily, timeframe="15m",
+                    window, INTERVALS[timeframe], daily, timeframe=timeframe,
                     daily_bars=daily_bars, ctx=ctx, symbol=symbol,
                 )
                 last_bar = {1: -3, -1: -3}
@@ -85,7 +101,7 @@ def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"
                     if i < busy and i - last_bar[sign] < g.SAME_SETUP_COOLDOWN_BARS:
                         continue
                     out, exit_index = g.simulate(
-                        window, INTERVALS["15m"], s, stop_ctx=ctx,
+                        window, INTERVALS[timeframe], s, stop_ctx=ctx,
                         spread=spread_for(symbol),
                     )
                     if out["outcome"] not in g.CLOSED:
@@ -123,6 +139,7 @@ if __name__ == "__main__":
     parser.add_argument("--end-year", type=int, choices=(2025, 2026), default=2025)
     parser.add_argument("--symbol", choices=("XAUUSD", "EURUSD", "both"), default="both")
     parser.add_argument("--variant", choices=("all", "baseline", "sb_2_3", "sb_2_3_4"), default="all")
+    parser.add_argument("--timeframe", choices=("15m", "30m", "1h"), default="15m")
     args = parser.parse_args()
     symbols = ("XAUUSD", "EURUSD") if args.symbol == "both" else (args.symbol,)
-    main(end_year=args.end_year, symbols=symbols, variant=args.variant)
+    main(end_year=args.end_year, symbols=symbols, variant=args.variant, timeframe=args.timeframe)
