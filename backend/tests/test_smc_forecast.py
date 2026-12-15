@@ -112,3 +112,40 @@ def test_gold_breakout_includes_forecasts_without_changing_plans():
     out = analyze_gold_breakout(bars, "XAUUSD", "15m", "deriv", False)
     assert "forecasts" in out
     assert isinstance(out["forecasts"], list)
+
+
+def test_daily_trend_blocks_counter_trend_and_clamps_live_targets():
+    t0 = 1_765_000_000
+    # Chuỗi nến 15m tạo kênh tăng trong ngày cuối
+    day0 = (t0 // 86400 + 25) * 86400
+    wave = [
+        0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 10.5, 9.0, 7.5, 6.0, 5.0,
+        6.5, 8.5, 11.0, 13.5, 16.0, 18.0, 16.0, 14.0, 12.0, 10.5, 12.0, 14.5,
+        17.0, 19.5, 22.0, 24.0, 21.5, 19.0, 17.5, 16.5, 18.0, 20.5, 23.0, 25.0, 23.5, 22.5,
+    ]
+    bars = []
+    for k, dv in enumerate(wave):
+        o = 3660.0 + dv
+        prev_dv = wave[k - 1] if k > 0 else dv
+        bull = dv >= prev_dv
+        c = o + (1.4 if bull else -1.1)
+        bars.append(_bar(day0 + k * 900, o, max(o, c) + 0.8, min(o, c) - 0.8, c))
+
+    # D1 giảm rõ (EMA5 <= EMA10 và đóng giảm) -> chặn dự báo BUY ngược ngày
+    bearish_daily = [
+        _bar(day0 - (15 - j) * 86400, 3800 - j * 10, 3805 - j * 10, 3785 - j * 10, 3790 - j * 10)
+        for j in range(15)
+    ]
+    assert build_smc_forecasts(bars, "XAUUSD", "15m", daily=bearish_daily) == []
+
+    # D1 tăng rõ -> cho phép dự báo BUY và giới hạn TP1/SL hợp lý
+    bullish_daily = [
+        _bar(day0 - (15 - j) * 86400, 3550 + j * 10, 3565 + j * 10, 3545 + j * 10, 3560 + j * 10)
+        for j in range(15)
+    ]
+    res = build_smc_forecasts(bars, "XAUUSD", "15m", daily=bullish_daily)
+    assert len(res) == 1
+    f = res[0]
+    assert f["direction"] == "BUY"
+    assert 1.55 <= f["rr_tp1"] <= 2.0
+    assert 2.5 <= f["rr_tp2"] <= 3.25

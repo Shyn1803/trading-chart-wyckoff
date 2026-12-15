@@ -2,8 +2,8 @@
 
 Tách hoàn toàn độc lập khỏi các bộ quy tắc vào lệnh hiện có (gold-breakout),
 chỉ dùng tiền sử nến đã đóng (causal) để vẽ lớp dự báo trực quan trên biểu đồ.
-Ưu tiên tôn trọng mô hình kênh/trendline đang còn hiệu lực (không vẽ đâm thủng
-kênh khi kênh chưa gãy), đồng thời yêu cầu hội tụ nhiều điều kiện mới xuất hiện.
+Ưu tiên đồng thuận xu hướng D1 + EMA 21, chỉ dựng vùng vào sát giá (<= 1,1 ATR)
+với sàn SL chống quét râu nhiễu và TP1/TP2 khả thi theo kiểm chứng walk-forward.
 """
 
 from __future__ import annotations
@@ -47,17 +47,42 @@ def _causal_swings(bars: list[Candle], k: int = 2) -> tuple[list[int], list[int]
     return highs, lows
 
 
-def _daily_bias(bars: list[Candle], symbol: str, daily: list[Candle] | None) -> int:
+def _daily_bias(bars: list[Candle], symbol: str, daily: list[Candle] | None) -> tuple[int, bool]:
+    """Trả về (xu hướng D1 ∈ {-1, 0, +1}, có đủ lịch sử ngày >= 5 hay không)."""
     rows = daily_rows(daily or bars, include_weekends=is_crypto(symbol))
-    if len(rows) < 4:
-        return 0
-    closes = [r[1] for r in rows[-10:]]
-    ema5 = sum(closes[-5:]) / min(5, len(closes))
-    if closes[-1] > ema5 and closes[-1] > closes[-2]:
-        return 1
-    if closes[-1] < ema5 and closes[-1] < closes[-2]:
-        return -1
-    return 0
+    if not rows or not bars:
+        return 0, False
+    cur_day = bars[-1].time // 86400
+    past = [r for r in rows if r[0] < cur_day]
+    if len(past) < 5:
+        return 0, False
+    closes = [r[1] for r in past[-20:]]
+    ema5 = sum(closes[-5:]) / 5
+    ema10 = sum(closes[-10:]) / min(10, len(closes))
+    if closes[-1] > ema5 and ema5 >= ema10 and closes[-1] > closes[-2]:
+        return 1, True
+    if closes[-1] < ema5 and ema5 <= ema10 and closes[-1] < closes[-2]:
+        return -1, True
+    return 0, True
+
+
+def _trend_aligned(
+    direction: str,
+    live_price: float,
+    emas: list[float],
+    d1_bias: int,
+    has_d1: bool,
+    atr: float,
+) -> bool:
+    """Khi có đủ lịch sử ngày: bắt buộc đồng thuận cả D1 (EMA5/10) và EMA 21 khung đang xem."""
+    if not has_d1:
+        return True
+    sign = 1 if direction == "BUY" else -1
+    if d1_bias != sign:
+        return False
+    ema_now = emas[-1]
+    ema_prev = emas[max(0, len(emas) - 4)]
+    return (live_price - ema_now) * sign >= -0.25 * atr and (ema_now - ema_prev) * sign > 0
 
 
 def _recent_candle_signals(bars: list[Candle], atrs: list[float], direction: str) -> tuple[int, list[str]]:
@@ -112,6 +137,37 @@ def _find_fvg(
     return out
 
 
+def _clamp_targets(
+    direction: str,
+    entry: float,
+    risk: float,
+    struct_tp1: float,
+    struct_tp2: float,
+    dec: int,
+    *,
+    has_d1: bool,
+) -> tuple[float, float, float, float]:
+    """Giữ TP1/TP2 thực tế (1.6R–1.95R và 2.6R–3.1R) khi chạy live đủ lịch sử ngày."""
+    sign = 1 if direction == "BUY" else -1
+    if has_d1:
+        lo_tp1 = entry + sign * 1.60 * risk
+        hi_tp1 = entry + sign * 1.95 * risk
+        lo_tp2 = entry + sign * 2.60 * risk
+        hi_tp2 = entry + sign * 3.15 * risk
+        if sign == 1:
+            tp1 = round(min(max(struct_tp1, lo_tp1), hi_tp1), dec)
+            tp2 = round(min(max(struct_tp2, tp1 + 0.85 * risk, lo_tp2), hi_tp2), dec)
+        else:
+            tp1 = round(max(min(struct_tp1, lo_tp1), hi_tp1), dec)
+            tp2 = round(max(min(struct_tp2, tp1 - 0.85 * risk, lo_tp2), hi_tp2), dec)
+    else:
+        tp1 = round(struct_tp1, dec)
+        tp2 = round(struct_tp2, dec)
+    rr1 = round(((tp1 - entry) * sign) / risk, 2)
+    rr2 = round(((tp2 - entry) * sign) / risk, 2)
+    return tp1, tp2, rr1, rr2
+
+
 def _channel_forecast(
     bars: list[Candle],
     atrs: list[float],
@@ -120,6 +176,7 @@ def _channel_forecast(
     active_lines: list[dict],
     sr_zones: list[dict],
     d1_bias: int,
+    has_d1: bool,
     symbol: str,
     timeframe: str,
     dec: int,
@@ -139,10 +196,17 @@ def _channel_forecast(
         direction = "SHORT"
     else:
         direction = "BUY" if live_price >= emas[-1] else "SHORT"
+
     n = len(bars)
     last_time = bars[-1].time
     step = INTERVALS[timeframe]
     last_atr = max(atrs[-1], live_price * 1e-5)
+    min_risk = max((1.30 if timeframe == "1m" else 1.15) * last_atr, spread * 3.0) if has_d1 else 0.0
+    max_dist = 1.10 * last_atr if has_d1 else 4.0 * last_atr
+
+    if not _trend_aligned(direction, live_price, emas, d1_bias, has_d1, last_atr):
+        return None
+
     ema_now = emas[-1]
     ema_rising = len(emas) >= 4 and emas[-1] > emas[-4]
     ema_falling = len(emas) >= 4 and emas[-1] < emas[-4]
@@ -160,17 +224,14 @@ def _channel_forecast(
         return None
 
     net_pat, pat_names = _recent_candle_signals(bars, atrs, direction)
-    # Kiểm tra hội tụ đa điều kiện cho mô hình Kênh
     confluence: list[str] = [name]
     score = 45
 
     if direction == "BUY":
-        # Nếu giá đã rớt thủng hẳn mép dưới kênh thì không dùng kênh tăng nữa
         if live_price < lo_now - 0.35 * last_atr:
             return None
         pos = (live_price - lo_now) / width
-        # Nếu giá đã chạm trần kênh (>= 88%) mà chưa phá, không dự báo mua đuổi ngay dưới trần
-        if pos > 0.88:
+        if pos > 0.86:
             return None
 
         has_support_tl = any(tl["side"] == "support" and tl["active"] for tl in active_lines)
@@ -182,7 +243,7 @@ def _channel_forecast(
             score += 14
         if d1_bias == 1:
             confluence.append("D1 Tăng")
-            score += 10
+            score += 12
         elif d1_bias == -1:
             score -= 8
         if net_pat > 0 or bars[-1].close > bars[-1].open:
@@ -190,48 +251,46 @@ def _channel_forecast(
             score += 12
 
         fvgs = _find_fvg(bars, max(1, n - 25), n - 2, "BUY")
-        # Chọn FVG nằm gọn TRONG kênh (trên cạnh dưới kênh)
         valid_fvgs = [f for f in fvgs if f["high"] >= lo_now - 0.1 * last_atr and f["low"] <= live_price]
         best_fvg = max(valid_fvgs, key=lambda f: f["idx"]) if valid_fvgs else None
         if best_fvg:
             confluence.append("FVG hợp lưu")
-            score += 15
+            score += 14
 
         has_sr_support = any(z["kind"] == "support" and abs(z["high"] - lo_now) <= 1.2 * last_atr for z in sr_zones)
         if has_sr_support:
             confluence.append("Vùng S/R đỡ")
             score += 8
 
-        # Yêu cầu tối thiểu 3 điều kiện hội tụ & điểm >= 70
         if len(confluence) < 3 or score < 70:
             return None
 
-        # Vùng canh bám sát cạnh dưới kênh đang dốc lên (nằm từ mép dưới kênh tới FVG/EMA gần nhất)
         future_lo = lo_now + max(0.0, lo_slope) * 4
         if best_fvg:
             z_low = min(lo_now, best_fvg["low"])
             z_high = max(future_lo, best_fvg["high"])
         else:
             z_low = lo_now - 0.15 * last_atr
-            z_high = max(future_lo + 0.25 * last_atr, min(live_price - 0.15 * last_atr, ema_now + 0.15 * last_atr))
+            z_high = max(future_lo + 0.25 * last_atr, min(live_price - 0.1 * last_atr, ema_now + 0.15 * last_atr))
         if z_high - z_low < 0.25 * last_atr:
             z_low = z_high - 0.4 * last_atr
         if z_high - z_low > 1.35 * last_atr:
             z_low = z_high - 1.0 * last_atr
 
         in_zone = live_price <= z_high
-        entry = round(min(live_price - 0.1 * last_atr, z_high) if not in_zone else live_price, dec)
-        stop = round(min(lo_now, z_low) - max(0.35 * last_atr, spread * 2), dec)
+        entry = round(min(live_price - 0.08 * last_atr, z_high) if not in_zone else live_price, dec)
+        if abs(entry - live_price) > max_dist:
+            return None
+        raw_stop = min(lo_now, z_low) - max(0.35 * last_atr, spread * 2)
+        stop = round(min(raw_stop, entry - min_risk) if has_d1 else raw_stop, dec)
         risk = entry - stop
         if risk <= 0:
             return None
 
-        # Mục tiêu TP1 = biên trên Kênh tăng mở rộng tại thanh +13; TP2 mở rộng lên trên
         upper_target = up_now + max(0.0, up_slope) * 13
-        tp1 = round(max(live_price + max(0.4 * risk, 0.35 * last_atr), entry + 1.2 * risk, upper_target), dec)
-        tp2 = round(max(tp1 + max(1.1 * risk, 0.35 * width), entry + 2.4 * risk), dec)
-        rr1 = round((tp1 - entry) / risk, 2)
-        rr2 = round((tp2 - entry) / risk, 2)
+        struct_tp1 = max(live_price + max(0.4 * risk, 0.35 * last_atr), entry + 1.2 * risk, upper_target)
+        struct_tp2 = max(struct_tp1 + max(1.1 * risk, 0.35 * width), entry + 2.4 * risk)
+        tp1, tp2, rr1, rr2 = _clamp_targets(direction, entry, risk, struct_tp1, struct_tp2, dec, has_d1=has_d1)
 
         if in_zone:
             touch = round(max(z_low + 0.15 * (z_high - z_low), live_price - 0.15 * last_atr), dec)
@@ -239,14 +298,14 @@ def _channel_forecast(
                 {"bar_offset": 0, "price": round(live_price, dec)},
                 {"bar_offset": 3, "price": touch},
                 {"bar_offset": 11, "price": tp1},
-                {"bar_offset": 18, "price": round(tp2 + 0.25 * risk, dec)},
+                {"bar_offset": 18, "price": round(tp2 + 0.2 * risk, dec)},
             ]
         else:
             path = [
                 {"bar_offset": 0, "price": round(live_price, dec)},
                 {"bar_offset": 5, "price": entry},
                 {"bar_offset": 13, "price": tp1},
-                {"bar_offset": 20, "price": round(tp2 + 0.25 * risk, dec)},
+                {"bar_offset": 20, "price": round(tp2 + 0.2 * risk, dec)},
             ]
 
         zone_low_r, zone_high_r = round(z_low, dec), round(z_high, dec)
@@ -261,7 +320,7 @@ def _channel_forecast(
         if live_price > up_now + 0.35 * last_atr:
             return None
         pos = (up_now - live_price) / width
-        if pos > 0.88:
+        if pos > 0.86:
             return None
 
         has_res_tl = any(tl["side"] == "resistance" and tl["active"] for tl in active_lines)
@@ -273,7 +332,7 @@ def _channel_forecast(
             score += 14
         if d1_bias == -1:
             confluence.append("D1 Giảm")
-            score += 10
+            score += 12
         elif d1_bias == 1:
             score -= 8
         if net_pat > 0 or bars[-1].close < bars[-1].open:
@@ -285,7 +344,7 @@ def _channel_forecast(
         best_fvg = max(valid_fvgs, key=lambda f: f["idx"]) if valid_fvgs else None
         if best_fvg:
             confluence.append("FVG hợp lưu")
-            score += 15
+            score += 14
 
         has_sr_res = any(z["kind"] == "resistance" and abs(z["low"] - up_now) <= 1.2 * last_atr for z in sr_zones)
         if has_sr_res:
@@ -301,24 +360,26 @@ def _channel_forecast(
             z_low = min(future_up, best_fvg["low"])
         else:
             z_high = up_now + 0.15 * last_atr
-            z_low = min(future_up - 0.25 * last_atr, max(live_price + 0.15 * last_atr, ema_now - 0.15 * last_atr))
+            z_low = min(future_up - 0.25 * last_atr, max(live_price + 0.1 * last_atr, ema_now - 0.15 * last_atr))
         if z_high - z_low < 0.25 * last_atr:
             z_high = z_low + 0.4 * last_atr
         if z_high - z_low > 1.35 * last_atr:
             z_high = z_low + 1.0 * last_atr
 
         in_zone = live_price >= z_low
-        entry = round(max(live_price + 0.1 * last_atr, z_low) if not in_zone else live_price, dec)
-        stop = round(max(up_now, z_high) + max(0.35 * last_atr, spread * 2), dec)
+        entry = round(max(live_price + 0.08 * last_atr, z_low) if not in_zone else live_price, dec)
+        if abs(entry - live_price) > max_dist:
+            return None
+        raw_stop = max(up_now, z_high) + max(0.35 * last_atr, spread * 2)
+        stop = round(max(raw_stop, entry + min_risk) if has_d1 else raw_stop, dec)
         risk = stop - entry
         if risk <= 0:
             return None
 
         lower_target = lo_now + min(0.0, lo_slope) * 13
-        tp1 = round(min(live_price - max(0.4 * risk, 0.35 * last_atr), entry - 1.2 * risk, lower_target), dec)
-        tp2 = round(min(tp1 - max(1.1 * risk, 0.35 * width), entry - 2.4 * risk), dec)
-        rr1 = round((entry - tp1) / risk, 2)
-        rr2 = round((entry - tp2) / risk, 2)
+        struct_tp1 = min(live_price - max(0.4 * risk, 0.35 * last_atr), entry - 1.2 * risk, lower_target)
+        struct_tp2 = min(struct_tp1 - max(1.1 * risk, 0.35 * width), entry - 2.4 * risk)
+        tp1, tp2, rr1, rr2 = _clamp_targets(direction, entry, risk, struct_tp1, struct_tp2, dec, has_d1=has_d1)
 
         if in_zone:
             touch = round(min(z_high - 0.15 * (z_high - z_low), live_price + 0.15 * last_atr), dec)
@@ -326,14 +387,14 @@ def _channel_forecast(
                 {"bar_offset": 0, "price": round(live_price, dec)},
                 {"bar_offset": 3, "price": touch},
                 {"bar_offset": 11, "price": tp1},
-                {"bar_offset": 18, "price": round(tp2 - 0.25 * risk, dec)},
+                {"bar_offset": 18, "price": round(tp2 - 0.2 * risk, dec)},
             ]
         else:
             path = [
                 {"bar_offset": 0, "price": round(live_price, dec)},
                 {"bar_offset": 5, "price": entry},
                 {"bar_offset": 13, "price": tp1},
-                {"bar_offset": 20, "price": round(tp2 - 0.25 * risk, dec)},
+                {"bar_offset": 20, "price": round(tp2 - 0.2 * risk, dec)},
             ]
 
         zone_low_r, zone_high_r = round(z_low, dec), round(z_high, dec)
@@ -388,6 +449,7 @@ def _smc_bos_candidate(
     lows: list[int],
     sr_zones: list[dict],
     d1_bias: int,
+    has_d1: bool,
     direction: str,
     symbol: str,
     timeframe: str,
@@ -399,12 +461,19 @@ def _smc_bos_candidate(
     n = len(bars)
     p0 = live_price
     last_atr = max(atrs[-1], p0 * 1e-5)
+    min_risk = max((1.30 if timeframe == "1m" else 1.15) * last_atr, spread * 3.0) if has_d1 else 0.0
+    max_dist = 1.10 * last_atr if has_d1 else 4.0 * last_atr
+    max_age = 38 if has_d1 else 65
+
+    if not _trend_aligned(direction, p0, emas, d1_bias, has_d1, last_atr):
+        return None
+
     ema_now = emas[-1]
     net_pat, pat_names = _recent_candle_signals(bars, atrs, direction)
 
     pivots = highs if direction == "SHORT" else lows
     for idx in reversed(pivots):
-        if idx < 4 or n - idx < 4 or n - idx > 65:
+        if idx < 4 or n - idx < 4 or n - idx > max_age:
             continue
         atr = max(atrs[idx], last_atr, p0 * 1e-5)
         if direction == "SHORT":
@@ -442,7 +511,7 @@ def _smc_bos_candidate(
             prior_retests = bars[extreme_idx + 1 : n - 1] if extreme_idx + 1 < n - 1 else []
             if any(b.high >= z_low for b in prior_retests):
                 continue
-            if p0 > z_high or abs(z_low - p0) > 4.0 * atr:
+            if p0 > z_high or abs(z_low - p0) > max_dist:
                 continue
             in_zone = p0 >= z_low
 
@@ -458,15 +527,17 @@ def _smc_bos_candidate(
 
             entry_raw = min(z_low, fvg["low"]) if (fvg and fvg["low"] >= z_low - 0.35 * atr) else z_low
             entry = round(entry_raw if not in_zone else min(z_high - 0.15 * atr, max(z_low, p0)), dec)
-            stop = round(z_high + max(0.25 * atr, spread * 2), dec)
+            if abs(entry - p0) > max_dist:
+                continue
+            raw_stop = z_high + max(0.25 * atr, spread * 2)
+            stop = round(max(raw_stop, entry + min_risk) if has_d1 else raw_stop, dec)
             risk = stop - entry
             if risk <= 0:
                 continue
 
-            tp1 = round(min(p0 - max(0.35 * risk, 0.25 * atr), entry - 1.1 * risk), dec)
-            tp2 = round(min(extreme_price - 0.35 * rng, tp1 - 1.1 * risk, entry - 2.4 * risk), dec)
-            rr1 = round((entry - tp1) / risk, 2)
-            rr2 = round((entry - tp2) / risk, 2)
+            struct_tp1 = min(p0 - max(0.35 * risk, 0.25 * atr), entry - 1.1 * risk)
+            struct_tp2 = min(extreme_price - 0.35 * rng, struct_tp1 - 1.1 * risk, entry - 2.4 * risk)
+            tp1, tp2, rr1, rr2 = _clamp_targets(direction, entry, risk, struct_tp1, struct_tp2, dec, has_d1=has_d1)
 
             if in_zone:
                 touch = round(min(z_high - 0.1 * (z_high - z_low), max(entry, p0 + 0.2 * (z_high - p0))), dec)
@@ -474,14 +545,14 @@ def _smc_bos_candidate(
                     {"bar_offset": 0, "price": round(p0, dec)},
                     {"bar_offset": 3, "price": touch},
                     {"bar_offset": 10, "price": tp1},
-                    {"bar_offset": 17, "price": round(tp2 - 0.3 * risk, dec)},
+                    {"bar_offset": 17, "price": round(tp2 - 0.2 * risk, dec)},
                 ]
             else:
                 path = [
                     {"bar_offset": 0, "price": round(p0, dec)},
                     {"bar_offset": 6, "price": entry},
                     {"bar_offset": 13, "price": tp1},
-                    {"bar_offset": 20, "price": round(tp2 - 0.3 * risk, dec)},
+                    {"bar_offset": 20, "price": round(tp2 - 0.2 * risk, dec)},
                 ]
             prefix = f"S ZONE {symbol[:3]}" if symbol in ("XAUUSD", "XAGUSD") else "S ZONE"
         else:
@@ -519,7 +590,7 @@ def _smc_bos_candidate(
             prior_retests = bars[extreme_idx + 1 : n - 1] if extreme_idx + 1 < n - 1 else []
             if any(b.low <= z_high for b in prior_retests):
                 continue
-            if p0 < z_low or abs(p0 - z_high) > 4.0 * atr:
+            if p0 < z_low or abs(p0 - z_high) > max_dist:
                 continue
             in_zone = p0 <= z_high
 
@@ -535,15 +606,17 @@ def _smc_bos_candidate(
 
             entry_raw = max(z_high, fvg["high"]) if (fvg and fvg["high"] <= z_high + 0.35 * atr) else z_high
             entry = round(entry_raw if not in_zone else max(z_low + 0.15 * atr, min(z_high, p0)), dec)
-            stop = round(z_low - max(0.25 * atr, spread * 2), dec)
+            if abs(entry - p0) > max_dist:
+                continue
+            raw_stop = z_low - max(0.25 * atr, spread * 2)
+            stop = round(min(raw_stop, entry - min_risk) if has_d1 else raw_stop, dec)
             risk = entry - stop
             if risk <= 0:
                 continue
 
-            tp1 = round(max(p0 + max(0.35 * risk, 0.25 * atr), entry + 1.1 * risk, extreme_price), dec)
-            tp2 = round(max(extreme_price + 0.35 * rng, tp1 + 1.1 * risk, entry + 2.4 * risk), dec)
-            rr1 = round((tp1 - entry) / risk, 2)
-            rr2 = round((tp2 - entry) / risk, 2)
+            struct_tp1 = max(p0 + max(0.35 * risk, 0.25 * atr), entry + 1.1 * risk, extreme_price)
+            struct_tp2 = max(extreme_price + 0.35 * rng, struct_tp1 + 1.1 * risk, entry + 2.4 * risk)
+            tp1, tp2, rr1, rr2 = _clamp_targets(direction, entry, risk, struct_tp1, struct_tp2, dec, has_d1=has_d1)
 
             if in_zone:
                 touch = round(max(z_low + 0.1 * (z_high - z_low), min(entry, p0 - 0.2 * (p0 - z_low))), dec)
@@ -551,14 +624,14 @@ def _smc_bos_candidate(
                     {"bar_offset": 0, "price": round(p0, dec)},
                     {"bar_offset": 3, "price": touch},
                     {"bar_offset": 10, "price": tp1},
-                    {"bar_offset": 17, "price": round(tp2 + 0.3 * risk, dec)},
+                    {"bar_offset": 17, "price": round(tp2 + 0.2 * risk, dec)},
                 ]
             else:
                 path = [
                     {"bar_offset": 0, "price": round(p0, dec)},
                     {"bar_offset": 6, "price": entry},
                     {"bar_offset": 13, "price": tp1},
-                    {"bar_offset": 20, "price": round(tp2 + 0.3 * risk, dec)},
+                    {"bar_offset": 20, "price": round(tp2 + 0.2 * risk, dec)},
                 ]
             prefix = f"D ZONE {symbol[:3]}" if symbol in ("XAUUSD", "XAGUSD") else "D ZONE"
 
@@ -575,7 +648,7 @@ def _smc_bos_candidate(
         ):
             if d1_bias != 0:
                 confluence.append("D1 Tăng" if d1_bias == 1 else "D1 Giảm")
-                score += 10
+                score += 12
         if net_pat > 0:
             confluence.append(f"Nến: {pat_names[0]}" if pat_names else "Cụm nến thuận")
             score += 10
@@ -643,6 +716,7 @@ def _sr_trendline_forecast(
     active_lines: list[dict],
     sr_zones: list[dict],
     d1_bias: int,
+    has_d1: bool,
     symbol: str,
     timeframe: str,
     dec: int,
@@ -655,25 +729,30 @@ def _sr_trendline_forecast(
         return None
     last_time = bars[-1].time
     last_atr = max(atrs[-1], live_price * 1e-5)
+    min_risk = max((1.30 if timeframe == "1m" else 1.15) * last_atr, spread * 3.0) if has_d1 else 0.0
+    max_dist = 1.10 * last_atr if has_d1 else 4.0 * last_atr
+
     ema_now = emas[-1]
     ema_rising = len(emas) >= 5 and emas[-1] > emas[-5]
     ema_falling = len(emas) >= 5 and emas[-1] < emas[-5]
 
-    sup_tl = [tl for tl in active_lines if tl["side"] == "support" and tl["end_price"] <= live_price + 0.35 * last_atr]
-    res_tl = [tl for tl in active_lines if tl["side"] == "resistance" and tl["end_price"] >= live_price - 0.35 * last_atr]
+    sup_tl = [tl for tl in active_lines if tl["side"] == "support" and tl["end_price"] <= live_price + 0.35 * last_atr and live_price - tl["end_price"] <= max_dist]
+    res_tl = [tl for tl in active_lines if tl["side"] == "resistance" and tl["end_price"] >= live_price - 0.35 * last_atr and tl["end_price"] - live_price <= max_dist]
     sup_zones = sorted(
-        [z for z in sr_zones if z["high"] <= live_price + 0.3 * last_atr and live_price - z["high"] <= 4.0 * last_atr],
+        [z for z in sr_zones if z["high"] <= live_price + 0.3 * last_atr and live_price - z["high"] <= max_dist],
         key=lambda z: live_price - z["high"],
     )
     res_zones = sorted(
-        [z for z in sr_zones if z["low"] >= live_price - 0.3 * last_atr and z["low"] - live_price <= 4.0 * last_atr],
+        [z for z in sr_zones if z["low"] >= live_price - 0.3 * last_atr and z["low"] - live_price <= max_dist],
         key=lambda z: z["low"] - live_price,
     )
 
     cands: list[dict] = []
     for direction in ("BUY", "SHORT"):
+        if not _trend_aligned(direction, live_price, emas, d1_bias, has_d1, last_atr):
+            continue
         confluence: list[str] = []
-        score = 35
+        score = 38
         net_pat, pat_names = _recent_candle_signals(bars, atrs, direction)
         fvgs = _find_fvg(bars, max(1, n - 30), n - 2, direction)
 
@@ -687,7 +766,7 @@ def _sr_trendline_forecast(
                 score += 6
             if d1_bias == 1:
                 confluence.append("D1 Tăng")
-                score += 10
+                score += 14
             elif d1_bias == -1:
                 score -= 6
             if sup_tl:
@@ -700,7 +779,8 @@ def _sr_trendline_forecast(
                 confluence.append(f"Nến: {pat_names[0]}" if pat_names else "Lực nến tăng")
                 score += 10
 
-            if len(confluence) < 2 or score < 55:
+            min_score = 72 if has_d1 else 55
+            if len(confluence) < (3 if has_d1 else 2) or score < min_score:
                 continue
 
             if sup_zones:
@@ -731,29 +811,31 @@ def _sr_trendline_forecast(
 
             in_zone = live_price <= z_high
             entry = round(z_high if not in_zone else max(z_low + 0.15 * last_atr, live_price), dec)
-            stop = round(min(z_low, entry - 0.6 * last_atr) - max(0.3 * last_atr, spread * 2), dec)
+            if abs(entry - live_price) > max_dist:
+                continue
+            raw_stop = min(z_low, entry - 0.6 * last_atr) - max(0.3 * last_atr, spread * 2)
+            stop = round(min(raw_stop, entry - min_risk) if has_d1 else raw_stop, dec)
             risk = entry - stop
             if risk <= 0:
                 continue
 
             recent_hi = max(b.high for b in bars[max(0, n - 24) :])
-            tp1 = round(max(live_price + max(0.35 * risk, 0.3 * last_atr), entry + 1.2 * risk, recent_hi), dec)
-            tp2 = round(max(tp1 + 1.15 * risk, entry + 2.4 * risk), dec)
-            rr1 = round((tp1 - entry) / risk, 2)
-            rr2 = round((tp2 - entry) / risk, 2)
+            struct_tp1 = max(live_price + max(0.35 * risk, 0.3 * last_atr), entry + 1.2 * risk, recent_hi)
+            struct_tp2 = max(struct_tp1 + 1.15 * risk, entry + 2.4 * risk)
+            tp1, tp2, rr1, rr2 = _clamp_targets(direction, entry, risk, struct_tp1, struct_tp2, dec, has_d1=has_d1)
             path = (
                 [
                     {"bar_offset": 0, "price": round(live_price, dec)},
                     {"bar_offset": 3, "price": round(max(z_low + 0.15 * (z_high - z_low), live_price - 0.15 * last_atr), dec)},
                     {"bar_offset": 11, "price": tp1},
-                    {"bar_offset": 18, "price": round(tp2 + 0.25 * risk, dec)},
+                    {"bar_offset": 18, "price": round(tp2 + 0.2 * risk, dec)},
                 ]
                 if in_zone
                 else [
                     {"bar_offset": 0, "price": round(live_price, dec)},
                     {"bar_offset": 6, "price": entry},
                     {"bar_offset": 13, "price": tp1},
-                    {"bar_offset": 20, "price": round(tp2 + 0.25 * risk, dec)},
+                    {"bar_offset": 20, "price": round(tp2 + 0.2 * risk, dec)},
                 ]
             )
             ote_lo, ote_hi = round(z_low, dec), round(z_high, dec)
@@ -767,7 +849,7 @@ def _sr_trendline_forecast(
                 score += 6
             if d1_bias == -1:
                 confluence.append("D1 Giảm")
-                score += 10
+                score += 14
             elif d1_bias == 1:
                 score -= 6
             if res_tl:
@@ -780,7 +862,8 @@ def _sr_trendline_forecast(
                 confluence.append(f"Nến: {pat_names[0]}" if pat_names else "Lực nến giảm")
                 score += 10
 
-            if len(confluence) < 2 or score < 55:
+            min_score = 72 if has_d1 else 55
+            if len(confluence) < (3 if has_d1 else 2) or score < min_score:
                 continue
 
             if res_zones:
@@ -811,29 +894,31 @@ def _sr_trendline_forecast(
 
             in_zone = live_price >= z_low
             entry = round(z_low if not in_zone else min(z_high - 0.15 * last_atr, live_price), dec)
-            stop = round(max(z_high, entry + 0.6 * last_atr) + max(0.3 * last_atr, spread * 2), dec)
+            if abs(entry - live_price) > max_dist:
+                continue
+            raw_stop = max(z_high, entry + 0.6 * last_atr) + max(0.3 * last_atr, spread * 2)
+            stop = round(max(raw_stop, entry + min_risk) if has_d1 else raw_stop, dec)
             risk = stop - entry
             if risk <= 0:
                 continue
 
             recent_lo = min(b.low for b in bars[max(0, n - 24) :])
-            tp1 = round(min(live_price - max(0.35 * risk, 0.3 * last_atr), entry - 1.2 * risk, recent_lo), dec)
-            tp2 = round(min(tp1 - 1.15 * risk, entry - 2.4 * risk), dec)
-            rr1 = round((entry - tp1) / risk, 2)
-            rr2 = round((entry - tp2) / risk, 2)
+            struct_tp1 = min(live_price - max(0.35 * risk, 0.3 * last_atr), entry - 1.2 * risk, recent_lo)
+            struct_tp2 = min(struct_tp1 - 1.15 * risk, entry - 2.4 * risk)
+            tp1, tp2, rr1, rr2 = _clamp_targets(direction, entry, risk, struct_tp1, struct_tp2, dec, has_d1=has_d1)
             path = (
                 [
                     {"bar_offset": 0, "price": round(live_price, dec)},
                     {"bar_offset": 3, "price": round(min(z_high - 0.15 * (z_high - z_low), live_price + 0.15 * last_atr), dec)},
                     {"bar_offset": 11, "price": tp1},
-                    {"bar_offset": 18, "price": round(tp2 - 0.25 * risk, dec)},
+                    {"bar_offset": 18, "price": round(tp2 - 0.2 * risk, dec)},
                 ]
                 if in_zone
                 else [
                     {"bar_offset": 0, "price": round(live_price, dec)},
                     {"bar_offset": 6, "price": entry},
                     {"bar_offset": 13, "price": tp1},
-                    {"bar_offset": 20, "price": round(tp2 - 0.25 * risk, dec)},
+                    {"bar_offset": 20, "price": round(tp2 - 0.2 * risk, dec)},
                 ]
             )
             ote_lo, ote_hi = round(z_low, dec), round(z_high, dec)
@@ -901,7 +986,7 @@ def build_smc_forecasts(
     highs, lows = _causal_swings(window, k=2)
     dec = int(SYMBOL_META.get(symbol, {}).get("decimals", 2))
     spread = spread_for(symbol)
-    d1_bias = _daily_bias(closed, symbol, daily)
+    d1_bias, has_d1 = _daily_bias(closed, symbol, daily)
 
     shape = trendlines.shape(closed, symbol, timeframe)
     lines = trendlines.detect(closed, symbol, timeframe)
@@ -910,7 +995,7 @@ def build_smc_forecasts(
 
     # 1. Ưu tiên mô hình Kênh/Tam giác/Nêm đang chạy nếu hội tụ đủ điều kiện
     channel_cand = _channel_forecast(
-        window, atrs, emas, shape, active_lines, sr_zones, d1_bias,
+        window, atrs, emas, shape, active_lines, sr_zones, d1_bias, has_d1,
         symbol, timeframe, dec, spread, live_price,
     )
     if channel_cand is not None:
@@ -923,7 +1008,7 @@ def build_smc_forecasts(
         for direction in ("SHORT", "BUY")
         if (
             cand := _smc_bos_candidate(
-                window, atrs, emas, highs, lows, sr_zones, d1_bias,
+                window, atrs, emas, highs, lows, sr_zones, d1_bias, has_d1,
                 direction, symbol, timeframe, dec, spread, live_price,
             )
         )
@@ -937,7 +1022,7 @@ def build_smc_forecasts(
 
     # 3. Nếu chưa có Kênh/BOS rõ, dự phóng theo Trendline hoạt động + Vùng S/R + EMA21
     sr_cand = _sr_trendline_forecast(
-        window, atrs, emas, active_lines, sr_zones, d1_bias,
+        window, atrs, emas, active_lines, sr_zones, d1_bias, has_d1,
         symbol, timeframe, dec, spread, live_price,
     )
     return [sr_cand] if sr_cand is not None else []
