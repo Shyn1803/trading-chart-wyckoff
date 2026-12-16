@@ -69,8 +69,8 @@ VOLMAN_SLEEVE = Sleeve("volman-crown", "Volman · EMA20", 0, "volman", TARGET_RR
 SLEEVES = (CONFLUENCE_SLEEVE, EMA_PB_SLEEVE, SR_RETEST_SLEEVE, CANDLE_QUALIFIED_SLEEVE, VOLMAN_SLEEVE)
 VOLMAN_LABELS = {
     "BB": "Block Squeeze",
-    "PS": "Pullback Squeeze",
-    "PB": "Pattern Break Pullback",
+    "PS": "Pullback Squeeze · biến thể",
+    "PB": "Pattern Break Pullback · biến thể",
     "SB": "Second Break",
 }
 _SLEEVE_PRIORITY = {s.key: idx for idx, s in enumerate(SLEEVES)}
@@ -1011,7 +1011,7 @@ def find_signals(
                             v_geom = dict(
                                 box_start=bars[i - leg_len].time, box_end=bars[i - 1].time,
                                 box_low=round(box_low, 5), box_high=round(box_high, 5),
-                                barrier_start=bars[first_idx].time, barrier=round(trig_sb, 5),
+                                barrier_start=bars[i - leg_len].time, barrier=round(trig_sb, 5),
                                 touches=2,
                                 leg1=dict(time=bars[first_idx].time, price=round(first_price, 5)),
                                 leg2=dict(time=bars[second_idx].time, price=round(second_price, 5)),
@@ -1073,6 +1073,7 @@ def find_signals(
                             box_start=bars[peak_i + 1].time, box_end=bars[i - 1].time,
                             box_low=round(box_low, 5), box_high=round(box_high, 5),
                             barrier_start=bars[i - 1].time, barrier=round(barrier, 5),
+                            line_break_price=round(line_at(i), 5),
                             touches=1,
                             leg1=dict(time=bars[peak_i].time,
                                       price=round(bars[peak_i].high if sign == 1 else bars[peak_i].low, 5)),

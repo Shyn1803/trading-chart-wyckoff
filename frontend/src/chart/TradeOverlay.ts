@@ -517,7 +517,7 @@ export class TradeOverlay implements IPrimitive {
             ctx.setLineDash([]);
           }
 
-          // Đường biên cản ngang Barrier từ đầu cấu trúc tới nến phá
+          // Biên phá ngang: với SB/PB chỉ bắt đầu khi các nến tạo ngưỡng xuất hiện.
           const lx0 = x(vm.barrier_start) - halfBar;
           if (Number.isFinite(lx0 + bxBreak + byBarrier)) {
             ctx.strokeStyle = this.theme === "dark" ? "#fde68a" : "#92400e";
@@ -528,16 +528,19 @@ export class TradeOverlay implements IPrimitive {
             ctx.stroke();
           }
 
-          // Nối 2 chân thử của SB hoặc đường hồi của PB.
+          // SB: nối hai đỉnh/đáy hồi. PB: kéo đường hồi tới chính nến phá.
           if (vm.leg1 && vm.leg2) {
             const p1x = x(vm.leg1.time), p1y = y(vm.leg1.price);
             const p2x = x(vm.leg2.time), p2y = y(vm.leg2.price);
-            if (Number.isFinite(p1x + p1y + p2x + p2y)) {
+            const lineEndX = vm.pattern === "PB" && vm.line_break_price != null ? bxBreak : p2x;
+            const lineEndY = vm.pattern === "PB" && vm.line_break_price != null
+              ? y(vm.line_break_price) : p2y;
+            if (Number.isFinite(p1x + p1y + p2x + p2y + lineEndX + lineEndY)) {
               ctx.strokeStyle = "#38bdf8";
               ctx.lineWidth = 1.6;
               ctx.beginPath();
               ctx.moveTo(p1x, p1y);
-              ctx.lineTo(p2x, p2y);
+              ctx.lineTo(lineEndX, lineEndY);
               ctx.stroke();
               for (const [px, py] of [[p1x, p1y], [p2x, p2y]]) {
                 ctx.fillStyle = "#38bdf8";

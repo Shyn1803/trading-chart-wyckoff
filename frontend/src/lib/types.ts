@@ -155,6 +155,7 @@ export interface EntryFactors {
     box_high: number;
     barrier_start: number;
     barrier: number;
+    line_break_price?: number;
     touches: number;
     leg1?: { time: number; price: number } | null;
     leg2?: { time: number; price: number } | null;
