@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from app.models import Candle, INTERVALS, SYMBOL_META, is_crypto, is_price_action_symbol, spread_for
 
 STRATEGY = "gold-breakout"
-VERSION = "gold-breakout/3.5.0"
+VERSION = "gold-breakout/3.5.1"
 ROUND_TRIP_SPREAD = .26
 DAY = 86400
 TRENDS = (10, 20, 50)
@@ -1109,7 +1109,7 @@ def find_signals(
                 my_names = list(dict.fromkeys(_pat_vn(c, sign) for c in my_codes))
                 signals.append(dict(
                     index=i, sign=sign, sleeve=VOLMAN_SLEEVE, level=v_geom["barrier"],
-                    stop=stop, target=target, end=bar.time + 2 * step,
+                    stop=stop, target=target, end=bars[i + 1].time + step,
                     zones=plan_zones,
                     entry_factors=dict(
                         kind="volman_crown",
@@ -1151,6 +1151,8 @@ def find_signals(
                         ema20_val=round(e20_v[i], dec if "dec" in locals() else 5),
                         br_rng_atr=round(rng / a, 2),
                         br_body_atr=round(body / a, 2),
+                        entry_gap_atr=round(abs(next_open - bar.close) / a, 2),
+                        entry_from_barrier_atr=round((next_open - v_geom["barrier"]) * sign / a, 2),
                         my_pats=my_names,
                         my_cnt=len(my_codes),
                         opp_cnt=len(opp_codes),
@@ -1345,6 +1347,8 @@ def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pa
             f"(thân {meta.get('br_body_atr', 0):.2f} ATR, biên {meta.get('br_rng_atr', 0):.2f} ATR ≤ 2,1, râu ngược ≤ 30%).",
             f"Cụm 5 nến: {meta.get('my_cnt', 0)} mô hình thuận ({pats}) ≥ {meta.get('opp_cnt', 0)} ngược.",
             f"Đường trống tới vùng cản phía trước: {ahead_txt} (≥ 1,8 ATR); xu hướng D1 ({meta.get('d1_vote', 0):+d}/3).",
+            f"Entry tại open nến kế sau xác nhận, cách biên phá {meta.get('entry_from_barrier_atr', 0):+.2f} ATR; "
+            f"gap từ close nến tín hiệu {meta.get('entry_gap_atr', 0):.2f} ATR (≤ 0,5 ATR).",
             f"SL dưới/trên Tipping Point cụm nén (sàn 0,95 ATR), TP thích ứng {v_rr:.1f}R; "
             "dời SL khi cấu trúc giá xác nhận điểm vô hiệu mới.",
         ]
@@ -1488,7 +1492,7 @@ def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None, li
         if live_bar is not None:
             outcome = _apply_live_bar(outcome, signal, live_bar, len(bars), spread)
         bar = bars[i]
-        confirmed = bar.time + step
+        confirmed = signal_bars[i + 1].time if sleeve.key == VOLMAN_SLEEVE.key else bar.time + step
         planned = bar.close
         entry = outcome.get("entry_price") or planned
         risk, reward = abs(entry - signal["stop"]), abs(signal["target"] - entry)

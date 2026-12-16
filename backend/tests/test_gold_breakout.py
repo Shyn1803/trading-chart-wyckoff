@@ -552,6 +552,21 @@ def test_bob_volman_unified_timeframe_rules_and_adaptive_rr():
         assert p["entry_factors"]["volman"]["entry_from_barrier_atr"] > 0
         assert p["entry_factors"]["volman"]["entry_risk_atr"] > 0
 
+    near = next(p for p in volman_gold if p["entry_factors"]["volman"]["entry_from_barrier_atr"] < 0.4)
+    near_i = next(i for i, bar in enumerate(bars) if bar.time == near["time"])
+    near_sign = 1 if near["direction"] == "BUY" else -1
+    barrier = near["entry_factors"]["volman"]["barrier"]
+    retest_open = bars.copy()
+    next_bar = retest_open[near_i + 1]
+    inside_price = barrier - near_sign * 0.05
+    retest_open[near_i + 1] = next_bar.model_copy(
+        update={"open": inside_price, "low": min(next_bar.low, inside_price),
+                "high": max(next_bar.high, inside_price)}
+    )
+    changed = g.find_signals(retest_open, STEP, g.daily_rows(bars), timeframe="30m", symbol="XAUUSD")
+    retest_signal = next(s for s in changed if s["index"] == near_i and s["sleeve"].key == g.VOLMAN_SLEEVE.key)
+    assert retest_signal["entry_factors"]["volman"]["entry_from_barrier_atr"] < 0
+
     fx_plans = g.build_plans(bars, "EURUSD", "30m", "test")
     volman_fx = [p for p in fx_plans if p["entry_factors"]["kind"] == "volman_crown"]
     assert volman_fx

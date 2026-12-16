@@ -1,6 +1,8 @@
-# Bob Volman 3.5: cùng quy tắc trên mọi khung
+# Bob Volman 3.5.1: cùng quy tắc trên mọi khung
 
 Kiểm tra ngày 2026-12-16. Bốn mẫu BB, PS, SB và PB của XAUUSD được xét bằng cùng một thuật toán trên 1m, 5m, 15m, 30m, 1h, 4h và 1d. Chúng dùng EMA20, bộ lọc xu hướng D1, nến phá, khoảng trống tới cản và spread như nhau. PB chỉ được xét sau BB/PS/SB. Các mẫu là bản mã hóa định lượng từ ý tưởng của Volman, không tái tạo toàn bộ nhận định bằng mắt trong sách.
+
+Entry tham chiếu nằm ở open nến kế sau khi nến phá đóng xác nhận, với gap từ close nến tín hiệu tối đa 0,5 ATR. Vị trí open so với biên setup được hiển thị, kể cả khi giá hồi nhẹ vào trong biên. [Nghiên cứu điểm vào](volman-entry.md) giải thích lựa chọn này và các biến thể đã thử. Từ bản 3.5.1, hạn entry và thời điểm xác nhận dùng thời gian của nến kế thực tế khi qua khoảng nghỉ phiên 4h.
 
 ## Dời SL theo tipping point
 

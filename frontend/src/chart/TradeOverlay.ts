@@ -767,8 +767,8 @@ export class TradeOverlay implements IPrimitive {
         { k: "2. Cụm 5 nến:", v: `+${selEf.cluster.with_count} (${patsTxt}) ≥ -${selEf.cluster.against_count}`, c: "#c4b5fd" },
         { k: "3. Vùng S/R & D1:", v: `trống ${aheadTxt} · D1 ${d1Txt}`, c: "#6ee7b7" },
         ...(selEf.volman?.entry_gap_atr !== undefined ? [{
-          k: "4. Entry open:",
-          v: `gap ${selEf.volman.entry_gap_atr.toFixed(2)} ATR · qua biên ${selEf.volman.entry_from_barrier_atr?.toFixed(2) ?? "—"} ATR · phí ${selEf.volman.spread_r?.toFixed(2) ?? "—"}R`,
+          k: "4. Entry nến kế:",
+          v: `open so biên ${selEf.volman.entry_from_barrier_atr?.toFixed(2) ?? "—"} ATR · gap ${selEf.volman.entry_gap_atr.toFixed(2)} ATR · phí ${selEf.volman.spread_r?.toFixed(2) ?? "—"}R`,
           c: "#fbbf24",
         }] : []),
         {

@@ -63,13 +63,13 @@ def aggregate_bars(bars: list[Candle], timeframe: str) -> list[Candle]:
         if len(xs) == parts and all(b.time == start + j * INTERVALS["15m"] for j, b in enumerate(xs))]
 
 
-def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"), variant: str = "all", timeframe: str = "15m", pb: bool = False) -> None:
+def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"), variant: str = "all", timeframe: str = "15m", pb: bool = False, ps_windows: tuple[int, ...] = (3,), entry_mode: str = "next-open") -> None:
     all_variants = {"baseline": (2,), "sb_2_3": (2, 3), "sb_2_3_4": (2, 3, 4)}
     variants = all_variants if variant == "all" else {variant: all_variants[variant]}
     end = int(datetime(end_year + 1, 1, 1, tzinfo=UTC).timestamp())
     g.VOLMAN_MIN_ROOM_ATR = 1.8
     g.VOLMAN_BB_WINDOWS = (12,)
-    g.VOLMAN_PS_WINDOWS = (3,)
+    g.VOLMAN_PS_WINDOWS = ps_windows
     g.VOLMAN_PB_ENABLED = pb
     report = {name: defaultdict(list) for name in variants}
     for symbol in symbols:
@@ -107,8 +107,24 @@ def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"
                         continue
                     if i < busy and i - last_bar[sign] < g.SAME_SETUP_COOLDOWN_BARS:
                         continue
+                    execution_bars = window
+                    if entry_mode == "next-bar-extreme":
+                        a = ctx["atr"][i]
+                        trigger = (window[i].high + 0.05 * a if sign == 1
+                                   else window[i].low - 0.05 * a)
+                        next_bar = window[i + 1]
+                        reached = next_bar.high >= trigger if sign == 1 else next_bar.low <= trigger
+                        if not reached:
+                            continue
+                        fill = max(next_bar.open, trigger) if sign == 1 else min(next_bar.open, trigger)
+                        if (s["target"] - fill) * sign <= 0:
+                            continue
+                        # OHLC cannot order entry and stop within one bar. The
+                        # shared simulator resolves any same-bar ambiguity at SL.
+                        execution_bars = window.copy()
+                        execution_bars[i + 1] = next_bar.model_copy(update={"open": fill})
                     out, exit_index = g.simulate(
-                        window, INTERVALS[timeframe], s, stop_ctx=ctx,
+                        execution_bars, INTERVALS[timeframe], s, stop_ctx=ctx,
                         spread=spread_for(symbol),
                     )
                     if out["outcome"] not in g.CLOSED:
@@ -148,9 +164,12 @@ if __name__ == "__main__":
     parser.add_argument("--variant", choices=("all", "baseline", "sb_2_3", "sb_2_3_4"), default="all")
     parser.add_argument("--timeframe", choices=("5m", "15m", "30m", "1h", "4h", "1d"), default="15m")
     parser.add_argument("--pb", action="store_true", help="Enable Pattern Break Pullback as in live XAUUSD")
+    parser.add_argument("--ps-windows", choices=("3", "3,2", "3,2,1"), default="3", help="Research one- and two-bar pullbacks")
+    parser.add_argument("--entry-mode", choices=("next-open", "next-bar-extreme"), default="next-open", help="Research a next-bar stop order above/below the signal candle")
     args = parser.parse_args()
     if args.timeframe == "5m" and args.symbol != "XAUUSD":
         parser.error("5m archive is available only for XAUUSD; pass --symbol XAUUSD")
     symbols = ("XAUUSD", "EURUSD") if args.symbol == "both" else (args.symbol,)
     main(end_year=args.end_year, symbols=symbols, variant=args.variant, timeframe=args.timeframe,
-         pb=args.pb)
+         pb=args.pb, ps_windows=tuple(int(x) for x in args.ps_windows.split(",")),
+         entry_mode=args.entry_mode)
