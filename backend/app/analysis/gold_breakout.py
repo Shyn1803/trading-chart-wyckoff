@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from app.models import Candle, INTERVALS, SYMBOL_META, is_crypto, is_price_action_symbol, spread_for
 
 STRATEGY = "gold-breakout"
-VERSION = "gold-breakout/3.5.1"
+VERSION = "gold-breakout/3.5.2"
 ROUND_TRIP_SPREAD = .26
 DAY = 86400
 TRENDS = (10, 20, 50)
@@ -1224,7 +1224,10 @@ def simulate(
             bars_pat5 = sum(1 for k in range(max(first, j - 4), j + 1) if opp_cp[k] or rev6[k])
             f_cluster = bars_pat5 >= 2
             f_pat_now = bool(set(opp_cp[j] or ()) & STRONG_REVERSAL_CODES) or bool(rev6[j])
-            f_tl_broke = any(k in stop_ctx["broke_tl"][sign] for k in range(max(first, j - 2), j + 1))
+            # Volman chỉ dời theo cấu trúc giá; gãy TL chung không phải điều kiện của nhánh này.
+            f_tl_broke = not is_volman and any(
+                k in stop_ctx["broke_tl"][sign] for k in range(max(first, j - 2), j + 1)
+            )
 
             f_sr_reject = False
             f_bos = False

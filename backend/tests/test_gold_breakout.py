@@ -182,6 +182,29 @@ def test_volman_tipping_point_waits_for_confirmed_swing_and_prior_break():
         }]
 
 
+def test_volman_stop_does_not_follow_unrelated_trendline_break():
+    start = MONDAY * g.DAY + 6 * 3600
+    bars = [Candle(time=start+i*STEP, open=o, close=c, high=h, low=l)
+            for i, (o, c, h, l) in enumerate([
+                (100, 100, 101, 99), (100, 101, 102, 99),
+                (101, 103, 104, 100), (103, 103, 104, 100),
+            ])]
+    n = len(bars)
+    ctx = dict(
+        atr=[1.0]*n, pat_up=[None]*n, pat_dn=[None]*n,
+        rev6={1: [()]*n, -1: [()]*n},
+        broke_tl={1: {2}, -1: set()},
+        piv_lo=[None, None, 99.0, None], piv_hi=[None]*n,
+    )
+    signal = dict(index=0, sign=1, stop=95.0, target=120.0,
+                  end=start+10*STEP, sleeve=g.VOLMAN_SLEEVE)
+    volman, _ = g.simulate(bars, STEP, signal, stop_ctx=ctx, spread=0)
+    generic, _ = g.simulate(bars, STEP, {k:v for k,v in signal.items() if k != "sleeve"},
+                            stop_ctx=ctx, spread=0)
+    assert volman["stop_moves"] == []
+    assert generic["stop_moves"] and "trendline" in generic["stop_moves"][0]["reason"]
+
+
 def test_volman_4h_accepts_daily_market_break_but_rejects_weekend_gap():
     step = g.INTERVALS["4h"]
     times = [MONDAY * g.DAY + (day * 24 + hour) * 3600

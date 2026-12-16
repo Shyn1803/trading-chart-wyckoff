@@ -392,7 +392,7 @@ export function AnalysisPanel({
         <p className="muted small">
           <b>Chú giải trên chart</b>
           {goldAnalysis
-            ? "?: chưa rõ thứ tự. SP: Spring · T: Test. Cảnh báo cấu trúc hiển thị khi chọn kế hoạch."
+            ? "B/S: vào Buy/Sell · V: Volman · TL: phá trendline · EMA: hồi EMA · SR: retest · N: mô hình nến. Chọn dấu để xem riêng cấu trúc setup; ?: chưa rõ thứ tự."
             : "B: vào Buy · S: vào Sell/Short · XL: thoát Buy · XS: thoát Sell · W: cảnh báo · E: Entry · TP1/SL: chốt/cắt · ?: chưa rõ thứ tự. SP: Spring · T: Test. REF: tham chiếu · SIM: chỉnh tay · EXT: mục tiêu mở rộng."}
         </p>
       </section>

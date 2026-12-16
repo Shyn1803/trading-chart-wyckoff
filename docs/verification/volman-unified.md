@@ -1,4 +1,4 @@
-# Bob Volman 3.5.1: cùng quy tắc trên mọi khung
+# Bob Volman 3.5.2: cùng quy tắc trên mọi khung
 
 Kiểm tra ngày 2026-12-16. Bốn mẫu BB, PS, SB và PB của XAUUSD được xét bằng cùng một thuật toán trên 1m, 5m, 15m, 30m, 1h, 4h và 1d. Chúng dùng EMA20, bộ lọc xu hướng D1, nến phá, khoảng trống tới cản và spread như nhau. PB chỉ được xét sau BB/PS/SB. Các mẫu là bản mã hóa định lượng từ ý tưởng của Volman, không tái tạo toàn bộ nhận định bằng mắt trong sách.
 
@@ -8,7 +8,7 @@ Entry tham chiếu nằm ở open nến kế sau khi nến phá đóng xác nh�
 
 - SL ban đầu nằm ngoài cực trị cụm tạo tín hiệu, tối thiểu 0,95 ATR từ giá đóng nến tín hiệu.
 - Với lệnh mua, sau khi một đáy hồi mới được xác nhận bằng hai nến hai bên, nến đóng vượt đỉnh trước nhịp hồi thì SL mới nằm dưới đáy đó 0,12 ATR. Lệnh bán dùng đỉnh hồi và phá đáy đối xứng.
-- Khi có dấu hiệu đảo chiều, chỉ dùng pivot đảo chiều đã xác nhận để siết SL. Không siết theo cụm nến tiếp diễn hoặc Doji đơn thuần trên nhánh Volman.
+- Khi có dấu hiệu đảo chiều, chỉ dùng pivot đảo chiều đã xác nhận để siết SL. Nhánh Volman không dùng đường trendline của setup khác để kích hoạt dời SL; cũng không siết theo cụm nến tiếp diễn hoặc Doji đơn thuần.
 - SL mới chỉ hiệu lực từ nến sau, chỉ được siết chặt hơn và phải nằm phía sau giá đóng. Không có mốc +R hay quy tắc tự động dời về hòa vốn. SL có thể trùng vùng entry nếu đó thực sự là tipping point mới.
 
 Quy tắc này dựa trên [chương 14 của Bob Volman, *Tipping Point Technique*](https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=256). Tác giả phân biệt điểm vô hiệu của cấu trúc với mức hòa vốn kế toán và chỉ ra rằng một cú hồi kiểm tra lại vùng phá là bình thường. Ngưỡng pivot, đệm ATR và điều kiện phá cực trị ở trên là cách lượng hóa của dự án, cần kiểm chứng thêm trên dữ liệu tương lai.
@@ -19,18 +19,18 @@ CSV XAUUSD 5m/15m trong `.team/data` bắt đầu trước năm 2024 và kết t
 
 | Khung | Năm | Lệnh | Thắng / thua | Tổng R sau spread |
 |---|---:|---:|---:|---:|
-| 5m | 2024 | 89 | 31 / 58 | −0,47R |
-| 5m | 2025 | 142 | 54 / 88 | +18,48R |
-| 5m | 2026 đến 08/12 | 92 | 33 / 59 | +16,11R |
-| **5m** | **Tổng** | **323** | **118 / 205** | **+34,12R** |
+| 5m | 2024 | 89 | 31 / 58 | −2,11R |
+| 5m | 2025 | 142 | 54 / 88 | +17,89R |
+| 5m | 2026 đến 08/12 | 92 | 33 / 59 | +15,38R |
+| **5m** | **Tổng** | **323** | **118 / 205** | **+31,17R** |
 | 15m | 2024 | 57 | 17 / 40 | −6,44R |
 | 15m | 2025 | 61 | 25 / 36 | +17,68R |
 | 15m | 2026 đến 08/12 | 46 | 19 / 27 | +21,07R |
-| **15m** | **Tổng** | **164** | **61 / 103** | **+32,32R** |
+| **15m** | **Tổng** | **164** | **61 / 103** | **+32,31R** |
 | 30m | 2024 | 9 | 4 / 5 | +4,66R |
 | 30m | 2025 | 27 | 7 / 20 | −3,60R |
-| 30m | 2026 đến 08/12 | 11 | 4 / 7 | +1,98R |
-| **30m** | **Tổng** | **47** | **15 / 32** | **+3,04R** |
+| 30m | 2026 đến 08/12 | 11 | 4 / 7 | +1,92R |
+| **30m** | **Tổng** | **47** | **15 / 32** | **+2,98R** |
 | 1h | 2024–2026 | 9 | 2 / 7 | −1,20R |
 | 4h | 2024–2026 | 5 | 5 / 0 | +9,10R |
 | 1d | 2024–2026 | 0 | 0 / 0 | 0R |

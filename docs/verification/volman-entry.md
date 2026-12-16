@@ -1,5 +1,7 @@
 # Nghiên cứu điểm vào Bob Volman (16/12/2026)
 
+Các số backtest dưới đây là ảnh chụp bản 3.5.1 để so sánh giả thuyết entry. [Kết quả hiện hành](volman-unified.md) dùng bản 3.5.2, đã tách tín hiệu trendline khỏi dời SL Volman.
+
 ## Từ sách sang dữ liệu của dự án
 
 Trong *Forex Price Action Scalping*, Volman mô tả BB vào khi giá phá đường tín hiệu của block; SB cũng vào khi phá signal bar thuận xu hướng. Cấu trúc giá và bối cảnh quan trọng hơn một mẫu nến đứng riêng. ([Chương Block Break](https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=120), [Chương Second Break](https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=90).)

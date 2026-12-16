@@ -11,6 +11,10 @@ import { overlayPalette } from "./theme";
 import { positionStyle } from "./positionStyle";
 
 type MarkerBox = { x: number; y: number; w: number; h: number };
+const ENTRY_SOURCE_TAGS: Record<string, string> = {
+  tl_break: "TL", ema_pb: "EMA", sr_retest: "SR",
+  candle_qualified: "N", volman_crown: "V",
+};
 
 function segmentDistance(p: { x: number; y: number }, x1: number, y1: number, x2: number, y2: number) {
   const dx = x2 - x1;
@@ -121,7 +125,10 @@ function drawTradePin(
 ) {
   const buy = marker.entry && marker.plan.direction === "BUY";
   const earlyExit = marker.label === "XL" || marker.label === "XS";
-  const name = earlyExit && isGoldStrategy(marker.plan.strategy) ? "TH" : marker.label;
+  const sourceTag = ENTRY_SOURCE_TAGS[marker.plan.entry_factors?.kind ?? ""];
+  const name = marker.entry && isGoldStrategy(marker.plan.strategy) && sourceTag
+    ? `${marker.label}·${sourceTag}`
+    : earlyExit && isGoldStrategy(marker.plan.strategy) ? "TH" : marker.label;
   const color = buy || marker.label === "TP1" ? positionStyle.target.badge
     : marker.entry || marker.label === "SL" ? positionStyle.stop.badge
     : "#805511";
@@ -238,8 +245,10 @@ export class TradeOverlay implements IPrimitive {
     const hoverPills: HoverPill[] = [];
     const halfBar = Math.max(0.5, rc.timeScale.barSpacing / 2);
 
-    // Vẽ đầy đủ 3 trụ cột khi vào entry (cụm 5 nến + phá trendline + điểm râu SL + đường trống S/R).
+    // Hình học chỉ thuộc kế hoạch đang chọn. Dấu entry/exit của các kế hoạch
+    // khác vẫn hiện để người dùng có thể chọn chúng trên chart.
     for (const plan of this.plans) {
+      if (plan.id !== this.selected?.id) continue;
       const ef = plan.entry_factors;
       if (!ef) continue;
       const active = plan.id === this.selected?.id;
@@ -704,7 +713,7 @@ export class TradeOverlay implements IPrimitive {
           ...hit,
           id: marker.plan.id,
           tip: marker.from === undefined
-            ? undefined
+            ? marker.entry ? marker.plan.setup : undefined
             : `SL dời ${fmtPrice(marker.from, getInstrument(marker.plan.symbol).decimals)} → ${fmtPrice(marker.price!, getInstrument(marker.plan.symbol).decimals)} · ${
                 marker.why === "pinbar"
                   ? "pinbar ngược ở nến đầu"
