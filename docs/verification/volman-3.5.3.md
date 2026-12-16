@@ -4,6 +4,8 @@ Kiểm tra ngày 2026-12-17. Bản 3.5.3 giữ một thuật toán BB/PS/SB/PBP 
 
 [Atlas HTML các mô hình giả định](../../frontend/public/volman-models.html) đánh dấu nơi giá tương tác EMA20 trong từng mẫu, đồng thời phân biệt block nén BB với cụm hồi PS và chuỗi sự kiện SB/PBP. EMA20 dùng để đọc hướng và áp lực; biên của chính mẫu mới là mức kích hoạt. Bộ lọc BB hiện dùng độ rộng hộp, số lần gần biên và bốn nến cuối; nó chưa kiểm tra đầy đủ độ chồng lấn của nhiều nến hoặc độ rõ của cả hai biên như người đọc biểu đồ. Vì thế ảnh nến thật xác nhận hình học do code tính, chưa chứng minh mọi BB được chọn đều là block chất lượng theo sách.
 
+[Trang đối chiếu chart XAUUSD thật](../../frontend/public/volman-real-chart.html) bổ sung sáu cửa sổ nến 15m lấy từ archive. Ví dụ BB 18/04/2024 được code nhận nhưng cụm cuối lùi về EMA thay vì giữ sát biên; đây là ứng viên cần xem lại, không được dùng như ảnh mẫu của BB đẹp. Nhận xét này chưa được chuyển thành bộ lọc giao dịch hoặc tính lại backtest.
+
 ## Điều đã sửa
 
 - SB phải có lần phá đầu qua cực trị nến trước, sau đó có nến thất bại đi ngược và đóng trở lại, rồi lần phá thứ hai sau 2–6 nến. Nhờ vậy hai pivot hồi gần nhau đơn thuần không còn được gắn nhãn SB.

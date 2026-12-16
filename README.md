@@ -16,6 +16,8 @@ Chiến lược `gold-breakout/3.5.3` có năm nguồn tín hiệu độc lập:
 
 [Atlas HTML các mô hình Volman giả định](frontend/public/volman-models.html) vẽ BUY/SELL cho BB, PS, SB, PBP và các trường hợp dễ nhận nhầm. Các ảnh SVG riêng nằm trong [thư mục mô hình](frontend/public/volman-models/).
 
+[Đối chiếu trên chart XAUUSD 15m thật](frontend/public/volman-real-chart.html) kiểm tra lại sáu tín hiệu bằng `find_signals()`, vẽ EMA20 từ nến lưu trữ và chỉ ra một BB code nhận nhưng cấu trúc buildup chưa rõ.
+
 ## Chạy bằng Docker
 
 Yêu cầu Docker Engine/Desktop và Docker Compose, kết nối Internet tới Binance và Deriv.

@@ -4,6 +4,8 @@
 
 Ảnh lấy trực tiếp từ CSV XAUUSD 15m và chạy lại `find_signals()` của bản 3.5.3. Vùng xanh là cụm giá được code xét; nền vàng là nến đóng xác nhận; tam giác xanh và đường chấm là **open nến kế**, tức giá entry tham chiếu. Bốn tín hiệu đều có thật trong backtest 2024. [Script dựng ảnh](../../backend/scripts/plot_volman_entry_patterns.py) lưu đúng timestamp để tái tạo.
 
+[Đối chiếu thêm sáu chart thật trong HTML](../../frontend/public/volman-real-chart.html) cho thấy ví dụ BB 18/04/2024 tuy qua detector nhưng buildup cuối không giữ sát biên rõ ràng. Ảnh ở trang này xác minh tọa độ do code trả về, không tự chứng minh chất lượng setup.
+
 Tái tạo từ thư mục gốc sau khi có archive `.team/data/xauusd_15m.csv`: cài `matplotlib` vào môi trường Python backend rồi chạy `PYTHONPATH=backend backend/.venv/bin/python backend/scripts/plot_volman_entry_patterns.py`.
 
 | Nhãn | Tín hiệu UTC | Hình học được kiểm tra |

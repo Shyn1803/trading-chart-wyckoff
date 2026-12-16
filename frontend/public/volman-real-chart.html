@@ -1,0 +1,56 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volman trên chart XAUUSD thật</title><style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#0b1220;color:#e7effa}*{box-sizing:border-box}body{margin:0}a{color:#7cdeee}a:hover{color:#b6f1f5}
+header{padding:58px max(22px,calc((100vw - 1300px)/2));background:linear-gradient(125deg,#19334a,#0b1220 70%);border-bottom:1px solid #314259}h1{font-size:clamp(2.2rem,4.8vw,4rem);line-height:1.07;letter-spacing:-.04em;max-width:1000px;margin:8px 0 20px}.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#f4c87f;font-weight:800}.lead{max-width:930px;color:#bfd0e2;line-height:1.65;font-size:1.08rem}.callout{border-left:4px solid #f5bb68;background:#2b2730;padding:16px 20px;border-radius:0 10px 10px 0;max-width:1050px;line-height:1.6;margin:24px 0}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:1100px;margin:20px 0}.steps span{border:1px solid #486178;background:#15273b;padding:12px;border-radius:10px;font-size:13px;line-height:1.45;color:#d3e2ee}.steps b{color:#f4c87f}main{max-width:1340px;margin:auto;padding:30px 20px 80px}.card{background:#142239;border:1px solid #344c62;border-radius:18px;padding:22px;margin:25px 0}.card.warn{border-color:#9b6859}.card.good{border-color:#39796e}.card-top{display:flex;justify-content:space-between;gap:12px;color:#7bd7e3;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}.badge{background:#283d53;color:#e6f1fb;padding:6px 9px;border-radius:8px;letter-spacing:0}.warn .badge{background:#54372f;color:#ffccad}.good .badge{background:#245045;color:#b9f5d5}.card h2{font-size:1.6rem;margin:9px 0 16px}.card img{width:100%;height:auto;display:block;border-radius:11px;background:#101827}.card p{line-height:1.6;color:#cbd8e8}.metrics{color:#f9d493!important;background:#282b37;border:1px solid #69543a;border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px}.prices{color:#a9d9ce!important;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px}.method{color:#adbed1;line-height:1.7;margin:38px 0 0;border-top:1px solid #344c62;padding-top:24px}@media(max-width:850px){.steps{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){header{padding:40px 18px}main{padding:16px 10px 60px}.card{padding:12px}.card-top{display:block}.badge{display:inline-block;margin-top:8px}.card h2{font-size:1.3rem}.steps{grid-template-columns:1fr}}
+</style></head><body><header><div class="eyebrow">Kiểm tra chart thực tế · XAUUSD 15m</div><h1>Từ setup giả định sang nến thật</h1>
+<p class="lead">Mỗi ảnh lấy từ archive XAUUSD 15m và được kiểm tra lại bằng <code>find_signals()</code> của bản 3.5.3. EMA20 tính từ close của nến thật. Đường và hộp thể hiện đúng tọa độ code trả về; trục dọc là giá vàng trong archive.</p>
+<div class="steps"><span><b>1 · Bối cảnh</b><br>Đọc hướng EMA20 và đỉnh/đáy đã hình thành.</span><span><b>2 · Cụm hiện tại</b><br>Vẽ chỉ các nến tạo mẫu; 12 nến BB là vùng tham chiếu.</span><span><b>3 · Biên phá</b><br>Xác định mức trước nến tín hiệu, xem giá có buildup sát biên.</span><span><b>4 · Khớp &amp; SL</b><br>Code xác nhận close phá biên, dùng open nến sau; SL từ cấu trúc mẫu.</span></div>
+<div class="callout"><b>Điều cần sửa trong cách đọc BB:</b> hộp nét đứt 12 nến hiện là vùng tham chiếu để tính biên; cụm xanh cuối mới là nơi tìm buildup gần EMA và biên. Ví dụ 18/04/2024 cho thấy code vẫn nhận một cụm có nến cuối lùi khỏi biên. Vì vậy ảnh được ghi “cần xem lại”, không dùng nó làm mẫu BB đẹp. EMA20 chỉ cho bối cảnh; entry vẫn phải qua biên của chính mẫu.</div>
+<a href="/volman-models.html">Xem lại sơ đồ khái niệm →</a></header><main><article class="card good">
+          <div class="card-top"><span>BB · 2025-10-13 05:00 UTC</span><span class="badge">Đọc được trên chart</span></div>
+          <h2>BB · cụm cuối tương đối gọn</h2>
+          <a href="volman-real-chart/bb_2025_buy.svg" target="_blank"><img src="volman-real-chart/bb_2025_buy.svg" alt="Chart nến thật BB · cụm cuối tương đối gọn" loading="lazy"></a>
+          <p class="metrics">EMA20 4049.02 · dốc lên 0.47 ATR / 5 nến · close ở trên EMA 1.20 ATR · cụm cuối rộng 0.72 ATR · 12 nến tham chiếu 1.56 ATR</p>
+          <p><b>Đọc tại thời điểm tín hiệu:</b> Giá nằm trên EMA20 đang dốc lên. Bốn nến cuối tạo cụm hẹp sát biên trên; EMA tiến từ dưới lên. Hộp 12 nến là vùng tham chiếu để lấy biên, không nên gọi cả 12 nến là block nén.</p>
+          <p class="prices">Biên 4058.89 · open nến sau 4062.72 · SL 4048.63</p>
+        </article>
+<article class="card warn">
+          <div class="card-top"><span>BB · 2024-04-18 10:15 UTC</span><span class="badge">Ứng viên yếu về hình</span></div>
+          <h2>BB · code nhận nhưng cần xem lại</h2>
+          <a href="volman-real-chart/bb_2024_review.svg" target="_blank"><img src="volman-real-chart/bb_2024_review.svg" alt="Chart nến thật BB · code nhận nhưng cần xem lại" loading="lazy"></a>
+          <p class="metrics">EMA20 2378.26 · dốc lên 0.29 ATR / 5 nến · close ở trên EMA 1.26 ATR · cụm cuối rộng 1.20 ATR · 12 nến tham chiếu 2.21 ATR</p>
+          <p><b>Đọc tại thời điểm tín hiệu:</b> Giá/EMA20 thuận hướng, nhưng nến ngay trước cú phá lùi khá sâu về EMA. Cụm bốn nến cuối không giữ sát biên liên tục như một buildup rõ. Đây là nơi hình lý tưởng và detector đang lệch nhau.</p>
+          <p class="prices">Biên 2380.70 · open nến sau 2381.57 · SL 2376.68</p>
+        </article>
+<article class="card good">
+          <div class="card-top"><span>BB · 2026-03-19 05:30 UTC</span><span class="badge">Đọc được trên chart</span></div>
+          <h2>BB SELL · cụm nhỏ gần EMA20</h2>
+          <a href="volman-real-chart/bb_2026_sell.svg" target="_blank"><img src="volman-real-chart/bb_2026_sell.svg" alt="Chart nến thật BB SELL · cụm nhỏ gần EMA20" loading="lazy"></a>
+          <p class="metrics">EMA20 4848.81 · dốc xuống 0.20 ATR / 5 nến · close ở dưới EMA 1.24 ATR · cụm cuối rộng 0.66 ATR · 12 nến tham chiếu 1.63 ATR</p>
+          <p><b>Đọc tại thời điểm tín hiệu:</b> EMA20 dốc xuống; các nến cuối lặp lại quanh biên dưới, bị giữ dưới EMA. Cú đóng dưới biên là nến xác nhận của code; open nến sau là entry tham chiếu.</p>
+          <p class="prices">Biên 4845.47 · open nến sau 4833.51 · SL 4855.86</p>
+        </article>
+<article class="card neutral">
+          <div class="card-top"><span>PS · 2024-01-15 06:15 UTC</span><span class="badge">Biến thể dự án</span></div>
+          <h2>PS · hồi nhỏ về EMA20</h2>
+          <a href="volman-real-chart/ps_2024_buy.svg" target="_blank"><img src="volman-real-chart/ps_2024_buy.svg" alt="Chart nến thật PS · hồi nhỏ về EMA20" loading="lazy"></a>
+          <p class="metrics">EMA20 2053.90 · dốc lên 0.35 ATR / 5 nến · close ở trên EMA 1.12 ATR</p>
+          <p><b>Đọc tại thời điểm tín hiệu:</b> Sau xung lực, cụm ba nến nhỏ quay về vùng EMA20. Đây là nén cục bộ của pullback, không phải BB nguyên bản; mức phá là đỉnh cụm.</p>
+          <p class="prices">Biên 2055.53 · open nến sau 2056.11 · SL 2053.35</p>
+        </article>
+<article class="card neutral">
+          <div class="card-top"><span>SB · 2024-01-09 19:30 UTC</span><span class="badge">Chuỗi sự kiện</span></div>
+          <h2>SB · xem đúng thứ tự 1 / F / 2</h2>
+          <a href="volman-real-chart/sb_2024_sell.svg" target="_blank"><img src="volman-real-chart/sb_2024_sell.svg" alt="Chart nến thật SB · xem đúng thứ tự 1 / F / 2" loading="lazy"></a>
+          <p class="metrics">EMA20 2029.81 · dốc xuống 0.35 ATR / 5 nến · close ở dưới EMA 0.78 ATR</p>
+          <p><b>Đọc tại thời điểm tín hiệu:</b> EMA20 dốc xuống cho bối cảnh SELL. Đánh dấu phá thứ nhất, nến xác nhận thất bại rồi phá thứ hai; hai pivot gần EMA riêng lẻ chưa đủ gọi SB.</p>
+          <p class="prices">Biên 2028.56 · open nến sau 2027.87 · SL 2030.37</p>
+        </article>
+<article class="card neutral">
+          <div class="card-top"><span>PBP · 2024-01-09 17:30 UTC</span><span class="badge">Biến thể dự án</span></div>
+          <h2>PBP · đường của nhịp hồi thực</h2>
+          <a href="volman-real-chart/pbp_2024_sell.svg" target="_blank"><img src="volman-real-chart/pbp_2024_sell.svg" alt="Chart nến thật PBP · đường của nhịp hồi thực" loading="lazy"></a>
+          <p class="metrics">EMA20 2031.74 · dốc xuống 0.67 ATR / 5 nến · close ở dưới EMA 1.75 ATR</p>
+          <p><b>Đọc tại thời điểm tín hiệu:</b> EMA20 dốc xuống; nhịp hồi tiến về EMA. Đường xanh chỉ nối cực trị trong chính nhịp hồi, không kéo từ một đỉnh xa. Cú phá đường và đáy nến trước tạo tín hiệu.</p>
+          <p class="prices">Biên 2028.57 · open nến sau 2027.43 · SL 2032.38</p>
+        </article><div class="method"><b>Cách dựng:</b> nến và timestamp gốc từ <code>.team/data/xauusd_15m.csv</code>; mỗi ảnh chỉ có 29 nến trước, nến tín hiệu và hai nến sau. Vùng vàng là nến xác nhận; nền xanh là nến sau. Nhận xét “đọc được” và “cần xem lại” là kiểm tra hình học bằng mắt, tách khỏi điều kiện <code>find_signals()</code>; không dùng nến tương lai để chấm mẫu. Đây là bản chuyển thể XAUUSD 15m; sách gốc minh họa chủ yếu EURUSD 70 tick. Số liệu không phải backtest thực thi. <a href="https://moecapital.com/fx/%5BBob_Volman%5D_Forex_Price_Action_Scalping(rasabourse.com).pdf#page=118" target="_blank" rel="noopener noreferrer">Đối chiếu chương Block Break của Volman</a>.</div></main></body></html>
