@@ -2,7 +2,7 @@
 
 Kiểm tra ngày 2026-12-17. Bản 3.5.3 giữ một thuật toán BB/PS/SB/PBP trên mọi khung; khóa nội bộ `PB` vẫn dùng để tương thích dữ liệu cũ. BB và SB là bản lượng hóa từ ý tưởng Volman; PS và PBP là biến thể của dự án. [Báo cáo nghiên cứu 76 tài liệu](../../research/nhat-hoai-trader/SYNTHESIS_76.md) đối chiếu entry, SL, TP với sách và các slide. [Ảnh bốn mẫu trên nến XAUUSD 15m thật](volman-pattern-visual-audit.md) cho thấy biên mẫu, EMA20, giá entry và chuỗi 1/F/2 của SB.
 
-[Atlas HTML các mô hình giả định](../../frontend/public/volman-models.html) phân biệt block nén BB với cụm hồi PS và chuỗi sự kiện SB/PBP. Bộ lọc BB hiện dùng độ rộng hộp, số lần gần biên và bốn nến cuối; nó chưa kiểm tra đầy đủ độ chồng lấn của nhiều nến hoặc độ rõ của cả hai biên như người đọc biểu đồ. Vì thế ảnh nến thật xác nhận hình học do code tính, chưa chứng minh mọi BB được chọn đều là block chất lượng theo sách.
+[Atlas HTML các mô hình giả định](../../frontend/public/volman-models.html) đánh dấu nơi giá tương tác EMA20 trong từng mẫu, đồng thời phân biệt block nén BB với cụm hồi PS và chuỗi sự kiện SB/PBP. EMA20 dùng để đọc hướng và áp lực; biên của chính mẫu mới là mức kích hoạt. Bộ lọc BB hiện dùng độ rộng hộp, số lần gần biên và bốn nến cuối; nó chưa kiểm tra đầy đủ độ chồng lấn của nhiều nến hoặc độ rõ của cả hai biên như người đọc biểu đồ. Vì thế ảnh nến thật xác nhận hình học do code tính, chưa chứng minh mọi BB được chọn đều là block chất lượng theo sách.
 
 ## Điều đã sửa
 

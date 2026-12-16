@@ -26,27 +26,42 @@ def bars_from_closes(closes: list[float]) -> list[dict[str, float]]:
 SCENARIOS = [
     dict(id="bb_end", setup="BB", title="BB · block ở cuối pullback", tag="Nén thật · bối cảnh 1",
          detail="Sau nhịp hồi về EMA20, nhiều nến đi ngang và chồng lấn trong hộp nhỏ. Biên theo hướng giao dịch được thử nhiều lần; phá biên mới là tín hiệu.",
+         ema_buy="EMA20 dốc lên; đáy hồi về vùng EMA. Sau đó EMA tiến vào phần dưới block, còn giá liên tục thử biên trên.",
+         ema_sell="EMA20 dốc xuống; đỉnh hồi về vùng EMA. Sau đó EMA tiến vào phần trên block, còn giá liên tục thử biên dưới.",
+         ema_focus=(8, 14), ema_caption="EMA20 + block sát biên",
          closes=[40, 44, 49, 55, 61, 64, 61, 58, 56, 57, 58, 57, 59, 58, 59, 64, 69],
          ema=[42, 43, 44, 46, 48, 50, 52, 54, 55, 55.5, 56, 56.5, 57, 57.4, 57.8, 58.3, 59],
          box=(8, 14, 54, 60.1), barrier=60.1, signal=15, markers=[(8, "hồi"), (12, "chạm 1"), (14, "chạm 2")]),
     dict(id="bb_horizontal", setup="BB", title="BB · block là pullback ngang", tag="Nén thật · bối cảnh 2",
          detail="Sau xung lực, giá không hồi sâu mà dừng theo chiều ngang. Hộp nhỏ là chính nhịp pullback; không cần đường xu hướng chéo.",
+         ema_buy="EMA20 dốc lên từ dưới và tiến sát đáy hộp. Giá giữ phía trên EMA trong lúc đi ngang rồi phá biên trên.",
+         ema_sell="EMA20 dốc xuống từ trên và tiến sát đỉnh hộp. Giá giữ phía dưới EMA trong lúc đi ngang rồi phá biên dưới.",
+         ema_focus=(14,), ema_caption="EMA20 tiến sát hộp",
          closes=[40, 44, 49, 54, 60, 66, 68, 67, 66, 68, 67, 68, 67, 68, 67, 72, 76],
          ema=[42, 43, 44, 46, 48, 51, 54, 56, 58, 59, 60, 61, 62, 63, 64, 65, 66],
          box=(7, 14, 64, 69.1), barrier=69.1, signal=15, markers=[(9, "chạm 1"), (13, "chạm 2")]),
     dict(id="ps", setup="PS", title="PS · cụm hồi gần EMA20", tag="Biến thể dự án · nén cục bộ",
          detail="Có xung lực trước, rồi cụm hồi ngắn, thân/râu tương đối nhỏ và chồng lấn gần EMA20. Phá cực trị cụm hồi; PS không thuộc bảy tên setup gốc.",
+         ema_buy="EMA20 dốc lên; cụm hồi nhỏ quay về/chạm EMA. Giá phải phá đỉnh cụm, chạm EMA một mình chưa phải entry.",
+         ema_sell="EMA20 dốc xuống; cụm hồi nhỏ quay về/chạm EMA. Giá phải phá đáy cụm, chạm EMA một mình chưa phải entry.",
+         ema_focus=(10, 11), ema_caption="cụm hồi sát EMA20",
          closes=[40, 44, 49, 55, 61, 66, 68, 65, 62, 60, 59, 60, 64, 69],
          ema=[41, 42, 44, 46, 49, 52, 55, 57, 58, 58.5, 59, 59.4, 60, 61],
          box=(9, 11, 57, 63), barrier=63, signal=12, markers=[(6, "xung lực"), (10, "cụm nhỏ")]),
     dict(id="sb", setup="SB", title="SB · phá đầu thất bại, phá lần hai", tag="Chuỗi sự kiện · không cần hộp",
          detail="Hồi về EMA20 → phá lần 1 → quay lại, không đi tiếp → phá lần 2. Hai pivot gần nhau mà thiếu lần phá thất bại không tạo SB.",
+         ema_buy="EMA20 dốc lên; nhịp hồi thử vùng EMA. Sau lần phá 1 thất bại, chờ lần phá 2; EMA không thay cho thứ tự 1/F/2.",
+         ema_sell="EMA20 dốc xuống; nhịp hồi thử vùng EMA. Sau lần phá 1 thất bại, chờ lần phá 2; EMA không thay cho thứ tự 1/F/2.",
+         ema_focus=(8, 12), ema_caption="hai lần thử vùng EMA20",
          closes=[40, 44, 49, 55, 61, 65, 62, 59, 57, 60, 63, 60, 58, 60, 64, 68],
          ema=[41, 42, 44, 47, 50, 53, 55, 56, 57, 57.5, 58, 58.5, 59, 59.5, 60, 61],
          box=None, barrier=61.1, signal=14, markers=[(10, "1"), (12, "F"), (14, "2")],
          zone=(8, 13, 55, 65)),
     dict(id="pbp", setup="PBP", title="PBP · phá đường của nhịp hồi", tag="Biến thể từ sách khác · hồi có dốc",
          detail="Sau xung lực, nhịp hồi chéo có các cực trị đi ngược xu hướng. Đường chỉ nối các điểm của chính nhịp hồi; tín hiệu phá đường và cực trị nến trước.",
+         ema_buy="EMA20 dốc lên và nhịp hồi tiến về EMA. Entry là phá đường hồi màu xanh cùng cực trị nến trước, không phải cắt EMA.",
+         ema_sell="EMA20 dốc xuống và nhịp hồi tiến về EMA. Entry là phá đường hồi màu xanh cùng cực trị nến trước, không phải cắt EMA.",
+         ema_focus=(10,), ema_caption="hồi về EMA20",
          closes=[40, 44, 49, 55, 61, 67, 66, 63, 61, 59, 58, 60, 65, 70],
          ema=[41, 42, 44, 47, 50, 53, 55, 57, 58, 59, 59.5, 60, 60.5, 61],
          box=None, barrier=62, signal=12, markers=[(5, "đỉnh"), (10, "hồi")],
@@ -56,21 +71,29 @@ SCENARIOS = [
 INVALID = [
     dict(id="tiny_far", title="Nến nhỏ nhưng xa EMA / thiếu bối cảnh",
          detail="Vài nến nhỏ một mình không chứng minh có block tốt. Cần xem vùng giá chồng lấn, biên rõ và vị trí trong xu hướng/range.",
+         ema_rule="EMA20 dốc lên nhưng cụm nến đứng quá xa đường; kích thước nến nhỏ không sửa được vị trí kém.",
+         ema_focus=(9,), ema_caption="xa EMA20",
          closes=[40, 44, 49, 55, 62, 69, 72, 73, 72, 73, 72, 76],
          ema=[40, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61],
          box=(7, 10, 70, 75), barrier=75, signal=11, markers=[(9, "xa EMA")]),
     dict(id="false_break", title="Phá thẳng từ đáy range, thiếu buildup",
          detail="Giá lao từ biên đối diện tới biên trên rồi phá ngay. Đó không phải cụm nén áp sát biên; sách mô tả đây là bối cảnh dễ thành false break.",
+         ema_rule="EMA20 gần phẳng giữa range; giá lao qua EMA và biên trên trong một nhịp, chưa bị kẹp giữa EMA và biên.",
+         ema_focus=(7,), ema_caption="EMA20 phẳng · không buildup",
          closes=[50, 55, 49, 54, 48, 55, 49, 48, 54, 65, 51, 47],
          ema=[50, 50, 50, 50, 50, 50, 50, 50, 51, 52, 52, 51],
          box=(1, 8, 46, 56.1), barrier=56.1, signal=9, markers=[(7, "từ đáy"), (10, "quay lại")]),
     dict(id="tease", title="Cụm nhỏ ở giữa range, chưa áp sát biên",
          detail="Giá phá mép cụm nhỏ nhưng còn cách biên range lớn. Đây chỉ là tease của biên, chưa phải phá range có buildup tại biên.",
+         ema_rule="EMA20 gần phẳng xuyên qua cụm giữa range; cụm chưa nằm giữa EMA và biên ngoài cần phá.",
+         ema_focus=(8,), ema_caption="cụm giữa range",
          closes=[49, 52, 55, 59, 62, 58, 56, 57, 56, 57, 60, 61, 58],
          ema=[51, 52, 53, 54, 55, 56, 56, 56.2, 56.4, 56.6, 57, 57.5, 58],
          box=(6, 9, 54, 59), barrier=65, signal=10, markers=[(8, "cụm giữa"), (10, "chưa qua biên")]),
     dict(id="two_pivots", title="Hai pivot nhưng không có break 1 thất bại",
          detail="Hai đáy hồi cao dần có thể là cấu trúc tăng, nhưng chưa đủ để gọi SB nếu không xác định được break lần đầu rồi thất bại.",
+         ema_rule="Hai pivot đều gần EMA20 nhưng vị trí đẹp quanh EMA không tạo ra sự kiện phá 1 → thất bại → phá 2.",
+         ema_focus=(7, 10), ema_caption="gần EMA ≠ SB",
          closes=[40, 45, 50, 56, 62, 65, 61, 58, 59, 60, 59, 61, 60, 64, 68],
          ema=[42, 43, 45, 48, 51, 54, 56, 57, 58, 58.5, 59, 59.5, 60, 60.5, 61],
          box=None, barrier=63, signal=13, markers=[(7, "pivot 1"), (10, "pivot 2")]),
@@ -105,6 +128,14 @@ def svg_for(data: dict, sell: bool = False, invalid: bool = False) -> str:
     for j in range(1, 4):
         gy = 28 + j * 60
         out.append(f'<line x1="38" x2="718" y1="{gy}" y2="{gy}" stroke="#2a3749" stroke-dasharray="3 6"/>')
+    if data.get("setup") == "BB":
+        a, b, *_ = data["box"]
+        barrier_y = y(transform(data["barrier"]))
+        corridor = [(x(a), barrier_y), (x(b), barrier_y)] + [
+            (x(i), y(ema[i])) for i in range(b, a - 1, -1)
+        ]
+        points = " ".join(f"{px:.1f},{py:.1f}" for px, py in corridor)
+        out.append(f'<polygon points="{points}" fill="#f59e0b" fill-opacity=".13"/>')
     if data.get("box"):
         a, b, p, q = data["box"]
         upper, lower = sorted((y(transform(p)), y(transform(q))))
@@ -119,6 +150,13 @@ def svg_for(data: dict, sell: bool = False, invalid: bool = False) -> str:
         out.append(f'<text x="724" y="{yy+4:.1f}" fill="#f5bb5b" font-size="11" font-family="Arial">BIÊN</text>')
     pts = " ".join(f"{x(i)},{y(v):.1f}" for i, v in enumerate(ema))
     out.append(f'<polyline points="{pts}" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>')
+    for i in data.get("ema_focus", ()):
+        center = y(ema[i])
+        wick = y(bars[i]["h" if sell else "l"])
+        out.append(f'<line x1="{x(i)+15}" x2="{x(i)+15}" y1="{center:.1f}" y2="{wick:.1f}" stroke="#ffcf73" stroke-width="1.6" stroke-dasharray="3 3"/>')
+        out.append(f'<circle cx="{x(i)}" cy="{center:.1f}" r="11" fill="#f59e0b" fill-opacity=".12" stroke="#ffcf73" stroke-width="1.7"/>')
+    caption = escape(data.get("ema_caption", "EMA20"))
+    out.append(f'<text x="48" y="19" fill="#ffcf73" font-size="12" font-weight="700" font-family="Arial">{caption}</text>')
     if data.get("diagonal"):
         a, p, b, q = data["diagonal"]
         out.append(f'<line x1="{x(a)}" y1="{y(transform(p)):.1f}" x2="{x(b)}" y2="{y(transform(q)):.1f}" stroke="#86a7ff" stroke-width="2.3" stroke-dasharray="6 4"/>')
@@ -149,10 +187,12 @@ def card(data: dict, sell: bool | None = None, invalid: bool = False) -> str:
     asset = f"{data['id']}-{suffix}.svg" if not invalid else f"{data['id']}.svg"
     title = data["title"] + (" · SELL" if sell else " · BUY") if not invalid else data["title"]
     tag = "Ví dụ loại bỏ" if invalid else data["tag"]
+    ema_rule = data["ema_rule"] if invalid else data["ema_sell" if sell else "ema_buy"]
     return f'''<article class="card {'invalid' if invalid else ''}">
       <div class="card-head"><span class="tag">{escape(tag)}</span><span class="direction">{'SELL' if sell else 'BUY' if not invalid else 'LOẠI'}</span></div>
       <h3>{escape(title)}</h3>
       <a href="volman-models/{asset}" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/{asset}" alt="Sơ đồ {escape(title)}" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>{escape(ema_rule)}</div>
       <p>{escape(data['detail'])}</p>
       <a class="asset-link" href="volman-models/{asset}" download>Tải ảnh SVG ↗</a>
     </article>'''
@@ -191,27 +231,29 @@ def main() -> None:
   .tag {{color:#65d3d9;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.08em}} .invalid .tag {{color:#f4a899}}
   .direction {{border-radius:8px;padding:5px 8px;background:#273b4f;color:#d2e7f5;font-weight:800;font-size:11px;letter-spacing:.1em}}
   .card h3 {{font-size:1.24rem;margin:11px 0 15px}} .card img {{width:100%;height:auto;border-radius:10px;display:block;background:#101827}}
+  .ema-rule {{margin-top:15px;padding:13px 14px;border-radius:10px;border:1px solid #8b6839;background:#2c2930;color:#f4dbac;font-size:14px;line-height:1.5}}
+  .ema-rule b {{color:#ffca6b}}
   .card p {{min-height:3.2em;line-height:1.55;color:#bdcce0;margin:16px 0 8px;font-size:14px}} .asset-link {{font-size:13px;text-decoration:none}}
   .source {{line-height:1.7;color:#aebfd3;margin-top:45px;padding:20px 0;border-top:1px solid #344b61}}
   @media(max-width:900px) {{.definition {{grid-template-columns:repeat(2,1fr)}} .grid {{grid-template-columns:1fr}} .section-head {{display:block}} .section-head p {{margin-top:10px}}}}
   @media(max-width:550px) {{header {{padding:42px 20px}} main {{padding:22px 12px 65px}} .definition {{grid-template-columns:1fr}} .card {{padding:12px}}}}
 </style></head><body>
 <header><div class="eyebrow">Atlas nghiên cứu · 17/12/2026</div><h1>Block nén là cụm nến chồng lấn có biên rõ</h1>
-<p class="intro">Những hình dưới đây là <b>nến giả định</b> để kiểm tra cách đọc mẫu. Với BB, hãy tìm một cụm nến chồng lấn trong biên hẹp, biên được thử nhiều lần và vị trí có ý nghĩa. Một vài nến nhỏ hoặc chỉ nằm gần EMA20 chưa đủ để gọi là block nén. SB là chuỗi phá–thất bại–phá lại; PBP là phá đường của nhịp hồi.</p>
+<p class="intro">Những hình dưới đây là <b>nến giả định</b> để kiểm tra cách đọc mẫu. <b>Đường cam là EMA20; vòng cam đánh dấu nơi giá và EMA tương tác.</b> EMA giúp đọc hướng và sức ép, còn điểm kích hoạt là biên của chính mẫu. Với BB, hãy tìm một cụm nến chồng lấn trong biên hẹp, biên được thử nhiều lần và vị trí có ý nghĩa. SB là chuỗi phá–thất bại–phá lại; PBP là phá đường của nhịp hồi.</p>
 <div class="pillrow"><span class="pill">10 ảnh mô hình · BUY và SELL</span><span class="pill">4 ảnh dễ nhận nhầm</span><span class="pill">Mỗi ảnh tải SVG riêng</span></div></header>
 <main>
 <div class="definition">
-  <div><strong>BB · block</strong><span>Nhiều nến cùng mắc trong một khoảng giá tương đối hẹp; phần thân và râu chồng lấn. Cả hai biên nên có các lần chạm rõ. Không cần hai trendline hội tụ hay nến nhỏ dần đều đặn.</span></div>
-  <div><strong>PS · biến thể</strong><span>Cụm hồi ngắn và nhỏ gần EMA20 sau xung lực. Nén ở đây là cục bộ của pullback; không biến ba nến nhỏ thành một BB nguyên bản.</span></div>
-  <div><strong>SB · lần phá hai</strong><span>Phá lần đầu không chạy, giá quay lại, rồi phá lần hai. Chữ “nén” không phải điều kiện định nghĩa; phải thấy đúng thứ tự sự kiện.</span></div>
-  <div><strong>PBP · biến thể</strong><span>Nhịp hồi có dốc và đường nối ngay chính nhịp đó. Phá đường hồi; đường trendline kéo từ xa không phải một phần của mẫu.</span></div>
+  <div><strong>BB · EMA ép vào hộp</strong><span>Trong trend, EMA20 dốc cùng hướng. Giá hồi về EMA hoặc EMA tiến sát hộp đi ngang; vùng giữa EMA và biên phá thu hẹp. Hộp vẫn phải có nến chồng lấn và biên rõ.</span></div>
+  <div><strong>PS · hồi về EMA</strong><span>Sau xung lực, cụm hồi ngắn gần/chạm EMA20 đang dốc cùng trend. Nén là cục bộ của pullback; entry vẫn là phá cực trị cụm.</span></div>
+  <div><strong>SB · thử EMA hai lần</strong><span>Pullback trở lại vùng EMA20, phá lần đầu rồi thất bại, cuối cùng phá lần hai. EMA cho bối cảnh; thứ tự 1/F/2 quyết định setup.</span></div>
+  <div><strong>PBP · hồi chéo về EMA</strong><span>Nhịp hồi có dốc tiến về EMA20. Đường phá nối cực trị của chính nhịp hồi; không dùng EMA như đường entry.</span></div>
 </div>
-<div class="note"><b>Điểm tôi sửa trong cách diễn giải:</b> code hiện xét hộp BB 12 nến, phần cuối 4 nến, PS 3 nến và một số ngưỡng ATR. Đây là phép lượng hóa của dự án, chưa tự kiểm tra đầy đủ độ chồng lấn, độ rõ của cả hai biên hoặc buildup sát biên range theo cách đọc bằng mắt. Hình giả định này mô tả <em>cấu trúc cần thấy</em>, không xác nhận mọi tín hiệu hiện có đều đạt.</div>
+<div class="note"><b>Cách đọc EMA trong nhánh code hiện tại:</b> BUY yêu cầu EMA20 dốc lên và giá thuận hướng, SELL đối xứng. Giá chạm EMA không tự sinh entry; cần phá mức của BB/PS/SB/PBP. Sách dùng EMA20 để đọc áp lực thị trường cùng với đỉnh/đáy giá, không xem đường EMA là hỗ trợ/kháng cự tuyệt đối; BB gốc còn có thể xuất hiện khi thị trường không trending. Code hiện thêm EMA50 và xu hướng D1 làm bộ lọc dự án. Bộ lọc BB 12 nến/4 nến cuối chưa kiểm tra đầy đủ độ chồng lấn và độ rõ của hai biên.</div>
 <div class="section-head"><h2>01 · Mô hình đang xét trong dự án</h2><p>BB có hai bối cảnh hay gặp, mỗi bối cảnh vẽ cả BUY và SELL. PS, SB, PBP cũng được vẽ hai chiều.</p></div>
 <div class="grid">{active_cards}</div>
 <div class="section-head"><h2>02 · Trường hợp không được gọi là nén hợp lệ</h2><p>Các hình này cho thấy điều kiện bị thiếu. Một cú phá vẫn có thể đi tiếp, nhưng tên setup không nên được gán sai.</p></div>
 <div class="grid">{invalid_cards}</div>
-<div class="source"><b>Nguồn đối chiếu:</b> <a href="{BOOK}#page=120" target="_blank" rel="noopener noreferrer">Bob Volman, chương Block Break</a>, <a href="{BOOK}#page=90" target="_blank" rel="noopener noreferrer">Second Break</a>, <a href="{BOOK}#page=145" target="_blank" rel="noopener noreferrer">Range Break và bẫy false/tease</a>. PS và PBP là nhãn biến thể trong dự án; PBP lấy ý tưởng từ <i>Understanding Price Action</i> và không nằm trong bảy setup của <i>Forex Price Action Scalping</i>. Hình chỉ minh họa cấu trúc, không phải tín hiệu giao dịch hoặc kết quả backtest.</div>
+<div class="source"><b>Nguồn đối chiếu:</b> <a href="{BOOK}#page=120" target="_blank" rel="noopener noreferrer">Bob Volman, Block Break và EMA20</a>, <a href="{BOOK}#page=90" target="_blank" rel="noopener noreferrer">Second Break</a>, <a href="{BOOK}#page=52" target="_blank" rel="noopener noreferrer">pullback quanh EMA20</a>, <a href="{BOOK}#page=145" target="_blank" rel="noopener noreferrer">Range Break và bẫy false/tease</a>. PS và PBP là nhãn biến thể trong dự án; PBP lấy ý tưởng từ <i>Understanding Price Action</i> và không nằm trong bảy setup của <i>Forex Price Action Scalping</i>. Hình chỉ minh họa cấu trúc, không phải tín hiệu giao dịch hoặc kết quả backtest.</div>
 </main></body></html>'''
     (OUT / "volman-models.html").write_text(html, encoding="utf-8")
     print(f"Wrote {len(SCENARIOS) * 2 + len(INVALID)} SVG diagrams and volman-models.html")

@@ -4,10 +4,14 @@
 <line x1="38" x2="718" y1="88" y2="88" stroke="#2a3749" stroke-dasharray="3 6"/>
 <line x1="38" x2="718" y1="148" y2="148" stroke="#2a3749" stroke-dasharray="3 6"/>
 <line x1="38" x2="718" y1="208" y2="208" stroke="#2a3749" stroke-dasharray="3 6"/>
+<polygon points="315.0,92.7 574.0,92.7 574.0,116.4 537.0,121.1 500.0,125.7 463.0,130.4 426.0,135.0 389.0,139.6 352.0,144.3 315.0,153.6" fill="#f59e0b" fill-opacity=".13"/>
 <rect x="300" y="92.7" width="289" height="23.7" fill="#165b69" fill-opacity=".34" stroke="#54bfd0" stroke-width="1.5" stroke-dasharray="5 4"/>
 <line x1="224" x2="636" y1="92.7" y2="92.7" stroke="#f5bb5b" stroke-width="2" stroke-dasharray="8 5"/>
 <text x="724" y="96.7" fill="#f5bb5b" font-size="11" font-family="Arial">BIÊN</text>
 <polyline points="56,218.6 93,213.9 130,209.3 167,200.0 204,190.7 241,176.8 278,162.9 315,153.6 352,144.3 389,139.6 426,135.0 463,130.4 500,125.7 537,121.1 574,116.4 611,111.8 648,107.1" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="589" x2="589" y1="116.4" y2="107.6" stroke="#ffcf73" stroke-width="1.6" stroke-dasharray="3 3"/>
+<circle cx="574" cy="116.4" r="11" fill="#f59e0b" fill-opacity=".12" stroke="#ffcf73" stroke-width="1.7"/>
+<text x="48" y="19" fill="#ffcf73" font-size="12" font-weight="700" font-family="Arial">EMA20 tiến sát hộp</text>
 <line x1="56" x2="56" y1="222.8" y2="240.4" stroke="#2ac7a1" stroke-width="2"/>
 <rect x="48" y="227.9" width="16" height="7.4" rx="1.5" fill="#2ac7a1"/>
 <line x1="93" x2="93" y1="204.2" y2="233.0" stroke="#2ac7a1" stroke-width="2"/>

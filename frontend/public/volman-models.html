@@ -22,27 +22,30 @@
   .tag {color:#65d3d9;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.08em} .invalid .tag {color:#f4a899}
   .direction {border-radius:8px;padding:5px 8px;background:#273b4f;color:#d2e7f5;font-weight:800;font-size:11px;letter-spacing:.1em}
   .card h3 {font-size:1.24rem;margin:11px 0 15px} .card img {width:100%;height:auto;border-radius:10px;display:block;background:#101827}
+  .ema-rule {margin-top:15px;padding:13px 14px;border-radius:10px;border:1px solid #8b6839;background:#2c2930;color:#f4dbac;font-size:14px;line-height:1.5}
+  .ema-rule b {color:#ffca6b}
   .card p {min-height:3.2em;line-height:1.55;color:#bdcce0;margin:16px 0 8px;font-size:14px} .asset-link {font-size:13px;text-decoration:none}
   .source {line-height:1.7;color:#aebfd3;margin-top:45px;padding:20px 0;border-top:1px solid #344b61}
   @media(max-width:900px) {.definition {grid-template-columns:repeat(2,1fr)} .grid {grid-template-columns:1fr} .section-head {display:block} .section-head p {margin-top:10px}}
   @media(max-width:550px) {header {padding:42px 20px} main {padding:22px 12px 65px} .definition {grid-template-columns:1fr} .card {padding:12px}}
 </style></head><body>
 <header><div class="eyebrow">Atlas nghiên cứu · 17/12/2026</div><h1>Block nén là cụm nến chồng lấn có biên rõ</h1>
-<p class="intro">Những hình dưới đây là <b>nến giả định</b> để kiểm tra cách đọc mẫu. Với BB, hãy tìm một cụm nến chồng lấn trong biên hẹp, biên được thử nhiều lần và vị trí có ý nghĩa. Một vài nến nhỏ hoặc chỉ nằm gần EMA20 chưa đủ để gọi là block nén. SB là chuỗi phá–thất bại–phá lại; PBP là phá đường của nhịp hồi.</p>
+<p class="intro">Những hình dưới đây là <b>nến giả định</b> để kiểm tra cách đọc mẫu. <b>Đường cam là EMA20; vòng cam đánh dấu nơi giá và EMA tương tác.</b> EMA giúp đọc hướng và sức ép, còn điểm kích hoạt là biên của chính mẫu. Với BB, hãy tìm một cụm nến chồng lấn trong biên hẹp, biên được thử nhiều lần và vị trí có ý nghĩa. SB là chuỗi phá–thất bại–phá lại; PBP là phá đường của nhịp hồi.</p>
 <div class="pillrow"><span class="pill">10 ảnh mô hình · BUY và SELL</span><span class="pill">4 ảnh dễ nhận nhầm</span><span class="pill">Mỗi ảnh tải SVG riêng</span></div></header>
 <main>
 <div class="definition">
-  <div><strong>BB · block</strong><span>Nhiều nến cùng mắc trong một khoảng giá tương đối hẹp; phần thân và râu chồng lấn. Cả hai biên nên có các lần chạm rõ. Không cần hai trendline hội tụ hay nến nhỏ dần đều đặn.</span></div>
-  <div><strong>PS · biến thể</strong><span>Cụm hồi ngắn và nhỏ gần EMA20 sau xung lực. Nén ở đây là cục bộ của pullback; không biến ba nến nhỏ thành một BB nguyên bản.</span></div>
-  <div><strong>SB · lần phá hai</strong><span>Phá lần đầu không chạy, giá quay lại, rồi phá lần hai. Chữ “nén” không phải điều kiện định nghĩa; phải thấy đúng thứ tự sự kiện.</span></div>
-  <div><strong>PBP · biến thể</strong><span>Nhịp hồi có dốc và đường nối ngay chính nhịp đó. Phá đường hồi; đường trendline kéo từ xa không phải một phần của mẫu.</span></div>
+  <div><strong>BB · EMA ép vào hộp</strong><span>Trong trend, EMA20 dốc cùng hướng. Giá hồi về EMA hoặc EMA tiến sát hộp đi ngang; vùng giữa EMA và biên phá thu hẹp. Hộp vẫn phải có nến chồng lấn và biên rõ.</span></div>
+  <div><strong>PS · hồi về EMA</strong><span>Sau xung lực, cụm hồi ngắn gần/chạm EMA20 đang dốc cùng trend. Nén là cục bộ của pullback; entry vẫn là phá cực trị cụm.</span></div>
+  <div><strong>SB · thử EMA hai lần</strong><span>Pullback trở lại vùng EMA20, phá lần đầu rồi thất bại, cuối cùng phá lần hai. EMA cho bối cảnh; thứ tự 1/F/2 quyết định setup.</span></div>
+  <div><strong>PBP · hồi chéo về EMA</strong><span>Nhịp hồi có dốc tiến về EMA20. Đường phá nối cực trị của chính nhịp hồi; không dùng EMA như đường entry.</span></div>
 </div>
-<div class="note"><b>Điểm tôi sửa trong cách diễn giải:</b> code hiện xét hộp BB 12 nến, phần cuối 4 nến, PS 3 nến và một số ngưỡng ATR. Đây là phép lượng hóa của dự án, chưa tự kiểm tra đầy đủ độ chồng lấn, độ rõ của cả hai biên hoặc buildup sát biên range theo cách đọc bằng mắt. Hình giả định này mô tả <em>cấu trúc cần thấy</em>, không xác nhận mọi tín hiệu hiện có đều đạt.</div>
+<div class="note"><b>Cách đọc EMA trong nhánh code hiện tại:</b> BUY yêu cầu EMA20 dốc lên và giá thuận hướng, SELL đối xứng. Giá chạm EMA không tự sinh entry; cần phá mức của BB/PS/SB/PBP. Sách dùng EMA20 để đọc áp lực thị trường cùng với đỉnh/đáy giá, không xem đường EMA là hỗ trợ/kháng cự tuyệt đối; BB gốc còn có thể xuất hiện khi thị trường không trending. Code hiện thêm EMA50 và xu hướng D1 làm bộ lọc dự án. Bộ lọc BB 12 nến/4 nến cuối chưa kiểm tra đầy đủ độ chồng lấn và độ rõ của hai biên.</div>
 <div class="section-head"><h2>01 · Mô hình đang xét trong dự án</h2><p>BB có hai bối cảnh hay gặp, mỗi bối cảnh vẽ cả BUY và SELL. PS, SB, PBP cũng được vẽ hai chiều.</p></div>
 <div class="grid"><article class="card ">
       <div class="card-head"><span class="tag">Nén thật · bối cảnh 1</span><span class="direction">BUY</span></div>
       <h3>BB · block ở cuối pullback · BUY</h3>
       <a href="volman-models/bb_end-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/bb_end-buy.svg" alt="Sơ đồ BB · block ở cuối pullback · BUY" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc lên; đáy hồi về vùng EMA. Sau đó EMA tiến vào phần dưới block, còn giá liên tục thử biên trên.</div>
       <p>Sau nhịp hồi về EMA20, nhiều nến đi ngang và chồng lấn trong hộp nhỏ. Biên theo hướng giao dịch được thử nhiều lần; phá biên mới là tín hiệu.</p>
       <a class="asset-link" href="volman-models/bb_end-buy.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -50,6 +53,7 @@
       <div class="card-head"><span class="tag">Nén thật · bối cảnh 1</span><span class="direction">SELL</span></div>
       <h3>BB · block ở cuối pullback · SELL</h3>
       <a href="volman-models/bb_end-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/bb_end-sell.svg" alt="Sơ đồ BB · block ở cuối pullback · SELL" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc xuống; đỉnh hồi về vùng EMA. Sau đó EMA tiến vào phần trên block, còn giá liên tục thử biên dưới.</div>
       <p>Sau nhịp hồi về EMA20, nhiều nến đi ngang và chồng lấn trong hộp nhỏ. Biên theo hướng giao dịch được thử nhiều lần; phá biên mới là tín hiệu.</p>
       <a class="asset-link" href="volman-models/bb_end-sell.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -57,6 +61,7 @@
       <div class="card-head"><span class="tag">Nén thật · bối cảnh 2</span><span class="direction">BUY</span></div>
       <h3>BB · block là pullback ngang · BUY</h3>
       <a href="volman-models/bb_horizontal-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/bb_horizontal-buy.svg" alt="Sơ đồ BB · block là pullback ngang · BUY" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc lên từ dưới và tiến sát đáy hộp. Giá giữ phía trên EMA trong lúc đi ngang rồi phá biên trên.</div>
       <p>Sau xung lực, giá không hồi sâu mà dừng theo chiều ngang. Hộp nhỏ là chính nhịp pullback; không cần đường xu hướng chéo.</p>
       <a class="asset-link" href="volman-models/bb_horizontal-buy.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -64,6 +69,7 @@
       <div class="card-head"><span class="tag">Nén thật · bối cảnh 2</span><span class="direction">SELL</span></div>
       <h3>BB · block là pullback ngang · SELL</h3>
       <a href="volman-models/bb_horizontal-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/bb_horizontal-sell.svg" alt="Sơ đồ BB · block là pullback ngang · SELL" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc xuống từ trên và tiến sát đỉnh hộp. Giá giữ phía dưới EMA trong lúc đi ngang rồi phá biên dưới.</div>
       <p>Sau xung lực, giá không hồi sâu mà dừng theo chiều ngang. Hộp nhỏ là chính nhịp pullback; không cần đường xu hướng chéo.</p>
       <a class="asset-link" href="volman-models/bb_horizontal-sell.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -71,6 +77,7 @@
       <div class="card-head"><span class="tag">Biến thể dự án · nén cục bộ</span><span class="direction">BUY</span></div>
       <h3>PS · cụm hồi gần EMA20 · BUY</h3>
       <a href="volman-models/ps-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/ps-buy.svg" alt="Sơ đồ PS · cụm hồi gần EMA20 · BUY" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc lên; cụm hồi nhỏ quay về/chạm EMA. Giá phải phá đỉnh cụm, chạm EMA một mình chưa phải entry.</div>
       <p>Có xung lực trước, rồi cụm hồi ngắn, thân/râu tương đối nhỏ và chồng lấn gần EMA20. Phá cực trị cụm hồi; PS không thuộc bảy tên setup gốc.</p>
       <a class="asset-link" href="volman-models/ps-buy.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -78,6 +85,7 @@
       <div class="card-head"><span class="tag">Biến thể dự án · nén cục bộ</span><span class="direction">SELL</span></div>
       <h3>PS · cụm hồi gần EMA20 · SELL</h3>
       <a href="volman-models/ps-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/ps-sell.svg" alt="Sơ đồ PS · cụm hồi gần EMA20 · SELL" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc xuống; cụm hồi nhỏ quay về/chạm EMA. Giá phải phá đáy cụm, chạm EMA một mình chưa phải entry.</div>
       <p>Có xung lực trước, rồi cụm hồi ngắn, thân/râu tương đối nhỏ và chồng lấn gần EMA20. Phá cực trị cụm hồi; PS không thuộc bảy tên setup gốc.</p>
       <a class="asset-link" href="volman-models/ps-sell.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -85,6 +93,7 @@
       <div class="card-head"><span class="tag">Chuỗi sự kiện · không cần hộp</span><span class="direction">BUY</span></div>
       <h3>SB · phá đầu thất bại, phá lần hai · BUY</h3>
       <a href="volman-models/sb-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/sb-buy.svg" alt="Sơ đồ SB · phá đầu thất bại, phá lần hai · BUY" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc lên; nhịp hồi thử vùng EMA. Sau lần phá 1 thất bại, chờ lần phá 2; EMA không thay cho thứ tự 1/F/2.</div>
       <p>Hồi về EMA20 → phá lần 1 → quay lại, không đi tiếp → phá lần 2. Hai pivot gần nhau mà thiếu lần phá thất bại không tạo SB.</p>
       <a class="asset-link" href="volman-models/sb-buy.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -92,6 +101,7 @@
       <div class="card-head"><span class="tag">Chuỗi sự kiện · không cần hộp</span><span class="direction">SELL</span></div>
       <h3>SB · phá đầu thất bại, phá lần hai · SELL</h3>
       <a href="volman-models/sb-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/sb-sell.svg" alt="Sơ đồ SB · phá đầu thất bại, phá lần hai · SELL" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc xuống; nhịp hồi thử vùng EMA. Sau lần phá 1 thất bại, chờ lần phá 2; EMA không thay cho thứ tự 1/F/2.</div>
       <p>Hồi về EMA20 → phá lần 1 → quay lại, không đi tiếp → phá lần 2. Hai pivot gần nhau mà thiếu lần phá thất bại không tạo SB.</p>
       <a class="asset-link" href="volman-models/sb-sell.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -99,6 +109,7 @@
       <div class="card-head"><span class="tag">Biến thể từ sách khác · hồi có dốc</span><span class="direction">BUY</span></div>
       <h3>PBP · phá đường của nhịp hồi · BUY</h3>
       <a href="volman-models/pbp-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/pbp-buy.svg" alt="Sơ đồ PBP · phá đường của nhịp hồi · BUY" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc lên và nhịp hồi tiến về EMA. Entry là phá đường hồi màu xanh cùng cực trị nến trước, không phải cắt EMA.</div>
       <p>Sau xung lực, nhịp hồi chéo có các cực trị đi ngược xu hướng. Đường chỉ nối các điểm của chính nhịp hồi; tín hiệu phá đường và cực trị nến trước.</p>
       <a class="asset-link" href="volman-models/pbp-buy.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -106,6 +117,7 @@
       <div class="card-head"><span class="tag">Biến thể từ sách khác · hồi có dốc</span><span class="direction">SELL</span></div>
       <h3>PBP · phá đường của nhịp hồi · SELL</h3>
       <a href="volman-models/pbp-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/pbp-sell.svg" alt="Sơ đồ PBP · phá đường của nhịp hồi · SELL" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc xuống và nhịp hồi tiến về EMA. Entry là phá đường hồi màu xanh cùng cực trị nến trước, không phải cắt EMA.</div>
       <p>Sau xung lực, nhịp hồi chéo có các cực trị đi ngược xu hướng. Đường chỉ nối các điểm của chính nhịp hồi; tín hiệu phá đường và cực trị nến trước.</p>
       <a class="asset-link" href="volman-models/pbp-sell.svg" download>Tải ảnh SVG ↗</a>
     </article></div>
@@ -114,6 +126,7 @@
       <div class="card-head"><span class="tag">Ví dụ loại bỏ</span><span class="direction">LOẠI</span></div>
       <h3>Nến nhỏ nhưng xa EMA / thiếu bối cảnh</h3>
       <a href="volman-models/tiny_far.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/tiny_far.svg" alt="Sơ đồ Nến nhỏ nhưng xa EMA / thiếu bối cảnh" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 dốc lên nhưng cụm nến đứng quá xa đường; kích thước nến nhỏ không sửa được vị trí kém.</div>
       <p>Vài nến nhỏ một mình không chứng minh có block tốt. Cần xem vùng giá chồng lấn, biên rõ và vị trí trong xu hướng/range.</p>
       <a class="asset-link" href="volman-models/tiny_far.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -121,6 +134,7 @@
       <div class="card-head"><span class="tag">Ví dụ loại bỏ</span><span class="direction">LOẠI</span></div>
       <h3>Phá thẳng từ đáy range, thiếu buildup</h3>
       <a href="volman-models/false_break.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/false_break.svg" alt="Sơ đồ Phá thẳng từ đáy range, thiếu buildup" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 gần phẳng giữa range; giá lao qua EMA và biên trên trong một nhịp, chưa bị kẹp giữa EMA và biên.</div>
       <p>Giá lao từ biên đối diện tới biên trên rồi phá ngay. Đó không phải cụm nén áp sát biên; sách mô tả đây là bối cảnh dễ thành false break.</p>
       <a class="asset-link" href="volman-models/false_break.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -128,6 +142,7 @@
       <div class="card-head"><span class="tag">Ví dụ loại bỏ</span><span class="direction">LOẠI</span></div>
       <h3>Cụm nhỏ ở giữa range, chưa áp sát biên</h3>
       <a href="volman-models/tease.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/tease.svg" alt="Sơ đồ Cụm nhỏ ở giữa range, chưa áp sát biên" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>EMA20 gần phẳng xuyên qua cụm giữa range; cụm chưa nằm giữa EMA và biên ngoài cần phá.</div>
       <p>Giá phá mép cụm nhỏ nhưng còn cách biên range lớn. Đây chỉ là tease của biên, chưa phải phá range có buildup tại biên.</p>
       <a class="asset-link" href="volman-models/tease.svg" download>Tải ảnh SVG ↗</a>
     </article>
@@ -135,8 +150,9 @@
       <div class="card-head"><span class="tag">Ví dụ loại bỏ</span><span class="direction">LOẠI</span></div>
       <h3>Hai pivot nhưng không có break 1 thất bại</h3>
       <a href="volman-models/two_pivots.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/two_pivots.svg" alt="Sơ đồ Hai pivot nhưng không có break 1 thất bại" loading="lazy"></a>
+      <div class="ema-rule"><b>Đọc EMA · </b>Hai pivot đều gần EMA20 nhưng vị trí đẹp quanh EMA không tạo ra sự kiện phá 1 → thất bại → phá 2.</div>
       <p>Hai đáy hồi cao dần có thể là cấu trúc tăng, nhưng chưa đủ để gọi SB nếu không xác định được break lần đầu rồi thất bại.</p>
       <a class="asset-link" href="volman-models/two_pivots.svg" download>Tải ảnh SVG ↗</a>
     </article></div>
-<div class="source"><b>Nguồn đối chiếu:</b> <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=120" target="_blank" rel="noopener noreferrer">Bob Volman, chương Block Break</a>, <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=90" target="_blank" rel="noopener noreferrer">Second Break</a>, <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=145" target="_blank" rel="noopener noreferrer">Range Break và bẫy false/tease</a>. PS và PBP là nhãn biến thể trong dự án; PBP lấy ý tưởng từ <i>Understanding Price Action</i> và không nằm trong bảy setup của <i>Forex Price Action Scalping</i>. Hình chỉ minh họa cấu trúc, không phải tín hiệu giao dịch hoặc kết quả backtest.</div>
+<div class="source"><b>Nguồn đối chiếu:</b> <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=120" target="_blank" rel="noopener noreferrer">Bob Volman, Block Break và EMA20</a>, <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=90" target="_blank" rel="noopener noreferrer">Second Break</a>, <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=52" target="_blank" rel="noopener noreferrer">pullback quanh EMA20</a>, <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=145" target="_blank" rel="noopener noreferrer">Range Break và bẫy false/tease</a>. PS và PBP là nhãn biến thể trong dự án; PBP lấy ý tưởng từ <i>Understanding Price Action</i> và không nằm trong bảy setup của <i>Forex Price Action Scalping</i>. Hình chỉ minh họa cấu trúc, không phải tín hiệu giao dịch hoặc kết quả backtest.</div>
 </main></body></html>

@@ -8,6 +8,11 @@
 <line x1="224" x2="599" y1="192.1" y2="192.1" stroke="#f5bb5b" stroke-width="2" stroke-dasharray="8 5"/>
 <text x="724" y="196.1" fill="#f5bb5b" font-size="11" font-family="Arial">BIÊN</text>
 <polyline points="56,79.9 93,85.5 130,96.7 167,113.4 204,130.2 241,146.9 278,158.0 315,163.6 352,169.2 389,172.0 426,174.8 463,177.6 500,180.4 537,183.1 574,185.9 611,191.5" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="367" x2="367" y1="169.2" y2="163.1" stroke="#ffcf73" stroke-width="1.6" stroke-dasharray="3 3"/>
+<circle cx="352" cy="169.2" r="11" fill="#f59e0b" fill-opacity=".12" stroke="#ffcf73" stroke-width="1.7"/>
+<line x1="515" x2="515" y1="180.4" y2="168.6" stroke="#ffcf73" stroke-width="1.6" stroke-dasharray="3 3"/>
+<circle cx="500" cy="180.4" r="11" fill="#f59e0b" fill-opacity=".12" stroke="#ffcf73" stroke-width="1.7"/>
+<text x="48" y="19" fill="#ffcf73" font-size="12" font-weight="700" font-family="Arial">hai lần thử vùng EMA20</text>
 <line x1="56" x2="56" y1="59.3" y2="80.5" stroke="#f06775" stroke-width="2"/>
 <rect x="48" y="65.4" width="16" height="8.9" rx="1.5" fill="#f06775"/>
 <line x1="93" x2="93" y1="68.2" y2="102.8" stroke="#f06775" stroke-width="2"/>
