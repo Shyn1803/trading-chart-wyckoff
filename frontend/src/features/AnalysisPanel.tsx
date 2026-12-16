@@ -224,7 +224,7 @@ export function AnalysisPanel({
             )}
             {(plan.strategy === "confirmed-retest" || focused) && (
               <p className="muted tiny">
-                {plan.strategy === "candle-pattern" ? "Entry tham khảo khi giá vượt cực trị nến tín hiệu." : plan.entry_factors?.kind === "volman_crown" ? "Entry tại open nến kế sau khi nến phá đóng xác nhận; gap tối đa 0,5 ATR. Giá so với biên phá được ghi trong bằng chứng." : plan.entry_mode === "stop_trigger" ? "Stop-entry qua cực trị nến retest." : "Entry tham chiếu tại open nến kế tiếp."}
+                {plan.strategy === "candle-pattern" ? "Entry tham khảo khi giá vượt cực trị nến tín hiệu." : plan.entry_factors?.kind === "volman_crown" ? "Entry tại open nến kế sau khi nến phá đóng xác nhận; gap tối đa 0,5 ATR. Chart tạm ẩn trendline chung để hiện rõ biên của setup Volman." : plan.entry_mode === "stop_trigger" ? "Stop-entry qua cực trị nến retest." : "Entry tham chiếu tại open nến kế tiếp."}
                 {!focused && plan.net_rr !== undefined && ` R:R sau spread: 1:${plan.net_rr.toFixed(2)}.`}
               </p>
             )}

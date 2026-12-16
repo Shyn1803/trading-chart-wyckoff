@@ -608,3 +608,57 @@ def test_bob_volman_unified_timeframe_rules_and_adaptive_rr():
     g.find_signals(bars_1m, 60, d1_rows, timeframe="1m", symbol="XAUUSD",
                    volman_diagnostics=diagnostics)
     assert diagnostics["bars"] > 0 and diagnostics["spread"] > 0
+
+
+def _second_break_bars(gap: int, *, sign: int = 1):
+    """A first break, a lower candle that invalidates it, then a second break."""
+    signal_i = 23
+    first_i = signal_i - gap
+    start = MONDAY * g.DAY
+    bars = [
+        candle(start + k * STEP, 101.0, 101.2, high=101.5, low=100.8)
+        for k in range(signal_i + 1)
+    ]
+    bars[first_i - 1] = candle(bars[first_i - 1].time, 101.2, 101.0, high=101.7, low=100.2)
+    bars[first_i] = candle(bars[first_i].time, 101.0, 101.9, high=102.4, low=101.0)
+    bars[first_i + 1] = candle(bars[first_i + 1].time, 101.9, 101.0, high=101.9, low=100.3)
+    for k in range(first_i + 2, signal_i):
+        bars[k] = candle(bars[k].time, 101.0, 101.1, high=101.7, low=100.4)
+    bars[signal_i] = candle(bars[signal_i].time, 101.0, 102.1, high=102.2, low=100.9)
+    if sign == -1:
+        bars = [b.model_copy(update={
+            "open": 200 - b.open, "close": 200 - b.close,
+            "high": 200 - b.low, "low": 200 - b.high,
+        }) for b in bars]
+    return bars, signal_i, first_i
+
+
+def test_volman_second_break_requires_first_break_then_failure_within_six_bars():
+    for gap in (2, 6):
+        for sign in (1, -1):
+            bars, i, first = _second_break_bars(gap, sign=sign)
+            result = g._volman_second_break_geometry(bars, [100.0] * len(bars), i, sign, 2.0, gap)
+            assert result is not None
+            stop, geometry = result
+            assert (stop - bars[i].close) * sign < 0
+            assert geometry["first_break_at"] == bars[first].time
+            assert geometry["failure_at"] == bars[first + 1].time
+            assert geometry["second_break_at"] == bars[i].time
+            assert geometry["gap_bars"] == gap
+            assert geometry["barrier"] == (bars[i - 1].high if sign == 1 else bars[i - 1].low)
+
+            no_failure = bars.copy()
+            no_failure[first + 1] = no_failure[first + 1].model_copy(update={
+                "close": 101.8 if sign == 1 else 98.2,
+                "high": max(no_failure[first + 1].high, 101.8) if sign == 1 else no_failure[first + 1].high,
+                "low": min(no_failure[first + 1].low, 98.2) if sign == -1 else no_failure[first + 1].low,
+            })
+            assert g._volman_second_break_geometry(no_failure, [100.0] * len(bars), i, sign, 2.0, gap) is None
+
+    bars, i, _ = _second_break_bars(7)
+    assert g._volman_second_break_geometry(bars, [100.0] * len(bars), i, 1, 2.0, 7) is None
+
+
+def test_volman_pattern_break_pullback_label_is_a_project_variant():
+    assert "PBP" in g.VOLMAN_LABELS["PB"]
+    assert "biến thể" in g.VOLMAN_LABELS["PB"]

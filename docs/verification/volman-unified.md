@@ -1,5 +1,7 @@
 # Bob Volman 3.5.2: cùng quy tắc trên mọi khung
 
+Đây là kết quả lịch sử của bản 3.5.2. [Bản 3.5.3 và số liệu sau sửa SB](volman-3.5.3.md) được báo riêng để tránh trộn hai thuật toán.
+
 Kiểm tra ngày 2026-12-16. Bốn mẫu BB, PS, SB và PB của XAUUSD được xét bằng cùng một thuật toán trên 1m, 5m, 15m, 30m, 1h, 4h và 1d. Chúng dùng EMA20, bộ lọc xu hướng D1, nến phá, khoảng trống tới cản và spread như nhau. PB chỉ được xét sau BB/PS/SB. Các mẫu là bản mã hóa định lượng từ ý tưởng của Volman, không tái tạo toàn bộ nhận định bằng mắt trong sách.
 
 [Đối chiếu bằng bốn biểu đồ nến thật](volman-pattern-visual-audit.md) cho thấy BB/SB là bản lượng hóa từ hai setup trong sách 2011; PS/PB là biến thể do dự án đặt tên.
@@ -39,7 +41,7 @@ CSV XAUUSD 5m/15m trong `.team/data` bắt đầu trước năm 2024 và kết t
 
 Khung 1m chưa có CSV lưu trữ đủ dài để đánh giá ba năm. Cùng logic được gọi trên 1m trong test, nhưng spread và các bộ lọc có thể khiến không có entry. 1d cũng được xét nhưng chưa tạo lệnh trong mẫu này. Cỡ mẫu 1h/4h quá nhỏ để suy ra lợi thế. Việc dùng một thuật toán cho mọi khung không bảo đảm cùng tần suất hoặc cùng hiệu quả.
 
-Chạy lại từ `backend/`:
+Lệnh dưới đây chỉ tái tạo bảng 3.5.2 khi chạy trên mã ở commit `f08ce50` cùng archive `.team/data`. Trên mã 3.5.3, `--variant baseline` chỉ giới hạn cửa sổ SB còn 2 nến và vẫn dùng bộ nhận diện SB mới; nó **không** tái tạo thuật toán 3.5.2. Chạy từ `backend/`:
 
 ```bash
 PYTHONPATH=. .venv/bin/python scripts/validate_volman_archive.py --end-year 2026 --symbol XAUUSD --variant baseline --timeframe 15m --pb

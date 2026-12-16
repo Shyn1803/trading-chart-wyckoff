@@ -113,7 +113,9 @@ export class WyckoffOverlay implements IPrimitive {
           };
       }
     }
-    if (this.layers.trendlines) {
+    // Khi xem một lệnh Volman, chỉ vẽ hình học của chính setup ở TradeOverlay.
+    // Trendline/kênh chung là lớp phân tích độc lập và dễ bị hiểu nhầm là biên phá.
+    if (this.layers.trendlines && this.plan?.entry_factors?.kind !== "volman_crown") {
       const barW = Math.max(1, Math.abs(rc.timeScale.indexToX(1) - rc.timeScale.indexToX(0)));
       const lastBarX = rc.timeScale.indexToX(rc.dataLayer.baseIndex);
       const goldLines = this.layers.plans

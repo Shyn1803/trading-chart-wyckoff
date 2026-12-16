@@ -64,7 +64,12 @@ def aggregate_bars(bars: list[Candle], timeframe: str) -> list[Candle]:
 
 
 def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"), variant: str = "all", timeframe: str = "15m", pb: bool = False, ps_windows: tuple[int, ...] = (3,), entry_mode: str = "next-open") -> None:
-    all_variants = {"baseline": (2,), "sb_2_3": (2, 3), "sb_2_3_4": (2, 3, 4)}
+    all_variants = {
+        "current": (2, 3, 4, 5, 6),
+        "baseline": (2,),
+        "sb_2_3": (2, 3),
+        "sb_2_3_4": (2, 3, 4),
+    }
     variants = all_variants if variant == "all" else {variant: all_variants[variant]}
     end = int(datetime(end_year + 1, 1, 1, tzinfo=UTC).timestamp())
     g.VOLMAN_MIN_ROOM_ATR = 1.8
@@ -161,7 +166,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--end-year", type=int, choices=(2025, 2026), default=2025)
     parser.add_argument("--symbol", choices=("XAUUSD", "EURUSD", "both"), default="both")
-    parser.add_argument("--variant", choices=("all", "baseline", "sb_2_3", "sb_2_3_4"), default="all")
+    parser.add_argument("--variant", choices=("all", "current", "baseline", "sb_2_3", "sb_2_3_4"), default="current")
     parser.add_argument("--timeframe", choices=("5m", "15m", "30m", "1h", "4h", "1d"), default="15m")
     parser.add_argument("--pb", action="store_true", help="Enable Pattern Break Pullback as in live XAUUSD")
     parser.add_argument("--ps-windows", choices=("3", "3,2", "3,2,1"), default="3", help="Research one- and two-bar pullbacks")

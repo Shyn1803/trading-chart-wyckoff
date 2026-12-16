@@ -25,7 +25,7 @@ EXAMPLES = (
     ("BB", 1713435300, "Block Squeeze"),
     ("PS", 1705299300, "Pullback Squeeze (project variant)"),
     ("SB", 1704828600, "Second Break"),
-    ("PB", 1704821400, "Pattern Break Pullback (project variant)"),
+    ("PB", 1704821400, "PBP · Pattern Break Pullback (project variant)"),
 )
 
 
@@ -61,11 +61,16 @@ def main() -> None:
         assert (bar.close - geom["barrier"]) * signal["sign"] > 0
         assert abs(next_bar.open - bar.close) <= g.VOLMAN_MAX_OPEN_GAP_ATR * atr
         if kind == "SB":
-            assert geom["barrier_start"] == window[i - g.VOLMAN_SB_LEG2_WINDOWS[0]].time
+            assert geom["barrier_start"] == window[i - 1].time
+            assert 2 <= geom["gap_bars"] <= 6
+            assert geom["first_break_at"] < geom["failure_at"] < geom["second_break_at"]
         if kind == "PB":
             assert (bar.close - geom["line_break_price"]) * signal["sign"] > 0
         ema20 = g._ema_series([b.close for b in window], 20)
-        start = i - 17 if kind in ("BB", "PS") else i - 13
+        start = i - 17 if kind in ("BB", "PS") else i - 15
+        if kind == "SB":
+            start = min(start, bisect.bisect_left(times, geom["first_break_at"]) - left - 9)
+        start = max(0, start)
         end = i + 3
         view = window[start:end]
         green, red, amber, blue = "#10b981", "#f87171", "#fbbf24", "#60a5fa"
@@ -87,10 +92,20 @@ def main() -> None:
 
         box_x0 = bar_x(geom["box_start"])
         box_x1 = bar_x(geom["box_end"])
+        if kind == "BB":
+            full_x0 = bar_x(geom["full_box_start"])
+            full_x1 = bar_x(geom["full_box_end"])
+            ax.add_patch(Rectangle(
+                (full_x0 - .48, geom["full_box_low"]), full_x1 - full_x0 + .96,
+                geom["full_box_high"] - geom["full_box_low"],
+                facecolor="none", edgecolor=blue, linestyle="--", linewidth=1.3,
+                label="Full 12-bar block", zorder=1,
+            ))
         ax.add_patch(Rectangle(
             (box_x0 - .48, geom["box_low"]), box_x1 - box_x0 + .96,
             geom["box_high"] - geom["box_low"],
-            facecolor=blue, edgecolor=blue, alpha=.13, linewidth=1.4, zorder=1,
+            facecolor=blue, edgecolor=blue, alpha=.13, linewidth=1.4,
+            label="Final build-up" if kind == "BB" else "Pattern candles", zorder=1,
         ))
         barrier_start = max(0, bar_x(geom["barrier_start"]))
         ax.hlines(geom["barrier"], barrier_start, i - start + .8,
@@ -105,11 +120,20 @@ def main() -> None:
                     label="Pullback line")
             ax.scatter([x1, x2], [p1["price"], p2["price"]], color=blue, s=28, zorder=6)
         elif kind == "SB":
-            for label, point in (("1", geom["leg1"]), ("2", geom["leg2"])):
-                xp = bar_x(point["time"])
-                ax.scatter([xp], [point["price"]], color=blue, s=28, zorder=6)
-                ax.annotate(label, (xp, point["price"]), xytext=(4, 8),
-                            textcoords="offset points", color="white", fontsize=9)
+            first_x = bar_x(geom["first_break_at"])
+            failure_x = bar_x(geom["failure_at"])
+            second_x = bar_x(geom["second_break_at"])
+            for label, xp, price in (
+                ("1 break", first_x, geom["first_break_level"]),
+                ("F failed", failure_x, geom["first_break_level"]),
+                ("2 break", second_x, geom["barrier"]),
+            ):
+                ax.scatter([xp], [price], color=blue, s=35, zorder=6)
+                ax.annotate(label, (xp, price), xytext=(5, 10),
+                            textcoords="offset points", color="white", fontsize=8)
+
+        ax.hlines(signal["stop"], max(0, i - start - 6), len(view) - .25,
+                  color=red, linestyle=":", linewidth=1.4, label="Initial SL")
 
         entry = window[i + 1].open
         ax.hlines(entry, i - start + .6, len(view) - .25, color=green,

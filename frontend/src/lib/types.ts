@@ -153,9 +153,18 @@ export interface EntryFactors {
     box_end: number;
     box_low: number;
     box_high: number;
+    full_box_start?: number;
+    full_box_end?: number;
+    full_box_low?: number;
+    full_box_high?: number;
     barrier_start: number;
     barrier: number;
     line_break_price?: number;
+    first_break_at?: number;
+    first_break_level?: number;
+    failure_at?: number;
+    second_break_at?: number;
+    gap_bars?: number;
     touches: number;
     leg1?: { time: number; price: number } | null;
     leg2?: { time: number; price: number } | null;

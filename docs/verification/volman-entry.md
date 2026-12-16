@@ -1,8 +1,8 @@
 # Nghiên cứu điểm vào Bob Volman (16/12/2026)
 
-Các số backtest dưới đây là ảnh chụp bản 3.5.1 để so sánh giả thuyết entry. [Kết quả hiện hành](volman-unified.md) dùng bản 3.5.2, đã tách tín hiệu trendline khỏi dời SL Volman.
+Các số backtest dưới đây là ảnh chụp bản 3.5.1 để so sánh giả thuyết entry. Các lệnh tái chạy trong trang này chỉ khớp khi dùng mã 3.5.1; tham số `baseline` trên mã hiện tại không phục hồi thuật toán cũ. [Kết quả bản hiện hành](volman-3.5.3.md) dùng bản 3.5.3; [bản 3.5.2](volman-unified.md) là mốc so sánh trước khi sửa SB.
 
-[Ảnh bốn setup thật và phần đối chiếu với code/sách](volman-pattern-visual-audit.md) ghi rõ BB/SB là bản lượng hóa, còn PS/PB là biến thể của dự án.
+[Ảnh bốn setup thật và phần đối chiếu với code/sách](volman-pattern-visual-audit.md) ghi rõ BB/SB là bản lượng hóa, còn PS/PBP là biến thể của dự án.
 
 ## Từ sách sang dữ liệu của dự án
 

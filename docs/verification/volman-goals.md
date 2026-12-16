@@ -22,4 +22,4 @@ Backtest CSV 2024-01-01 đến 2026-12-08, lệnh đã đóng, sau spread cấu 
 3. **Dữ liệu ngoài mẫu:** theo dõi từ sau 2026-12-08 ít nhất 6 tháng và 50 lệnh đóng trên khung cần kết luận. Báo lệnh mới, lệnh bị thay thế, R từng năm, drawdown theo thời gian thoát và lệnh chồng nhau.
 4. **Khớp lệnh:** nến đúng khung, entry tại open nến kế; kiểm tra spread gấp đôi và trượt giá thực tế khi có dữ liệu. Không dùng các lệnh +7–10R do nến 15m/30m bị cắt cụt làm bằng chứng.
 
-Các goal là tiêu chí nghiên cứu, không phải cam kết lợi nhuận. [Báo cáo và cách tái chạy](volman-unified.md).
+Các goal là tiêu chí nghiên cứu, không phải cam kết lợi nhuận. [Báo cáo bản 3.5.3 và cách tái chạy](volman-3.5.3.md); [bản 3.5.2](volman-unified.md) là mốc cũ.

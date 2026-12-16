@@ -502,6 +502,20 @@ export class TradeOverlay implements IPrimitive {
         const bxBreak = x(ef.break_candle.time);
         const byBarrier = y(vm.barrier);
         if (active) {
+          if (vm.full_box_start !== undefined && vm.full_box_end !== undefined &&
+              vm.full_box_low !== undefined && vm.full_box_high !== undefined) {
+            const fx1 = x(vm.full_box_start) - halfBar;
+            const fx2 = x(vm.full_box_end) + halfBar;
+            const fy1 = y(vm.full_box_high);
+            const fy2 = y(vm.full_box_low);
+            if (Number.isFinite(fx1 + fx2 + fy1 + fy2)) {
+              ctx.strokeStyle = this.theme === "dark" ? "#60a5fa" : "#2563eb";
+              ctx.lineWidth = 1.3;
+              ctx.setLineDash([5, 4]);
+              ctx.strokeRect(fx1, Math.min(fy1, fy2), Math.max(6, fx2 - fx1), Math.max(5, Math.abs(fy2 - fy1)));
+              ctx.setLineDash([]);
+            }
+          }
           // Hộp cụm nén Build-up / Squeeze
           const sx1 = x(vm.box_start) - halfBar;
           const sx2 = x(vm.box_end) + halfBar;
@@ -551,6 +565,26 @@ export class TradeOverlay implements IPrimitive {
                 ctx.lineWidth = 1;
                 ctx.stroke();
               }
+            }
+          }
+
+          if (vm.pattern === "SB" && vm.first_break_at !== undefined &&
+              vm.failure_at !== undefined && vm.first_break_level !== undefined) {
+            const marks: [number, number, string][] = [
+              [vm.first_break_at, vm.first_break_level, "1"],
+              [vm.failure_at, vm.first_break_level, "F"],
+              [vm.second_break_at ?? ef.break_candle.time, vm.barrier, "2"],
+            ];
+            ctx.fillStyle = this.theme === "dark" ? "#7dd3fc" : "#0369a1";
+            ctx.font = '700 11px "Be Vietnam Pro", sans-serif';
+            ctx.textAlign = "center";
+            for (const [time, level, label] of marks) {
+              const px = x(time), py = y(level);
+              if (!Number.isFinite(px + py)) continue;
+              ctx.beginPath();
+              ctx.arc(px, py, 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillText(label, px, py - 13);
             }
           }
 

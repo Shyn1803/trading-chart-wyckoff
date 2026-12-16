@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from app.models import Candle, INTERVALS, SYMBOL_META, is_crypto, is_price_action_symbol, spread_for
 
 STRATEGY = "gold-breakout"
-VERSION = "gold-breakout/3.5.2"
+VERSION = "gold-breakout/3.5.3"
 ROUND_TRIP_SPREAD = .26
 DAY = 86400
 TRENDS = (10, 20, 50)
@@ -35,7 +35,7 @@ TARGET_RR = 3.0
 VOLMAN_MIN_ROOM_ATR = 1.8
 VOLMAN_PS_WINDOWS = (3,)
 VOLMAN_BB_WINDOWS = (12,)
-VOLMAN_SB_LEG2_WINDOWS = (2,)
+VOLMAN_SB_LEG2_WINDOWS = (2, 3, 4, 5, 6)
 VOLMAN_PB_ENABLED = True
 VOLMAN_MAX_OPEN_GAP_ATR = 0.5
 SWING_PIVOT = 3
@@ -70,7 +70,8 @@ SLEEVES = (CONFLUENCE_SLEEVE, EMA_PB_SLEEVE, SR_RETEST_SLEEVE, CANDLE_QUALIFIED_
 VOLMAN_LABELS = {
     "BB": "Block Squeeze",
     "PS": "Pullback Squeeze · biến thể",
-    "PB": "Pattern Break Pullback · biến thể",
+    # PB is kept as a legacy internal code; PBP is the name in Understanding Price Action.
+    "PB": "PBP · Pattern Break Pullback · biến thể",
     "SB": "Second Break",
 }
 _SLEEVE_PRIORITY = {s.key: idx for idx, s in enumerate(SLEEVES)}
@@ -396,6 +397,71 @@ def _wick_stop_target(bar: Candle, a: float, sign: int) -> tuple[float, float]:
         stop = max(bar.high + SL_WICK_BUFFER_ATR * a, bar.close + MIN_RISK_ATR * a)
         risk = stop - bar.close
     return stop, bar.close + sign * TARGET_RR * risk
+
+
+def _volman_second_break_geometry(
+    bars: list[Candle], ema20: list[float], i: int, sign: int, a: float, gap: int,
+) -> tuple[float, dict] | None:
+    """Second break only after a first break has failed within 2–6 bars.
+
+    Orient shorts like longs. The first break crosses the preceding bar's
+    extreme, a later bar breaks back the other way and closes inside that
+    trigger, then the signal closes beyond the last bar's extreme. This keeps
+    two arbitrary nearby pivots from being labeled as Volman's SB.
+    """
+    if not 2 <= gap <= 6 or i - gap - 9 < 0:
+        return None
+    first = i - gap
+
+    def hi(k: int) -> float:
+        return bars[k].high if sign == 1 else -bars[k].low
+
+    def lo(k: int) -> float:
+        return bars[k].low if sign == 1 else -bars[k].high
+
+    first_trigger = hi(first - 1)
+    if hi(first) <= first_trigger + 0.03 * a:
+        return None
+    failures = [
+        k for k in range(first + 1, i)
+        if lo(k) < lo(k - 1) - 0.03 * a
+        and sign * bars[k].close < first_trigger - 0.02 * a
+    ]
+    if not failures or sign * bars[i].close <= hi(i - 1) + 0.05 * a:
+        return None
+
+    low1_idx = min(range(first - 9, first), key=lo)
+    low2_idx = min(range(first + 1, i), key=lo)
+    low1, low2 = lo(low1_idx), lo(low2_idx)
+    if not (
+        abs(low1 - sign * ema20[low1_idx]) <= 0.60 * a
+        and 0.45 * a <= hi(first) - low1 <= 2.30 * a
+        and low2 >= low1 - 0.06 * a
+        and low2 <= sign * ema20[i - 1] + 0.35 * a
+        and sum(
+            (bars[k].close - ema20[k]) * sign > 0
+            for k in range(max(0, low1_idx - 7), low1_idx)
+        ) >= 4
+    ):
+        return None
+
+    compression = bars[first + 1:i]
+    raw_stop = sign * (min(low2, lo(i)) - 0.18 * a)
+    return raw_stop, dict(
+        box_start=bars[first + 1].time, box_end=bars[i - 1].time,
+        box_low=round(min(b.low for b in compression), 5),
+        box_high=round(max(b.high for b in compression), 5),
+        barrier_start=bars[i - 1].time,
+        barrier=round(sign * hi(i - 1), 5),
+        touches=2,
+        leg1=dict(time=bars[low1_idx].time, price=round(sign * low1, 5)),
+        leg2=dict(time=bars[low2_idx].time, price=round(sign * low2, 5)),
+        first_break_at=bars[first].time,
+        first_break_level=round(sign * first_trigger, 5),
+        failure_at=bars[failures[0]].time,
+        second_break_at=bars[i].time,
+        gap_bars=gap,
+    )
 
 
 def find_signals(
@@ -917,6 +983,10 @@ def find_signals(
                         v_geom = dict(
                             box_start=bars[i - 4].time, box_end=bars[i - 1].time,
                             box_low=round(bu_lo, 5), box_high=round(bu_hi, 5),
+                            full_box_start=bars[i - box_len].time,
+                            full_box_end=bars[i - 1].time,
+                            full_box_low=round(b_lo, 5),
+                            full_box_high=round(b_hi, 5),
                             barrier_start=bars[i - box_len].time, barrier=round(barrier, 5),
                             touches=touches, leg1=None, leg2=None,
                         )
@@ -962,60 +1032,13 @@ def find_signals(
                             )
                             break
 
-                # Mẫu SB: Second Break (2-Leg Higher-Low / Lower-High tại EMA 20)
+                # Mẫu SB: phá lần đầu thất bại rồi phá lại trong 2–6 nến.
                 if v_kind is None:
-                    for leg_len in VOLMAN_SB_LEG2_WINDOWS:
-                        first_leg = range(i - 11, i - leg_len - 1)
-                        second_leg = range(i - leg_len, i)
-                        if sign == 1:
-                            low1_idx = min(first_leg, key=lambda k: bars[k].low)
-                            low1 = bars[low1_idx].low
-                            neck = max(bars[k].high for k in range(low1_idx + 1, i))
-                            l2_idx = min(second_leg, key=lambda k: bars[k].low)
-                            low2 = bars[l2_idx].low
-                            trig_sb = max(bars[k].high for k in second_leg)
-                            passed = (
-                                abs(low1 - e20_v[low1_idx]) <= 0.60 * a
-                                and 0.45 * a <= (neck - low1) <= 2.30 * a
-                                and low2 >= low1 - 0.06 * a
-                                and low2 <= e20_v[i - 1] + 0.35 * a
-                                and bar.close > trig_sb + 0.05 * a
-                                and sum(1 for k in range(max(0, low1_idx - 7), low1_idx) if bars[k].close > e20_v[k]) >= 4
-                            )
-                            raw_candidate = min(low2, bar.low) - 0.18 * a
-                            box_low, box_high = low2, trig_sb
-                        else:
-                            hi1_idx = max(first_leg, key=lambda k: bars[k].high)
-                            hi1 = bars[hi1_idx].high
-                            neck = min(bars[k].low for k in range(hi1_idx + 1, i))
-                            h2_idx = max(second_leg, key=lambda k: bars[k].high)
-                            hi2 = bars[h2_idx].high
-                            trig_sb = min(bars[k].low for k in second_leg)
-                            passed = (
-                                abs(hi1 - e20_v[hi1_idx]) <= 0.60 * a
-                                and 0.45 * a <= (hi1 - neck) <= 2.30 * a
-                                and hi2 <= hi1 + 0.06 * a
-                                and hi2 >= e20_v[i - 1] - 0.35 * a
-                                and bar.close < trig_sb - 0.05 * a
-                                and sum(1 for k in range(max(0, hi1_idx - 7), hi1_idx) if bars[k].close < e20_v[k]) >= 4
-                            )
-                            raw_candidate = max(hi2, bar.high) + 0.18 * a
-                            box_low, box_high = trig_sb, hi2
-                        if passed:
-                            first_idx = low1_idx if sign == 1 else hi1_idx
-                            second_idx = l2_idx if sign == 1 else h2_idx
-                            first_price = low1 if sign == 1 else hi1
-                            second_price = low2 if sign == 1 else hi2
+                    for gap in VOLMAN_SB_LEG2_WINDOWS:
+                        sb = _volman_second_break_geometry(bars, e20_v, i, sign, a, gap)
+                        if sb is not None:
                             v_kind = "SB"
-                            raw_stop = raw_candidate
-                            v_geom = dict(
-                                box_start=bars[i - leg_len].time, box_end=bars[i - 1].time,
-                                box_low=round(box_low, 5), box_high=round(box_high, 5),
-                                barrier_start=bars[i - leg_len].time, barrier=round(trig_sb, 5),
-                                touches=2,
-                                leg1=dict(time=bars[first_idx].time, price=round(first_price, 5)),
-                                leg2=dict(time=bars[second_idx].time, price=round(second_price, 5)),
-                            )
+                            raw_stop, v_geom = sb
                             break
 
                 # Ứng viên PB: phá đường hồi trật tự về EMA 20 sau một xung lực.

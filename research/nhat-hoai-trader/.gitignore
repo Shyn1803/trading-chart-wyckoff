@@ -1,0 +1,4 @@
+# Các tài liệu gốc được giữ tại máy để tránh đưa PDF/XLSX có bản quyền lên Git.
+*.pdf
+*.xlsx
+*.txt
