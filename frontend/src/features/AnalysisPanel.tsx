@@ -231,8 +231,8 @@ export function AnalysisPanel({
             <p className="muted tiny">
               {plan.exit_policy === "reversal-trail"
                 ? "Chính sách tham chiếu: TP1 / SL, dời SL khi có dấu hiệu đảo chiều; không đóng theo giờ."
-                : plan.entry_factors?.volman?.breakeven_after_close_r
-                ? `Chính sách tham chiếu: TP1 / SL; dời SL theo cấu trúc hoặc về hòa vốn sau khi nến đóng đạt ${plan.entry_factors.volman.breakeven_after_close_r.toFixed(1).replace(".", ",")}R.`
+                : plan.entry_factors?.kind === "volman_crown"
+                ? "Chính sách tham chiếu: TP1 / SL; dời SL khi cấu trúc giá xác nhận điểm vô hiệu mới."
                 : plan.exit_policy
                 ? "Chính sách tham chiếu: TP1 / SL hoặc thoát sớm khi cặp cấu trúc ngược được xác nhận."
                 : plan.strategy === "candle-pattern"

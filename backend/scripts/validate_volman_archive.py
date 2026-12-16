@@ -3,8 +3,8 @@
 Reads archived 5m or 15m CSVs in .team/data, which are outside the recent
 candle DB used to select Crown-3. Uses overlapping windows for context building;
 each signal is counted only once in its center window. This is a historical
-cross-check, not a broker execution backtest. The optional 30m/1h views use
-complete groups of 15m candles from that same source. Only XAUUSD has 5m data.
+cross-check, not a broker execution backtest. The 30m/1h/4h views use complete
+groups of 15m candles; 1d uses daily groups. Only XAUUSD has 5m data.
 """
 
 from __future__ import annotations
@@ -49,6 +49,8 @@ def daily_bars_from(bars: list[Candle]) -> list[Candle]:
 def aggregate_bars(bars: list[Candle], timeframe: str) -> list[Candle]:
     if timeframe in ("5m", "15m"):
         return bars
+    if timeframe == "1d":
+        return daily_bars_from(bars)
     step = INTERVALS[timeframe]
     parts = step // INTERVALS["15m"]
     groups: dict[int, list[Candle]] = defaultdict(list)
@@ -61,14 +63,14 @@ def aggregate_bars(bars: list[Candle], timeframe: str) -> list[Candle]:
         if len(xs) == parts and all(b.time == start + j * INTERVALS["15m"] for j, b in enumerate(xs))]
 
 
-def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"), variant: str = "all", timeframe: str = "15m", pb: bool = False, live_policy: bool = False) -> None:
+def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"), variant: str = "all", timeframe: str = "15m", pb: bool = False) -> None:
     all_variants = {"baseline": (2,), "sb_2_3": (2, 3), "sb_2_3_4": (2, 3, 4)}
     variants = all_variants if variant == "all" else {variant: all_variants[variant]}
     end = int(datetime(end_year + 1, 1, 1, tzinfo=UTC).timestamp())
     g.VOLMAN_MIN_ROOM_ATR = 1.8
     g.VOLMAN_BB_WINDOWS = (12,)
     g.VOLMAN_PS_WINDOWS = (3,)
-    g.VOLMAN_PB_TIMEFRAMES = (timeframe,) if pb else ()
+    g.VOLMAN_PB_ENABLED = pb
     report = {name: defaultdict(list) for name in variants}
     for symbol in symbols:
         source_tf = "5m" if timeframe == "5m" else "15m"
@@ -108,10 +110,6 @@ def main(*, end_year: int = 2025, symbols: tuple[str, ...] = ("XAUUSD", "EURUSD"
                     out, exit_index = g.simulate(
                         window, INTERVALS[timeframe], s, stop_ctx=ctx,
                         spread=spread_for(symbol),
-                        breakeven_after_close_r=(
-                            g.VOLMAN_BREAKEVEN_AFTER_CLOSE_R
-                            if live_policy and symbol == "XAUUSD" and timeframe in ("5m", "15m") else None
-                        ),
                     )
                     if out["outcome"] not in g.CLOSED:
                         continue
@@ -148,12 +146,11 @@ if __name__ == "__main__":
     parser.add_argument("--end-year", type=int, choices=(2025, 2026), default=2025)
     parser.add_argument("--symbol", choices=("XAUUSD", "EURUSD", "both"), default="both")
     parser.add_argument("--variant", choices=("all", "baseline", "sb_2_3", "sb_2_3_4"), default="all")
-    parser.add_argument("--timeframe", choices=("5m", "15m", "30m", "1h"), default="15m")
-    parser.add_argument("--pb", action="store_true", help="Research Pattern Break Pullback candidate")
-    parser.add_argument("--live-policy", action="store_true", help="Apply current XAUUSD 5m/15m breakeven rule")
+    parser.add_argument("--timeframe", choices=("5m", "15m", "30m", "1h", "4h", "1d"), default="15m")
+    parser.add_argument("--pb", action="store_true", help="Enable Pattern Break Pullback as in live XAUUSD")
     args = parser.parse_args()
     if args.timeframe == "5m" and args.symbol != "XAUUSD":
         parser.error("5m archive is available only for XAUUSD; pass --symbol XAUUSD")
     symbols = ("XAUUSD", "EURUSD") if args.symbol == "both" else (args.symbol,)
     main(end_year=args.end_year, symbols=symbols, variant=args.variant, timeframe=args.timeframe,
-         pb=args.pb, live_policy=args.live_policy)
+         pb=args.pb)

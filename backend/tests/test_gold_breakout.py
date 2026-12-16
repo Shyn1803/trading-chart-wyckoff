@@ -144,28 +144,53 @@ def test_manual_reversal_stop_applies_from_next_bar_and_only_tightens():
     assert moved["stop_moves"] == [{"time": bars[3].time, "price": 101.0, "reason": "reversal"}]
 
 
-def test_breakeven_stop_uses_closed_bar_and_applies_on_next_bar():
+def test_volman_tipping_point_waits_for_confirmed_swing_and_prior_break():
     start = MONDAY * g.DAY + 6 * 3600
-    bars = [
-        candle(start, 99.0, 100.0),
-        candle(start + STEP, 100.0, 105.0, high=106.0, low=99.5),
-        candle(start + 2 * STEP, 104.0, 101.0, high=104.0, low=100.0),
+    rows = [
+        (100, 100, 101, 99), (100, 108, 109, 99), (108, 105, 108, 104),
+        (105, 106, 107, 105), (106, 104, 106, 103), (104, 107, 108, 104),
+        (107, 111, 112, 106), (111, 102, 111, 102),
     ]
-    signal = dict(index=0, sign=1, stop=95.0, target=115.0, end=start + 5 * STEP)
-    result, exit_idx = g.simulate(
-        bars, STEP, signal, spread=.26, breakeven_after_close_r=1.0,
-    )
-    assert exit_idx == 2 and result["outcome"] == "trail"
-    assert result["r"] == 0
-    assert result["stop_moves"][0]["time"] == bars[1].time
-    assert result["stop_moves"][0]["price"] == 100.26
+    for sign in (1, -1):
+        values = rows if sign == 1 else [(200-o, 200-c, 200-lo, 200-hi) for o, c, hi, lo in rows]
+        bars = [Candle(time=start+i*STEP, open=o, close=c, high=hi, low=lo)
+                for i, (o, c, hi, lo) in enumerate(values)]
+        n = len(bars)
+        ctx = dict(
+            atr=[1.0]*n, pat_up=[None]*n, pat_dn=[None]*n,
+            rev6={1: [()]*n, -1: [()]*n},
+            broke_tl={1: set(), -1: set()},
+            piv_lo=[None]*n, piv_hi=[None]*n,
+        )
+        signal = dict(index=0, sign=sign, stop=95 if sign == 1 else 105,
+                      target=120 if sign == 1 else 80, end=start+10*STEP,
+                      sleeve=g.VOLMAN_SLEEVE)
+        early, _ = g.simulate(bars[:2], STEP, signal, stop_ctx={
+            key: (value[:2] if isinstance(value, list) else
+                  {side: xs[:2] if isinstance(xs, list) else xs for side, xs in value.items()})
+            for key, value in ctx.items()
+        }, spread=0)
+        # Entry 100→108 on an initial 5-point risk is already +1.6R.
+        # Profit alone must not trigger a stop move.
+        assert early["outcome"] == "open" and early["stop_moves"] == []
+        outcome, exit_idx = g.simulate(bars, STEP, signal, stop_ctx=ctx, spread=0)
+        assert outcome["outcome"] == "trail" and exit_idx == 7
+        assert outcome["stop_moves"] == [{
+            "time": bars[6].time,
+            "price": 102.88 if sign == 1 else 97.12,
+            "reason": "swing hồi xác nhận + phá cực trị cũ",
+        }]
 
-    below_threshold = bars.copy()
-    below_threshold[1] = below_threshold[1].model_copy(update={"close": 104.9})
-    pending, _ = g.simulate(
-        below_threshold, STEP, signal, spread=.26, breakeven_after_close_r=1.0,
-    )
-    assert pending["outcome"] == "open" and pending["stop_moves"] == []
+
+def test_volman_4h_accepts_daily_market_break_but_rejects_weekend_gap():
+    step = g.INTERVALS["4h"]
+    times = [MONDAY * g.DAY + (day * 24 + hour) * 3600
+             for day in range(4) for hour in (0, 4, 8, 12, 16)]
+    bars = [candle(t, 100, 101) for t in times]
+    assert g._volman_regular_context(bars, 17, step)
+    weekend = bars.copy()
+    weekend[18] = weekend[18].model_copy(update={"time": weekend[18].time + 48 * 3600})
+    assert not g._volman_regular_context(weekend, 17, step)
 
 
 def test_p6_structure_stop_moves_without_r_threshold():
@@ -343,8 +368,8 @@ def test_ema_pullback_entry_triggers_with_ema_factors():
     assert pl["stop"] < sig_bar.low
 
 
-def test_all_three_sleeves_independent_and_causal():
-    """4 nguồn (Phá TL + Hồi EMA-1D + Retest S/R + Mô hình nến) chạy độc lập:
+def test_entry_sleeves_independent_and_causal():
+    """5 nguồn entry chạy độc lập:
     khi cùng setup đang có lệnh mở vẫn cho mở thêm nếu cách ≥3 nến cùng chiều,
     chặn trùng <3 nến trên cùng 1 nhịp, và 100% nhân quả."""
     bars = random_bars(days=260, seed=11)
@@ -384,7 +409,7 @@ def test_all_three_sleeves_independent_and_causal():
             if ef["candle_pattern"].get("skipped") == "confirm":
                 assert ef["d1_vote"] * (1 if p["direction"] == "BUY" else -1) > 0
         elif ef["kind"] == "volman_crown":
-            assert ef["volman"]["pattern"] in ("BB", "PS", "SB")
+            assert ef["volman"]["pattern"] in ("BB", "PS", "SB", "PB")
             assert ef["volman"]["ema20_value"] > 0
             assert ef["volman"]["box_high"] >= ef["volman"]["box_low"]
     assert overlap_count >= 1, "Kỳ vọng có lệnh cùng setup mở gối đầu khi có tín hiệu mới tốt"
@@ -499,8 +524,8 @@ def test_apply_live_bar_transitions_and_floating_r():
     assert all(p["time"] < live.time for p in live_res["plans"])
 
 
-def test_bob_volman_crown3_adaptive_rr_and_1m_filter():
-    """Bob Volman Crown-3 (BB + PS + SB) kích hoạt trên >=5m với TP thích ứng (3.0R Kim loại, 1.8R Forex) và tắt trên 1m."""
+def test_bob_volman_unified_timeframe_rules_and_adaptive_rr():
+    """Bob Volman uses the same setup suite on each timeframe; symbol category still sets TP."""
     bars = random_bars(days=260, seed=11)
     gold_plans = g.build_plans(bars, "XAUUSD", "30m", "test")
     volman_gold = [p for p in gold_plans if p["entry_factors"]["kind"] == "volman_crown"]
@@ -523,7 +548,6 @@ def test_bob_volman_crown3_adaptive_rr_and_1m_filter():
     for p in volman_gold:
         assert p["setup"].startswith("Volman · ")
         assert p["entry_factors"]["volman"]["target_rr"] == 3.0
-        assert p["entry_factors"]["volman"]["breakeven_after_close_r"] is None
         assert p["entry_factors"]["volman"]["entry_gap_atr"] <= 0.5
         assert p["entry_factors"]["volman"]["entry_from_barrier_atr"] > 0
         assert p["entry_factors"]["volman"]["entry_risk_atr"] > 0
@@ -533,9 +557,8 @@ def test_bob_volman_crown3_adaptive_rr_and_1m_filter():
     assert volman_fx
     for p in volman_fx:
         assert p["entry_factors"]["volman"]["target_rr"] == 1.8
-        assert p["entry_factors"]["volman"]["breakeven_after_close_r"] is None
 
-    # Khung 1m không phát sinh tín hiệu volman_crown
+    # Nhánh Volman được xét trên 1m; spread/ATR có thể loại tín hiệu.
     bars_1m = [
         candle(MONDAY * g.DAY + k * 60, 2000.0 + k * 0.05, 2000.04 + k * 0.05, high=2000.5 + k * 0.05, low=1999.7 + k * 0.05)
         for k in range(300)
@@ -543,3 +566,7 @@ def test_bob_volman_crown3_adaptive_rr_and_1m_filter():
     d1_rows = rising_daily(MONDAY)
     plans_1m = g.build_plans(bars_1m, "XAUUSD", "1m", "test", daily=d1_rows)
     assert all(p["entry_factors"]["kind"] != "volman_crown" for p in plans_1m)
+    diagnostics = {}
+    g.find_signals(bars_1m, 60, d1_rows, timeframe="1m", symbol="XAUUSD",
+                   volman_diagnostics=diagnostics)
+    assert diagnostics["bars"] > 0 and diagnostics["spread"] > 0

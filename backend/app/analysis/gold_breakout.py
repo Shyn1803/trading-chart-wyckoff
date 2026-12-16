@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from app.models import Candle, INTERVALS, SYMBOL_META, is_crypto, is_price_action_symbol, spread_for
 
 STRATEGY = "gold-breakout"
-VERSION = "gold-breakout/3.4.0"
+VERSION = "gold-breakout/3.5.0"
 ROUND_TRIP_SPREAD = .26
 DAY = 86400
 TRENDS = (10, 20, 50)
@@ -36,9 +36,8 @@ VOLMAN_MIN_ROOM_ATR = 1.8
 VOLMAN_PS_WINDOWS = (3,)
 VOLMAN_BB_WINDOWS = (12,)
 VOLMAN_SB_LEG2_WINDOWS = (2,)
-VOLMAN_PB_TIMEFRAMES = ("15m",)  # XAUUSD; 5m giảm R ở 2025–2026
+VOLMAN_PB_ENABLED = True
 VOLMAN_MAX_OPEN_GAP_ATR = 0.5
-VOLMAN_BREAKEVEN_AFTER_CLOSE_R = 1.5
 SWING_PIVOT = 3
 SAME_SETUP_COOLDOWN_BARS = 3
 
@@ -78,7 +77,7 @@ _SLEEVE_PRIORITY = {s.key: idx for idx, s in enumerate(SLEEVES)}
 
 TIMEFRAMES = ("1m", "5m", "15m", "30m", "1h", "4h", "1d")
 TIMEFRAME_NOTES: dict[str, str] = {
-    "1m": "Bob Volman Crown-3 chỉ chạy từ 5m vì mẫu 1m trong dữ liệu kiểm tra quá nhiễu; các nguồn entry khác vẫn hoạt động.",
+    "1m": "Bob Volman dùng cùng quy tắc với các khung khác; chưa có archive 1m đủ dài để đánh giá kết quả riêng của khung này.",
 }
 
 _STEP_TO_TF = {seconds: name for name, seconds in INTERVALS.items()}
@@ -302,7 +301,13 @@ def _volman_regular_context(bars: list[Candle], idx: int, step: int) -> bool:
     for k in range(idx - 11, idx + 2):
         delta = bars[k].time - bars[k - 1].time
         if step < DAY:
-            if delta != step:
+            # A complete 4h XAU candle is absent across the daily market
+            # break. The next complete candle is 8h later; weekends remain
+            # too large and are rejected.
+            daily_break = (step == INTERVALS["4h"] and delta == 2 * step
+                           and bars[k - 1].time % DAY == 16 * 3600
+                           and bars[k].time % DAY == 0)
+            if delta != step and not daily_break:
                 return False
         elif delta < step or delta > 3 * step or delta % step != 0:
             return False
@@ -827,9 +832,8 @@ def find_signals(
         ))
 
     # ── 5. BOB VOLMAN CROWN-3 (BB + PS + SB · EMA 20 + TP THÍCH ỨNG) ────────
-    # Kích hoạt trên khung >= 5m; gồm 3 mẫu xác suất cao nhất:
-    #   BB (Block Build-up Squeeze), PS (Pullback Squeeze trên EMA 20), SB (Second Break 2 nhịp HL/LH tại EMA 20).
-    if step >= 300 and n >= 47:
+    # Cùng bộ BB/PS/SB/PB và dời SL trên mọi khung được hỗ trợ.
+    if step >= INTERVALS["1m"] and n >= 47:
         def vm_count(key: str) -> None:
             if volman_diagnostics is not None:
                 volman_diagnostics[key] = volman_diagnostics.get(key, 0) + 1
@@ -840,10 +844,6 @@ def find_signals(
         e50_v = _ema_series(closes_all, 50)
         cat_sym = SYMBOL_META.get(symbol, {}).get("category", "")
         volman_rr = 1.8 if cat_sym in ("Forex", "Chỉ số") else TARGET_RR
-        volman_be_r = (
-            VOLMAN_BREAKEVEN_AFTER_CLOSE_R
-            if symbol == "XAUUSD" and tf in ("5m", "15m") else None
-        )
 
         for i in range(45, n - 1):
             bar = bars[i]
@@ -1019,7 +1019,7 @@ def find_signals(
                             break
 
                 # Ứng viên PB: phá đường hồi trật tự về EMA 20 sau một xung lực.
-                if v_kind is None and symbol == "XAUUSD" and tf in VOLMAN_PB_TIMEFRAMES:
+                if v_kind is None and symbol == "XAUUSD" and VOLMAN_PB_ENABLED:
                     if sign == 1:
                         peak_i = max(range(i - 10, i - 3), key=lambda k: bars[k].high)
                         peak = bars[peak_i].high
@@ -1118,7 +1118,6 @@ def find_signals(
                             label=v_label,
                             ema20_value=round(e20_v[i], 5),
                             target_rr=volman_rr,
-                            breakeven_after_close_r=volman_be_r,
                             entry_gap_atr=round(abs(next_open - bar.close) / a, 2),
                             entry_from_barrier_atr=round((next_open - v_geom["barrier"]) * sign / a, 2),
                             entry_risk_atr=round(entry_risk / a, 2),
@@ -1149,7 +1148,6 @@ def find_signals(
                         volman_kind=v_kind,
                         volman_label=v_label,
                         volman_rr=volman_rr,
-                        volman_be_r=volman_be_r,
                         ema20_val=round(e20_v[i], dec if "dec" in locals() else 5),
                         br_rng_atr=round(rng / a, 2),
                         br_body_atr=round(body / a, 2),
@@ -1173,7 +1171,6 @@ def simulate(
     *,
     stop_ctx: dict | None = None,
     spread: float = ROUND_TRIP_SPREAD,
-    breakeven_after_close_r: float | None = None,
 ) -> tuple[dict, int | None]:
     """-> (reference_outcome, chỉ số nến thoát). r đã trừ spread khứ hồi, tính theo SL ban đầu."""
     sign, stop, target = signal["sign"], signal["stop"], signal["target"]
@@ -1199,6 +1196,7 @@ def simulate(
     if stop_ctx is not None:
         opp_cp = stop_ctx["pat_dn"] if sign == 1 else stop_ctx["pat_up"]
         same_cp = stop_ctx["pat_up"] if sign == 1 else stop_ctx["pat_dn"]
+    is_volman = getattr(signal.get("sleeve"), "key", None) == VOLMAN_SLEEVE.key
     armed_reason: str | None = None
 
     for j in range(first, len(bars)):
@@ -1217,10 +1215,6 @@ def simulate(
         manual = (stops or {}).get(j, {}).get(sign)
         if manual is not None:
             candidates.append((manual, "reversal"))
-        if breakeven_after_close_r is not None and (
-            bar.close - entry
-        ) * sign >= breakeven_after_close_r * risk:
-            candidates.append((entry + sign * spread, "giữ hòa vốn sau nến đóng có lãi"))
 
         if stop_ctx is not None:
             a = stop_ctx["atr"][j]
@@ -1254,11 +1248,34 @@ def simulate(
                 piv = stop_ctx["piv_lo"][j] if sign == 1 else stop_ctx["piv_hi"][j]
                 if piv is not None:
                     new_lv = piv - sign * .1 * a
-                else:
+                    candidates.append((new_lv, armed_reason))
+                elif not is_volman:
                     ext5 = (min(bars[k].low for k in range(max(first, j - 4), j + 1)) if sign == 1 else
                             max(bars[k].high for k in range(max(first, j - 4), j + 1)))
                     new_lv = ext5 - sign * .1 * a
-                candidates.append((new_lv, armed_reason))
+                    candidates.append((new_lv, armed_reason))
+
+            # Volman: chỉ dời tipping point sau khi swing hồi mới đã được xác nhận
+            # và giá đóng phá cực trị trước nhịp hồi. Không dùng mốc lợi nhuận R.
+            if is_volman and j >= first + 4:
+                pivot_i = j - 2
+                pivot_bar = bars[pivot_i]
+                pivot_window = bars[pivot_i - 2:j + 1]
+                if sign == 1:
+                    pivot_ok = pivot_bar.low <= min(x.low for x in pivot_window)
+                    broke_prior = bar.close > max(
+                        max(bars[k].high for k in range(first, pivot_i)), bars[pivot_i + 1].high
+                    ) + 0.05 * a
+                    pivot_price = pivot_bar.low
+                else:
+                    pivot_ok = pivot_bar.high >= max(x.high for x in pivot_window)
+                    broke_prior = bar.close < min(
+                        min(bars[k].low for k in range(first, pivot_i)), bars[pivot_i + 1].low
+                    ) - 0.05 * a
+                    pivot_price = pivot_bar.high
+                if pivot_ok and broke_prior:
+                    candidates.append((pivot_price - sign * 0.12 * a,
+                                       "swing hồi xác nhận + phá cực trị cũ"))
 
             # Nhánh tiếp diễn thuận chiều (C2): cụm ≥2 nến mang mô hình tiếp diễn mạnh trong 4 nến gần nhất
             # → siết SL sát cực trị 2 nến cuối của cụm tiếp diễn (không dùng ngưỡng +R).
@@ -1266,7 +1283,7 @@ def simulate(
                 k for k in range(max(first, j - 3), j + 1)
                 if set(same_cp[k] or ()) & CONTINUATION_TRAIL_CODES
             ]
-            if len(same_strong) >= 2 and j in same_strong:
+            if not is_volman and len(same_strong) >= 2 and j in same_strong:
                 lo_i = max(first, j - 1)
                 ext2 = (min(bars[k].low for k in range(lo_i, j + 1)) if sign == 1 else
                         max(bars[k].high for k in range(lo_i, j + 1)))
@@ -1274,7 +1291,7 @@ def simulate(
 
             # Nhánh nền Doji + tín hiệu thuận chiều (D-Base): trong 4 nến gần nhất có ≥2 nến Doji/thân nhỏ
             # tạo nền đi ngang kèm ≥2 nến có tín hiệu mô hình thuận chiều → kéo SL sát dưới/trên cụm Doji đó.
-            if j >= first + 2:
+            if not is_volman and j >= first + 2:
                 win_lo = max(first, j - 3)
                 dojis = [k for k in range(win_lo, j + 1) if _is_doji_small(bars[k], a)]
                 same_pats = [k for k in range(win_lo, j + 1) if same_cp[k]]
@@ -1317,7 +1334,6 @@ def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pa
     if sleeve.key == "volman-crown":
         v_label = meta.get("volman_label", "Squeeze Break")
         v_rr = meta.get("volman_rr", TARGET_RR)
-        be_r = meta.get("volman_be_r")
         e20_txt = f"{meta.get('ema20_val', level):.{dec}f}"
         breakout_text = "phá đường hồi" if meta.get("volman_kind") == "PB" else "phá biên nén"
         reason = (
@@ -1330,8 +1346,7 @@ def _plan_copy(sleeve: Sleeve, sign: int, level: float, meta: dict, dec: int, pa
             f"Cụm 5 nến: {meta.get('my_cnt', 0)} mô hình thuận ({pats}) ≥ {meta.get('opp_cnt', 0)} ngược.",
             f"Đường trống tới vùng cản phía trước: {ahead_txt} (≥ 1,8 ATR); xu hướng D1 ({meta.get('d1_vote', 0):+d}/3).",
             f"SL dưới/trên Tipping Point cụm nén (sàn 0,95 ATR), TP thích ứng {v_rr:.1f}R; "
-            + (f"dời SL theo cấu trúc hoặc về hòa vốn sau khi nến đóng đạt {be_r:.1f}R."
-               if be_r is not None else "dời SL theo cấu trúc T1+C2+Doji."),
+            "dời SL khi cấu trúc giá xác nhận điểm vô hiệu mới.",
         ]
         return reason, evidence
     if sleeve.key == "ema-pb":
@@ -1446,9 +1461,14 @@ def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None, li
     ctx = build_stop_context(bars, timeframe, daily_bars=daily_bars)
     # Nến live chỉ cung cấp giá mở của nến kế để xác nhận entry. Mọi yếu tố
     # phát hiện và cấu trúc vẫn được tính trên các nến đã đóng trong ctx.
-    signal_bars = bars + [live_bar] if (
-        live_bar is not None and bars and live_bar.time == bars[-1].time + step
-    ) else bars
+    live_delta = live_bar.time - bars[-1].time if live_bar is not None and bars else 0
+    valid_next = live_delta == step or (
+        step == INTERVALS["4h"] and live_delta == 2 * step
+        and bars[-1].time % DAY == 16 * 3600 and live_bar.time % DAY == 0
+    ) or (
+        step == DAY and 0 < live_delta <= 3 * DAY and live_delta % DAY == 0
+    )
+    signal_bars = bars + [live_bar] if live_bar is not None and valid_next else bars
     signals = find_signals(signal_bars, step, daily, timeframe=timeframe,
                            daily_bars=daily_bars, ctx=ctx, symbol=symbol)
     for signal in signals:
@@ -1458,14 +1478,7 @@ def build_plans(bars, symbol, timeframe, source, daily=None, daily_bars=None, li
         is_open_same = i < busy.get(sleeve.key, 0)
         if is_open_same and i - last_bar.get((sleeve.key, sign), -SAME_SETUP_COOLDOWN_BARS) < SAME_SETUP_COOLDOWN_BARS:
             continue
-        outcome, exit_index = simulate(
-            bars, step, signal, stop_ctx=ctx, spread=spread,
-            breakeven_after_close_r=(
-                VOLMAN_BREAKEVEN_AFTER_CLOSE_R
-                if sleeve.key == VOLMAN_SLEEVE.key and symbol == "XAUUSD"
-                and timeframe in ("5m", "15m") else None
-            ),
-        )
+        outcome, exit_index = simulate(bars, step, signal, stop_ctx=ctx, spread=spread)
         if outcome["outcome"] != "cancelled":
             taken.add((sleeve.key, i, sign))
             last_bar[(sleeve.key, sign)] = i
@@ -1549,10 +1562,10 @@ def report(plans: list[dict]) -> dict:
         "execution_model": "swing-trail/3.1.0", "trades": trades, "equity": equity,
         "metrics": metrics(closed),
         "assumptions": [
-            "5 nguồn entry độc lập: Phá trendline, Hồi EMA 1D, Retest S/R, Mô hình nến đủ điều kiện, Bob Volman BB/PS/SB và PB trên XAUUSD 15m.",
-            "Nguồn Volman chạy từ 5m, yêu cầu 12 nến cấu trúc và nến vào đúng khung thời gian, gap mở nến kế ≤0,5 ATR, S/R phía trước ≥1,8 ATR.",
+            "5 nguồn entry độc lập: Phá trendline, Hồi EMA 1D, Retest S/R, Mô hình nến đủ điều kiện, Bob Volman BB/PS/SB/PB trên mọi khung XAUUSD.",
+            "Nguồn Volman chạy trên 1m–1d, yêu cầu 12 nến cấu trúc và nến vào đúng khung thời gian, gap mở nến kế ≤0,5 ATR, S/R phía trước ≥1,8 ATR.",
             "Volman dùng SL ngoài cụm nén (sàn 0,95 ATR); TP 1,8R Forex/Chỉ số hoặc 3R nhóm còn lại. Các nguồn cũ giữ ngưỡng riêng.",
-            "Dời SL thuần cấu trúc T1+C2 (không dùng mốc +R): đảo chiều cấu trúc (chờ swing xác nhận) hoặc cụm tiếp diễn mạnh thuận chiều (cực trị 2 nến)",
+            "Volman chỉ dời SL khi swing hồi xác nhận và giá phá cực trị trước, hoặc khi đảo chiều cấu trúc có pivot xác nhận; SL mới có hiệu lực từ nến kế. Không dùng mốc +R.",
             f"Khi cùng nguồn setup đang có lệnh mở vẫn cho phép mở thêm lệnh mới nếu cách tín hiệu cùng chiều trước ≥{SAME_SETUP_COOLDOWN_BARS} nến (tránh trùng 1 nhịp); áp dụng mọi mã & mọi khung 1m–1d",
             f"Đã trừ spread khứ hồi ${ROUND_TRIP_SPREAD:.2f}/oz (vàng) / spread chuẩn từng mã",
         ],

@@ -12,7 +12,7 @@ Trạm phân tích **Gold (XAU/USD) và Bitcoin (BTCUSDT Spot)**, dùng **OpenAl
 
 ## Chiến lược Gold mặc định
 
-Chiến lược `gold-breakout/3.4.0` có năm nguồn tín hiệu độc lập: phá trendline, hồi EMA 1D, retest S/R, mô hình nến đủ điều kiện và Bob Volman. Nhánh Volman dùng EMA20 với BB/PS/SB trên khung từ 5m và thêm Pattern Break Pullback cho XAUUSD 15m. Vàng 5m/15m dời SL về hòa vốn sau spread khi nến đóng đạt +1,5R. Tín hiệu cần nến đúng độ dài khung và gap mở nến hợp lệ. Đây là nguồn **thử nghiệm**; xem [kiểm tra dữ liệu và kết quả 2024–2026](docs/verification/volman-crown3.md) cùng [goal các chỉ số](docs/verification/volman-goals.md). [Báo cáo gold-breakout cũ](docs/verification/gold-breakout.md) và [hướng dẫn Vàng cũ](docs/HUONG-DAN-VANG.md) được giữ để tham khảo các phiên bản trước.
+Chiến lược `gold-breakout/3.5.0` có năm nguồn tín hiệu độc lập: phá trendline, hồi EMA 1D, retest S/R, mô hình nến đủ điều kiện và Bob Volman. Nhánh Volman dùng cùng bộ BB/PS/SB/PB và EMA20 trên mọi khung 1m–1d của XAUUSD. SL chỉ dời theo tipping point của cấu trúc giá, không theo ngưỡng lợi nhuận R. Tín hiệu cần nến đúng độ dài khung và gap mở nến hợp lệ. Đây là nguồn **thử nghiệm**; xem [kiểm tra dữ liệu và kết quả 2024–2026](docs/verification/volman-unified.md) cùng [goal các chỉ số](docs/verification/volman-goals.md). [Báo cáo Crown-3 cũ](docs/verification/volman-crown3.md), [báo cáo gold-breakout cũ](docs/verification/gold-breakout.md) và [hướng dẫn Vàng cũ](docs/HUONG-DAN-VANG.md) được giữ để tham khảo các phiên bản trước.
 
 ## Chạy bằng Docker
 

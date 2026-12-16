@@ -196,8 +196,8 @@ export function lifecycle(p: Plan) {
           ? `${o.warning_signal.reason}. ${o.warning_signal.action === "exit" ? "Đã xác nhận gợi ý thoát; chờ nến tiếp theo để ghi giá thoát tham chiếu." : "Cảnh báo chưa phải điểm thoát."}`
           : p.exit_policy === "reversal-trail"
             ? `Theo dõi TP1 / SL, không đóng theo giờ. ${o?.stop_moves?.length ? movedText(o) : "SL chưa dời."}`
-          : p.entry_factors?.volman?.breakeven_after_close_r
-            ? `Theo dõi TP1 / SL; dời SL theo cấu trúc hoặc về hòa vốn sau khi nến đóng đạt ${p.entry_factors.volman.breakeven_after_close_r.toFixed(1).replace(".", ",")}R. ${o?.stop_moves?.length ? movedText(o) : "SL chưa dời."}`
+          : p.entry_factors?.kind === "volman_crown"
+            ? `Theo dõi TP1 / SL; dời SL khi swing hồi và phá cực trị cũ xác nhận điểm vô hiệu mới. ${o?.stop_moves?.length ? movedText(o) : "SL chưa dời."}`
           : p.exit_policy
             ? "Theo dõi TP1 / SL và cặp cấu trúc ngược để gợi ý thoát sớm."
             : "Chốt toàn bộ tại TP1; cắt lỗ tại SL. Chưa có nến đóng xác nhận thoát.",

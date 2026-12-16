@@ -145,7 +145,6 @@ export interface EntryFactors {
     label: string;
     ema20_value: number;
     target_rr: number;
-    breakeven_after_close_r?: number;
     entry_gap_atr?: number;
     entry_from_barrier_atr?: number;
     entry_risk_atr?: number;

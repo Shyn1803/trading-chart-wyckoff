@@ -773,7 +773,7 @@ export class TradeOverlay implements IPrimitive {
         }] : []),
         {
           k: selEf.volman?.entry_gap_atr !== undefined ? "5. SL & Dời SL:" : "4. SL & Dời SL:",
-          v: `SL ${selEf.volman ? "Tipping Point" : p.direction === "BUY" ? "dưới râu" : "trên râu"} ${fmtPrice(p.stop, dec)} · TP ${selEf.volman ? selEf.volman.target_rr : 3}R · Trail T1+C2+Doji${selEf.volman?.breakeven_after_close_r ? ` + hòa vốn ${selEf.volman.breakeven_after_close_r.toFixed(1).replace(".", ",")}R` : ""} (${mvCnt} lần)`,
+          v: `SL ${selEf.volman ? "Tipping Point" : p.direction === "BUY" ? "dưới râu" : "trên râu"} ${fmtPrice(p.stop, dec)} · TP ${selEf.volman ? selEf.volman.target_rr : 3}R · ${selEf.volman ? "Trail swing + phá cực trị" : "Trail T1+C2+Doji"} (${mvCnt} lần)`,
           c: "#93c5fd",
         },
       ];

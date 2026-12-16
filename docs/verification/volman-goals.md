@@ -1,25 +1,25 @@
-# Goal cho Bob Volman trên XAUUSD
+# Goal cho Bob Volman 3.5 trên XAUUSD
 
-Mốc hiện tại là backtest nến lưu trữ **2024-01-01 đến 2026-12-08**, lệnh đã đóng, đã trừ spread cấu hình $0,26/oz. Mẫu **BB/PS/SB chạy trên 5m**; **BB/PS/SB/PB chạy trên 15m**. Cả hai có dời SL theo cấu trúc và đưa SL về hòa vốn sau spread khi nến đóng đạt +1,5R. Hai khung có thể cùng phản ánh một biến động giá nên không cộng số lệnh hay R thành danh mục.
+Một bộ BB/PS/SB/PB và một chính sách dời SL theo tipping point chạy trên mọi khung 1m–1d. R chỉ dùng để đo kết quả và đặt TP; **không dùng R để kích hoạt dời SL**. Đánh giá từng khung riêng vì tín hiệu có thể chồng lên cùng một biến động giá.
 
-| Chỉ số | 5m hiện tại | 15m hiện tại | Goal cho phiên bản kế tiếp |
-|---|---:|---:|---:|
-| Lệnh đã đóng | 202 | 164 | 5m ≥ 8 lệnh/tháng; 15m ≥ 6 lệnh/tháng |
-| Tần suất bình quân | ~5,7/tháng | ~4,7/tháng | Đạt mục tiêu trên cùng khoảng thời gian quan sát |
-| Thắng / thua | 81 / 121 | 65 / 99 | Theo dõi; không tối ưu tỷ lệ thắng riêng lẻ |
-| Tỷ lệ thắng | 40,1% | 39,6% | Theo dõi; kết quả R sau chi phí là tiêu chí chính |
-| Tổng R | +18,84R | +32,38R | Dương trong từng giai đoạn 12 tháng tiếp theo |
-| R trung bình/lệnh | +0,093R | +0,197R | 5m ≥ +0,15R; 15m ≥ +0,18R sau spread |
-| Profit factor | Chưa đo với chính sách SL mới | 1,46 | ≥ 1,30 trên từng khung |
-| Drawdown cực đại | Cần đo theo thời gian thoát lệnh | Cần đo theo thời gian thoát lệnh | 5m ≤ 15R; 15m ≤ 12R |
+## Mốc hiện tại
 
-## Điều kiện để chấp nhận thêm setup
+Backtest CSV 2024-01-01 đến 2026-12-08, lệnh đã đóng, sau spread cấu hình $0,26/oz. 30m–4h được tổng hợp từ nến 15m đầy đủ. 1m chưa có archive đủ dài.
 
-1. Thử trên dữ liệu **sau ngày 2026-12-08**, ít nhất 6 tháng và 50 lệnh đã đóng cho từng khung trước khi kết luận. Báo cáo theo từng tháng, từng setup và cả danh mục có xử lý lệnh chồng nhau.
-2. Tổng R vẫn dương khi **spread gấp đôi** mức cấu hình; kiểm tra thêm trượt giá thực tế nếu có dữ liệu khớp lệnh. Mọi chỉ số lợi nhuận dùng R sau chi phí.
-3. Nến nguồn phải đúng bước thời gian; tín hiệu live xuất hiện tại open nến kế và entry thực tế phải được ghi để so với giá tham chiếu. Không tính kết quả từ nến lệch như các ví dụ +7 đến +10R trước đây.
-4. Mọi biến thể tăng số lệnh phải báo số lệnh **mới thực sự được chọn**, số lệnh cũ bị thay thế, R từng năm và drawdown. Không gộp 5m với 15m để làm đẹp kết quả.
+| Khung | Lệnh | Thắng / thua | Tổng R | R/lệnh | Profit factor |
+|---|---:|---:|---:|---:|---:|
+| 5m | 323 | 118 / 205 | +34,12R | +0,106R | 1,21 |
+| 15m | 164 | 61 / 103 | +32,32R | +0,197R | 1,39 |
+| 30m | 47 | 15 / 32 | +3,04R | +0,065R | 1,12 |
+| 1h | 9 | 2 / 7 | −1,20R | −0,134R | 0,72 |
+| 4h | 5 | 5 / 0 | +9,10R | +1,820R | Chưa xác định |
+| 1d | 0 | 0 / 0 | 0R | — | — |
 
-**Điểm cần cải thiện trước mắt:** 5m thiếu khoảng +0,057R/lệnh để đạt goal; năm 2024 vẫn âm trên cả hai khung. PB chỉ được bật trên 15m vì thử trên 5m làm R năm 2025 và 2026 giảm. Các goal là tiêu chí đánh giá nghiên cứu, không phải cam kết lợi nhuận.
+## Tiêu chí đánh giá phiên bản tiếp theo
 
-Số liệu và lệnh chạy lại: [Báo cáo Bob Volman](volman-crown3.md).
+1. **Tần suất:** hướng tới ít nhất 8 lệnh/tháng trên 5m và 6 lệnh/tháng trên 15m, nhưng không nới bộ lọc chỉ để đạt số lượng. Với các khung còn dưới 50 lệnh, trước tiên phải tích lũy mẫu đủ lớn; 1m cần dữ liệu lịch sử đúng khung.
+2. **Hiệu quả sau chi phí:** R trung bình ít nhất +0,15/lệnh và profit factor ít nhất 1,30 trên từng khung có từ 50 lệnh. Kết quả dương trong mỗi giai đoạn 12 tháng; hiện 5m và 15m năm 2024 còn âm.
+3. **Dữ liệu ngoài mẫu:** theo dõi từ sau 2026-12-08 ít nhất 6 tháng và 50 lệnh đóng trên khung cần kết luận. Báo lệnh mới, lệnh bị thay thế, R từng năm, drawdown theo thời gian thoát và lệnh chồng nhau.
+4. **Khớp lệnh:** nến đúng khung, entry tại open nến kế; kiểm tra spread gấp đôi và trượt giá thực tế khi có dữ liệu. Không dùng các lệnh +7–10R do nến 15m/30m bị cắt cụt làm bằng chứng.
+
+Các goal là tiêu chí nghiên cứu, không phải cam kết lợi nhuận. [Báo cáo và cách tái chạy](volman-unified.md).
