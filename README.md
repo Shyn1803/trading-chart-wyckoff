@@ -14,6 +14,8 @@ Trạm phân tích **Gold (XAU/USD) và Bitcoin (BTCUSDT Spot)**, dùng **OpenAl
 
 Chiến lược `gold-breakout/3.5.3` có năm nguồn tín hiệu độc lập: phá trendline, hồi EMA 1D, retest S/R, mô hình nến đủ điều kiện và Bob Volman. Nhánh lấy ý tưởng từ Volman dùng BB/SB lượng hóa và PS/PBP biến thể cùng EMA20 trên mọi khung 1m–1d của XAUUSD. SB giờ yêu cầu chuỗi phá lần đầu, thất bại, rồi phá lần hai sau 2–6 nến. Entry tham chiếu là open nến kế sau khi nến phá đóng xác nhận; chart cho thấy giá open so với biên phá và gap mở nến. SL chỉ dời theo tipping point của cấu trúc giá, không theo ngưỡng lợi nhuận R. Tín hiệu cần nến đúng độ dài khung và gap mở nến hợp lệ. Đây là nguồn **thử nghiệm**; xem [nghiên cứu điểm vào](docs/verification/volman-entry.md), [kết quả bản hiện tại](docs/verification/volman-3.5.3.md), [kết quả bản trước](docs/verification/volman-unified.md) cùng [goal các chỉ số](docs/verification/volman-goals.md). [Báo cáo Crown-3 cũ](docs/verification/volman-crown3.md), [báo cáo gold-breakout cũ](docs/verification/gold-breakout.md) và [hướng dẫn Vàng cũ](docs/HUONG-DAN-VANG.md) được giữ để tham khảo các phiên bản trước.
 
+[Atlas HTML các mô hình Volman giả định](frontend/public/volman-models.html) vẽ BUY/SELL cho BB, PS, SB, PBP và các trường hợp dễ nhận nhầm. Các ảnh SVG riêng nằm trong [thư mục mô hình](frontend/public/volman-models/).
+
 ## Chạy bằng Docker
 
 Yêu cầu Docker Engine/Desktop và Docker Compose, kết nối Internet tới Binance và Deriv.

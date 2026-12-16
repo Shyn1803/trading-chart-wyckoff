@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bob Volman · Atlas mô hình nến giả định</title>
+<style>
+  :root { color-scheme:dark; font-family:system-ui,-apple-system,Segoe UI,sans-serif; background:#0b1220; color:#e8eef8; }
+  * {box-sizing:border-box} body {margin:0} a {color:#77d7e5} a:hover {color:#b6f1f5}
+  header {padding:64px max(24px,calc((100vw - 1370px)/2)); background:radial-gradient(circle at 20% 0%,#203c54 0,#101d2f 40%,#0b1220 85%); border-bottom:1px solid #26374b}
+  .eyebrow {color:#eabf75; font-size:12px; font-weight:800; letter-spacing:.2em; text-transform:uppercase}
+  h1 {font-size:clamp(2.2rem,5vw,4.4rem); line-height:1.06; margin:.35em 0; max-width:900px; letter-spacing:-.05em}
+  .intro {max-width:890px; font-size:1.12rem; line-height:1.7; color:#b9c9dc}
+  .pillrow {display:flex; gap:10px; flex-wrap:wrap; margin-top:24px} .pill {padding:8px 12px; border:1px solid #426177; border-radius:999px; color:#a9c5d8; font-size:13px}
+  main {max-width:1420px; padding:30px 24px 90px; margin:auto}
+  .definition {display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:8px 0 40px}
+  .definition div {background:#142235; border:1px solid #30445a; border-radius:16px; padding:20px}
+  .definition strong {color:#f1ce90; display:block; margin-bottom:8px} .definition span {line-height:1.55; color:#c4d2e3; font-size:14px}
+  .note {border-left:4px solid #f3bc68; background:#2b2630; padding:18px 22px; border-radius:0 12px 12px 0; color:#e9d8b9; line-height:1.6; margin-bottom:44px}
+  .section-head {display:flex; justify-content:space-between; align-items:end; gap:15px; margin:45px 0 18px; border-bottom:1px solid #33475c; padding-bottom:14px}
+  h2 {font-size:clamp(1.5rem,3vw,2.3rem); margin:0; letter-spacing:-.035em} .section-head p {margin:0;color:#95abc1;max-width:520px;line-height:1.5}
+  .grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .card {background:#152236;border:1px solid #344b61;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0002}
+  .card.invalid {border-color:#73504b;background:#251e29} .card-head {display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .tag {color:#65d3d9;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.08em} .invalid .tag {color:#f4a899}
+  .direction {border-radius:8px;padding:5px 8px;background:#273b4f;color:#d2e7f5;font-weight:800;font-size:11px;letter-spacing:.1em}
+  .card h3 {font-size:1.24rem;margin:11px 0 15px} .card img {width:100%;height:auto;border-radius:10px;display:block;background:#101827}
+  .card p {min-height:3.2em;line-height:1.55;color:#bdcce0;margin:16px 0 8px;font-size:14px} .asset-link {font-size:13px;text-decoration:none}
+  .source {line-height:1.7;color:#aebfd3;margin-top:45px;padding:20px 0;border-top:1px solid #344b61}
+  @media(max-width:900px) {.definition {grid-template-columns:repeat(2,1fr)} .grid {grid-template-columns:1fr} .section-head {display:block} .section-head p {margin-top:10px}}
+  @media(max-width:550px) {header {padding:42px 20px} main {padding:22px 12px 65px} .definition {grid-template-columns:1fr} .card {padding:12px}}
+</style></head><body>
+<header><div class="eyebrow">Atlas nghiên cứu · 17/12/2026</div><h1>Block nén là cụm nến chồng lấn có biên rõ</h1>
+<p class="intro">Những hình dưới đây là <b>nến giả định</b> để kiểm tra cách đọc mẫu. Với BB, hãy tìm một cụm nến chồng lấn trong biên hẹp, biên được thử nhiều lần và vị trí có ý nghĩa. Một vài nến nhỏ hoặc chỉ nằm gần EMA20 chưa đủ để gọi là block nén. SB là chuỗi phá–thất bại–phá lại; PBP là phá đường của nhịp hồi.</p>
+<div class="pillrow"><span class="pill">10 ảnh mô hình · BUY và SELL</span><span class="pill">4 ảnh dễ nhận nhầm</span><span class="pill">Mỗi ảnh tải SVG riêng</span></div></header>
+<main>
+<div class="definition">
+  <div><strong>BB · block</strong><span>Nhiều nến cùng mắc trong một khoảng giá tương đối hẹp; phần thân và râu chồng lấn. Cả hai biên nên có các lần chạm rõ. Không cần hai trendline hội tụ hay nến nhỏ dần đều đặn.</span></div>
+  <div><strong>PS · biến thể</strong><span>Cụm hồi ngắn và nhỏ gần EMA20 sau xung lực. Nén ở đây là cục bộ của pullback; không biến ba nến nhỏ thành một BB nguyên bản.</span></div>
+  <div><strong>SB · lần phá hai</strong><span>Phá lần đầu không chạy, giá quay lại, rồi phá lần hai. Chữ “nén” không phải điều kiện định nghĩa; phải thấy đúng thứ tự sự kiện.</span></div>
+  <div><strong>PBP · biến thể</strong><span>Nhịp hồi có dốc và đường nối ngay chính nhịp đó. Phá đường hồi; đường trendline kéo từ xa không phải một phần của mẫu.</span></div>
+</div>
+<div class="note"><b>Điểm tôi sửa trong cách diễn giải:</b> code hiện xét hộp BB 12 nến, phần cuối 4 nến, PS 3 nến và một số ngưỡng ATR. Đây là phép lượng hóa của dự án, chưa tự kiểm tra đầy đủ độ chồng lấn, độ rõ của cả hai biên hoặc buildup sát biên range theo cách đọc bằng mắt. Hình giả định này mô tả <em>cấu trúc cần thấy</em>, không xác nhận mọi tín hiệu hiện có đều đạt.</div>
+<div class="section-head"><h2>01 · Mô hình đang xét trong dự án</h2><p>BB có hai bối cảnh hay gặp, mỗi bối cảnh vẽ cả BUY và SELL. PS, SB, PBP cũng được vẽ hai chiều.</p></div>
+<div class="grid"><article class="card ">
+      <div class="card-head"><span class="tag">Nén thật · bối cảnh 1</span><span class="direction">BUY</span></div>
+      <h3>BB · block ở cuối pullback · BUY</h3>
+      <a href="volman-models/bb_end-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/bb_end-buy.svg" alt="Sơ đồ BB · block ở cuối pullback · BUY" loading="lazy"></a>
+      <p>Sau nhịp hồi về EMA20, nhiều nến đi ngang và chồng lấn trong hộp nhỏ. Biên theo hướng giao dịch được thử nhiều lần; phá biên mới là tín hiệu.</p>
+      <a class="asset-link" href="volman-models/bb_end-buy.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Nén thật · bối cảnh 1</span><span class="direction">SELL</span></div>
+      <h3>BB · block ở cuối pullback · SELL</h3>
+      <a href="volman-models/bb_end-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/bb_end-sell.svg" alt="Sơ đồ BB · block ở cuối pullback · SELL" loading="lazy"></a>
+      <p>Sau nhịp hồi về EMA20, nhiều nến đi ngang và chồng lấn trong hộp nhỏ. Biên theo hướng giao dịch được thử nhiều lần; phá biên mới là tín hiệu.</p>
+      <a class="asset-link" href="volman-models/bb_end-sell.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Nén thật · bối cảnh 2</span><span class="direction">BUY</span></div>
+      <h3>BB · block là pullback ngang · BUY</h3>
+      <a href="volman-models/bb_horizontal-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/bb_horizontal-buy.svg" alt="Sơ đồ BB · block là pullback ngang · BUY" loading="lazy"></a>
+      <p>Sau xung lực, giá không hồi sâu mà dừng theo chiều ngang. Hộp nhỏ là chính nhịp pullback; không cần đường xu hướng chéo.</p>
+      <a class="asset-link" href="volman-models/bb_horizontal-buy.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Nén thật · bối cảnh 2</span><span class="direction">SELL</span></div>
+      <h3>BB · block là pullback ngang · SELL</h3>
+      <a href="volman-models/bb_horizontal-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/bb_horizontal-sell.svg" alt="Sơ đồ BB · block là pullback ngang · SELL" loading="lazy"></a>
+      <p>Sau xung lực, giá không hồi sâu mà dừng theo chiều ngang. Hộp nhỏ là chính nhịp pullback; không cần đường xu hướng chéo.</p>
+      <a class="asset-link" href="volman-models/bb_horizontal-sell.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Biến thể dự án · nén cục bộ</span><span class="direction">BUY</span></div>
+      <h3>PS · cụm hồi gần EMA20 · BUY</h3>
+      <a href="volman-models/ps-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/ps-buy.svg" alt="Sơ đồ PS · cụm hồi gần EMA20 · BUY" loading="lazy"></a>
+      <p>Có xung lực trước, rồi cụm hồi ngắn, thân/râu tương đối nhỏ và chồng lấn gần EMA20. Phá cực trị cụm hồi; PS không thuộc bảy tên setup gốc.</p>
+      <a class="asset-link" href="volman-models/ps-buy.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Biến thể dự án · nén cục bộ</span><span class="direction">SELL</span></div>
+      <h3>PS · cụm hồi gần EMA20 · SELL</h3>
+      <a href="volman-models/ps-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/ps-sell.svg" alt="Sơ đồ PS · cụm hồi gần EMA20 · SELL" loading="lazy"></a>
+      <p>Có xung lực trước, rồi cụm hồi ngắn, thân/râu tương đối nhỏ và chồng lấn gần EMA20. Phá cực trị cụm hồi; PS không thuộc bảy tên setup gốc.</p>
+      <a class="asset-link" href="volman-models/ps-sell.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Chuỗi sự kiện · không cần hộp</span><span class="direction">BUY</span></div>
+      <h3>SB · phá đầu thất bại, phá lần hai · BUY</h3>
+      <a href="volman-models/sb-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/sb-buy.svg" alt="Sơ đồ SB · phá đầu thất bại, phá lần hai · BUY" loading="lazy"></a>
+      <p>Hồi về EMA20 → phá lần 1 → quay lại, không đi tiếp → phá lần 2. Hai pivot gần nhau mà thiếu lần phá thất bại không tạo SB.</p>
+      <a class="asset-link" href="volman-models/sb-buy.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Chuỗi sự kiện · không cần hộp</span><span class="direction">SELL</span></div>
+      <h3>SB · phá đầu thất bại, phá lần hai · SELL</h3>
+      <a href="volman-models/sb-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/sb-sell.svg" alt="Sơ đồ SB · phá đầu thất bại, phá lần hai · SELL" loading="lazy"></a>
+      <p>Hồi về EMA20 → phá lần 1 → quay lại, không đi tiếp → phá lần 2. Hai pivot gần nhau mà thiếu lần phá thất bại không tạo SB.</p>
+      <a class="asset-link" href="volman-models/sb-sell.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Biến thể từ sách khác · hồi có dốc</span><span class="direction">BUY</span></div>
+      <h3>PBP · phá đường của nhịp hồi · BUY</h3>
+      <a href="volman-models/pbp-buy.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/pbp-buy.svg" alt="Sơ đồ PBP · phá đường của nhịp hồi · BUY" loading="lazy"></a>
+      <p>Sau xung lực, nhịp hồi chéo có các cực trị đi ngược xu hướng. Đường chỉ nối các điểm của chính nhịp hồi; tín hiệu phá đường và cực trị nến trước.</p>
+      <a class="asset-link" href="volman-models/pbp-buy.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card ">
+      <div class="card-head"><span class="tag">Biến thể từ sách khác · hồi có dốc</span><span class="direction">SELL</span></div>
+      <h3>PBP · phá đường của nhịp hồi · SELL</h3>
+      <a href="volman-models/pbp-sell.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/pbp-sell.svg" alt="Sơ đồ PBP · phá đường của nhịp hồi · SELL" loading="lazy"></a>
+      <p>Sau xung lực, nhịp hồi chéo có các cực trị đi ngược xu hướng. Đường chỉ nối các điểm của chính nhịp hồi; tín hiệu phá đường và cực trị nến trước.</p>
+      <a class="asset-link" href="volman-models/pbp-sell.svg" download>Tải ảnh SVG ↗</a>
+    </article></div>
+<div class="section-head"><h2>02 · Trường hợp không được gọi là nén hợp lệ</h2><p>Các hình này cho thấy điều kiện bị thiếu. Một cú phá vẫn có thể đi tiếp, nhưng tên setup không nên được gán sai.</p></div>
+<div class="grid"><article class="card invalid">
+      <div class="card-head"><span class="tag">Ví dụ loại bỏ</span><span class="direction">LOẠI</span></div>
+      <h3>Nến nhỏ nhưng xa EMA / thiếu bối cảnh</h3>
+      <a href="volman-models/tiny_far.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/tiny_far.svg" alt="Sơ đồ Nến nhỏ nhưng xa EMA / thiếu bối cảnh" loading="lazy"></a>
+      <p>Vài nến nhỏ một mình không chứng minh có block tốt. Cần xem vùng giá chồng lấn, biên rõ và vị trí trong xu hướng/range.</p>
+      <a class="asset-link" href="volman-models/tiny_far.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card invalid">
+      <div class="card-head"><span class="tag">Ví dụ loại bỏ</span><span class="direction">LOẠI</span></div>
+      <h3>Phá thẳng từ đáy range, thiếu buildup</h3>
+      <a href="volman-models/false_break.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/false_break.svg" alt="Sơ đồ Phá thẳng từ đáy range, thiếu buildup" loading="lazy"></a>
+      <p>Giá lao từ biên đối diện tới biên trên rồi phá ngay. Đó không phải cụm nén áp sát biên; sách mô tả đây là bối cảnh dễ thành false break.</p>
+      <a class="asset-link" href="volman-models/false_break.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card invalid">
+      <div class="card-head"><span class="tag">Ví dụ loại bỏ</span><span class="direction">LOẠI</span></div>
+      <h3>Cụm nhỏ ở giữa range, chưa áp sát biên</h3>
+      <a href="volman-models/tease.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/tease.svg" alt="Sơ đồ Cụm nhỏ ở giữa range, chưa áp sát biên" loading="lazy"></a>
+      <p>Giá phá mép cụm nhỏ nhưng còn cách biên range lớn. Đây chỉ là tease của biên, chưa phải phá range có buildup tại biên.</p>
+      <a class="asset-link" href="volman-models/tease.svg" download>Tải ảnh SVG ↗</a>
+    </article>
+<article class="card invalid">
+      <div class="card-head"><span class="tag">Ví dụ loại bỏ</span><span class="direction">LOẠI</span></div>
+      <h3>Hai pivot nhưng không có break 1 thất bại</h3>
+      <a href="volman-models/two_pivots.svg" target="_blank" title="Mở ảnh SVG riêng"><img src="volman-models/two_pivots.svg" alt="Sơ đồ Hai pivot nhưng không có break 1 thất bại" loading="lazy"></a>
+      <p>Hai đáy hồi cao dần có thể là cấu trúc tăng, nhưng chưa đủ để gọi SB nếu không xác định được break lần đầu rồi thất bại.</p>
+      <a class="asset-link" href="volman-models/two_pivots.svg" download>Tải ảnh SVG ↗</a>
+    </article></div>
+<div class="source"><b>Nguồn đối chiếu:</b> <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=120" target="_blank" rel="noopener noreferrer">Bob Volman, chương Block Break</a>, <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=90" target="_blank" rel="noopener noreferrer">Second Break</a>, <a href="https://itsca-brokers.net/wp-content/uploads/2022/02/Bob-Volman-itsca-brokers-Forex-Price-Action-Scalping-an-in-depth-look-into-the-field-of-professional-scalping-2011.pdf#page=145" target="_blank" rel="noopener noreferrer">Range Break và bẫy false/tease</a>. PS và PBP là nhãn biến thể trong dự án; PBP lấy ý tưởng từ <i>Understanding Price Action</i> và không nằm trong bảy setup của <i>Forex Price Action Scalping</i>. Hình chỉ minh họa cấu trúc, không phải tín hiệu giao dịch hoặc kết quả backtest.</div>
+</main></body></html>
